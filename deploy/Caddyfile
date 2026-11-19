@@ -1,0 +1,90 @@
+# Web server for the full stack: HTTP, security headers, the built web interface,
+# and /api passed on to the backend. Used by the "web" service in docker-compose.yml.
+#
+# Settings (environment variables, see docker-compose.yml and .env.example):
+#   SITE_ADDRESS  the name people type in the browser (default: localhost)
+#   APP_PORT      the single port for the whole application (default: 9000)
+{
+	# No admin endpoint inside the container.
+	admin off
+	skip_install_trust
+}
+
+# Single HTTP port for the whole application (main app + CDR Analysis + IPDR).
+# Prefix /ipdr-ui/* is routed to the IPDR service and /cdr-ui/* to the CDR screens (both served by the backend);
+# everything else goes to the main backend/frontend.
+http://{$SITE_ADDRESS:localhost}:{$APP_PORT:9000}, http://127.0.0.1:{$APP_PORT:9000} {
+	encode zstd gzip
+
+	# Remove the Server header from all responses.
+	header -Server
+
+	# IPDR Analysis: merged into the main backend as a sub-app mounted at /ipdr-ui.
+	# The prefix is NOT stripped — the backend receives the full /ipdr-ui/* path and
+	# Starlette's sub-app routing strips it internally before dispatch.
+	handle /ipdr-ui {
+		redir /ipdr-ui/ 301
+	}
+	handle /ipdr-ui/* {
+		reverse_proxy backend:8000
+	}
+
+	# CDR Analysis screens: built web apps served by the backend, which sets their own security headers.
+	handle /cdr-ui {
+		redir /cdr-ui/ 301
+	}
+	handle /cdr-ui/* {
+		reverse_proxy backend:8000
+	}
+
+	# CDR Analysis data: /api/cdr/* is checked by the backend (session cookie, open case) and passed on to the CDR services.
+	# Import files may be up to 100 MB each (MAX_UPLOAD_SIZE_MB of the CDR import service).
+	handle /api/cdr/* {
+		request_body {
+			max_size 110MB
+		}
+		reverse_proxy backend:8000
+	}
+
+	# Uploads: the backend accepts at most 20 MB; anything much larger is refused here already.
+	handle /api/uploads* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy backend:8000
+	}
+
+	# Case Management evidence files: the backend accepts at most MAX_EVIDENCE_MB (100 MB by default).
+	handle /api/v1/repositories/*/evidence {
+		request_body {
+			max_size 110MB
+		}
+		reverse_proxy backend:8000
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		header {
+			# The page may load scripts, styles, images and data only from this server.
+			# frame-src 'self': IPDR is now same-origin (/ipdr-ui/), no cross-origin iframe needed.
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			# No other site may show this one inside a frame (clickjacking).
+			X-Frame-Options "DENY"
+			# Case IDs in addresses are not passed on to other sites.
+			Referrer-Policy "no-referrer"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cross-Origin-Opener-Policy "same-origin"
+		}
+		root * /srv/www
+		# Single-page app: any other path gets index.html, and the app shows the right page.
+		try_files {path} /index.html
+		file_server
+	}
+}

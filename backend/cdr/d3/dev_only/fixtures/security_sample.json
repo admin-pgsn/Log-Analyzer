@@ -1,0 +1,50 @@
+{
+  "dataset": "SAMPLE-D3-v1",
+  "warning": "DEV-ONLY synthetic test data. Subjects are mapped directly to operation ids and case actions for testing only. This is NOT a role design; roles and permissions are owned by the shared platform (contract C-15).",
+  "operations": {
+    "SAMPLE-D3-v1-user-01": [
+      "cdr.d3.tower.read",
+      "cdr.d3.tower.import",
+      "cdr.d3.location.read",
+      "cdr.d3.indicator.run",
+      "cdr.d3.indicator.read",
+      "cdr.d3.finding.write",
+      "cdr.d3.summary.read",
+      "cdr.d3.report.read",
+      "cdr.d3.report.export",
+      "cdr.d3.report.create",
+      "cdr.d3.summary.write",
+      "cdr.d3.evidence.read",
+      "cdr.d3.custody.read"
+    ],
+    "SAMPLE-D3-v1-user-02": [
+      "cdr.d3.tower.read",
+      "cdr.d3.tower.verify",
+      "cdr.d3.upload.review",
+      "cdr.d3.finding.review",
+      "cdr.d3.summary.finalize",
+      "cdr.d3.identifier.unmask",
+      "cdr.d3.report.read",
+      "cdr.d3.audit.read",
+      "cdr.d3.evidence.verify"
+    ],
+    "SAMPLE-D3-v1-user-03": [
+      "cdr.d3.tower.read"
+    ],
+    "SAMPLE-D3-v1-svc-dev2": [
+      "cdr.d3.geofilter.query"
+    ]
+  },
+  "cases": {
+    "SAMPLE-D3-v1-user-01": {
+      "SAMPLE-CASE-001": ["view", "analyse", "export", "verify"]
+    },
+    "SAMPLE-D3-v1-user-02": {
+      "SAMPLE-CASE-001": ["view"],
+      "SAMPLE-CASE-002": ["view", "analyse", "export", "verify"]
+    },
+    "SAMPLE-D3-v1-svc-dev2": {
+      "SAMPLE-CASE-001": ["view"]
+    }
+  }
+}

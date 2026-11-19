@@ -1,0 +1,127 @@
+[
+  {
+    "name": "SCM_DO_BUILD_DURING_DEPLOYMENT",
+    "value": "false",
+    "slotSetting": false
+  },
+  {
+    "name": "WEBSITES_PORT",
+    "value": "8000",
+    "slotSetting": false
+  },
+  {
+    "name": "WEBSITES_CONTAINER_START_TIME_LIMIT",
+    "value": "1800",
+    "slotSetting": false
+  },
+  {
+    "name": "ENVIRONMENT",
+    "value": "development",
+    "slotSetting": false
+  },
+  {
+    "name": "POSTGRES_HOST",
+    "value": "pramod-test-server.postgres.database.azure.com",
+    "slotSetting": false
+  },
+  {
+    "name": "POSTGRES_PORT",
+    "value": "5432",
+    "slotSetting": false
+  },
+  {
+    "name": "POSTGRES_DB",
+    "value": "pramod-test-2",
+    "slotSetting": false
+  },
+  {
+    "name": "POSTGRES_USER",
+    "value": "nrbrrngxmy",
+    "slotSetting": false
+  },
+  {
+    "name": "POSTGRES_PASSWORD",
+    "value": "Chidvila$3969",
+    "slotSetting": false
+  },
+  {
+    "name": "PGSSLMODE",
+    "value": "require",
+    "slotSetting": false
+  },
+  {
+    "name": "CDR_DB_SSLMODE",
+    "value": "require",
+    "slotSetting": false
+  },
+  {
+    "name": "CDR_AUTOSTART",
+    "value": "true",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_NAME",
+    "value": "pramod-test-2",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_HOST",
+    "value": "pramod-test-server.postgres.database.azure.com",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_PORT",
+    "value": "5432",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_OWNER_USER",
+    "value": "ipdr_owner",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_OWNER_PASSWORD",
+    "value": "aaiDpq5BCvwShBgqTmmuWvZ2K7jTs3t8wEs9mXUdJ0klj5yv0FZyQHsIzrlLcVh3",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_APP_USER",
+    "value": "ipdr_app",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_DB_APP_PASSWORD",
+    "value": "YeuLQCzKnpiuDmO4DJdBAPherjCtlbtISwM4DFi9pOzHR0F1JrBko3-nLzLDfG7X",
+    "slotSetting": false
+  },
+  {
+    "name": "JWT_SECRET",
+    "value": "GpmNbIDTGgPcy7ymrIe5d5g5OvA19knTeS7euNs2O1DS-pG3EMRIies7MS6PWEPM",
+    "slotSetting": false
+  },
+  {
+    "name": "AUDIT_SECRET",
+    "value": "gcg7Ii1qOqrOOVOzYhCI52tCVqErnXE_dA2GGs-KNOu9avgXFVneVy6aSPnaKwgg",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_JWT_SECRET",
+    "value": "fjTmZ4carReMsL6o-czQExE_T4LxIujcQ-poYXsT__I_dJw3tVmwQOaAZG_c1JCq",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_EMBED_SECRET",
+    "value": "LHmpUDBiY2LBVQQBQEveaZjwCfDZY0qXHud2FNfZC2vY9A-QhlyfoRuXrBsQ51R2",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_EMBED_URL",
+    "value": "https://pramod-test-2-bugrg7g8dahke2du.centralindia-01.azurewebsites.net/ipdr-ui",
+    "slotSetting": false
+  },
+  {
+    "name": "IPDR_EMBED_ORIGINS",
+    "value": "https://pramod-test-2-bugrg7g8dahke2du.centralindia-01.azurewebsites.net",
+    "slotSetting": false
+  }
+]

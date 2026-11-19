@@ -1,0 +1,38 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / frontend
+node_modules/
+dist/
+
+
+# Editors / OS
+.vscode/*
+!.vscode/settings.json
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local development login details (never commit)
+.dev-credentials.txt
+
+# Step 14.2: certificates and private keys for HTTPS
+deploy/certs/*
+!deploy/certs/README.md
+*.key
+*.pem
+caddy-root.crt
+
+# Step 14.3: backups contain all application data
+backups/
+
+# The search model (128 MB, over GitHub's 100 MB file limit): copied to the server by hand, see docs/DEPLOY_PROXMOX.md
+models/

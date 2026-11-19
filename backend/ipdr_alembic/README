@@ -1,0 +1,3 @@
+Alembic migrations for the IPDR module. Run from backend/ with the venv:
+  .venv\Scripts\alembic upgrade head
+The database URL is read from the project .env via app.config.

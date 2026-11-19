@@ -1,0 +1,143 @@
+# Deploying on a Proxmox VE server
+
+Proxmox VE is a hypervisor: the application runs in Docker inside a Linux **virtual machine** on it.
+Everything below is for that VM. The Docker part (build, start, CDR, IPDR, backup and restore) was tested on a clean start;
+the Proxmox VM itself and access from other computers on your network have not been tested yet.
+
+## 1. The virtual machine
+
+* Ubuntu Server 24.04 LTS (or Debian 12), 4 CPUs, 8 GB RAM, 40 GB disk or more (the backend image is large: it contains PyTorch).
+* Install Docker Engine and the Compose plugin (https://docs.docker.com/engine/install/ubuntu/), then `sudo usermod -aG docker $USER`
+  and log in again. Also `sudo apt install git`.
+
+## 2. The code (git) and the search model (by hand)
+
+The search model is not in git (`models/` is in `.gitignore`: its main file is 128 MB, and GitHub refuses files over 100 MB).
+
+```bash
+git clone <your repository address> case-search
+cd case-search
+```
+
+From the Windows computer that has the project (PowerShell, from the project folder), copy the model folder to the VM:
+
+```powershell
+scp -r models <user>@<vm address>:~/case-search/
+```
+
+Check on the VM that the model is really there (about 128 MB, not a few bytes):
+
+```bash
+ls -lh ~/case-search/models/models--BAAI--bge-small-en-v1.5/snapshots/*/model.safetensors
+```
+
+Without it the application starts, but "Similar case search" and the search by meaning fail.
+
+## 2b. Using a zip file instead of git
+
+No code change is needed: the zip is simply the project folder. Make it on Windows with `tar` (built into Windows 10/11), which also
+leaves out what the server must not receive (run it in the folder that CONTAINS the project folder, and use the project folder's name):
+
+```powershell
+tar -a -c -f case-search.zip --exclude=.git --exclude=node_modules --exclude=.venv --exclude=__pycache__ --exclude=.env --exclude=backups --exclude=.dev-credentials.txt --exclude=dist Project_Log_Analyzer-main
+```
+
+(`--exclude=dist` skips only folders named exactly `dist`; the built screens `ipdr-dist` and `cdr-dist` stay in.) `models/` is inside the zip, so no extra copy is needed.
+Do not make the zip with Windows PowerShell's `Compress-Archive` (version 5.1): it stores `\` in file names and Linux then creates
+files named like `backendpp\main.py`. Then:
+
+```bash
+scp case-search.zip <user>@<vm address>:~/
+ssh <user>@<vm address>
+sudo apt install unzip && unzip case-search.zip && cd Project_Log_Analyzer-main
+```
+
+Continue with step 3 (`.env`; it is left out of the zip on purpose, so the server gets its own secrets).
+
+## 3. `.env` (never in git: create it on the VM)
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Replace every `change-me` with a long random value (`python3 -c "import secrets; print(secrets.token_urlsafe(40))"`): `POSTGRES_PASSWORD`,
+`JWT_SECRET`, `AUDIT_SECRET`, `IPDR_DB_OWNER_PASSWORD`, `IPDR_DB_APP_PASSWORD`, `IPDR_JWT_SECRET`, `IPDR_EMBED_SECRET`.
+Compose refuses to start while one is missing.
+
+So that other computers can open it, set (use the VM's address or name):
+
+```
+WEB_BIND=0.0.0.0
+SITE_ADDRESS=<vm address or name>
+APP_PORT=9000
+IPDR_EMBED_ORIGINS=http://<vm address or name>:9000
+```
+
+The application serves plain HTTP on that port: fine inside a trusted network, but passwords and case data travel unencrypted.
+For HTTPS ask your IT team for a certificate (`deploy/certs`, `deploy/Caddyfile`); not tested here. Open port 9000 in the VM's firewall
+(`sudo ufw allow 9000/tcp`). PostgreSQL stays on 127.0.0.1 of the VM.
+
+The case assistant needs Ollama: install it on the VM (or elsewhere) and set `DOCKER_OLLAMA_URL`; without it only the assistant is off.
+
+## 4. Start
+
+```bash
+docker compose --profile app up -d --build
+docker compose ps          # backend must say (healthy); the first start takes about two minutes
+```
+
+Open `http://<vm address>:9000/`. The first start creates the CDR databases and IPDR's internal account by itself.
+
+Create the first login:
+
+```bash
+echo 'a-strong-password' | docker compose exec -T backend python -m scripts.create_user admin --role admin --clearance confidential --name "Administrator" --password-stdin
+```
+
+## 5. Your existing data (optional)
+
+A new server starts empty. Either import the sample judgments again (15 to 30 minutes on a CPU, see `demo-setup.ps1`), or move what you have:
+
+1. On the current computer: `docker compose --profile backup run --rm backup` (folder in `./backups`, holds the cases database, IPDR, CDR, uploads).
+2. Copy that backup folder to `~/case-search/backups/` on the VM.
+3. On the VM, after step 4: `docker compose --profile app stop backend worker web`, then
+   `docker compose --profile backup run --rm backup /deploy/restore.sh check <folder name>`, then `... restore.sh apply <folder name>`,
+   then `docker compose --profile app up -d`.
+
+Restore on the same machine was tested; between two machines it should work the same way but has not been tried.
+
+## 6. Updating later
+
+```bash
+cd ~/case-search && git pull && docker compose --profile app up -d --build
+```
+
+Data (database, uploads) is in Docker volumes and survives this. Back up with the command in step 5 before bigger updates.
+
+## 7. Demo: who opens it, and how (open source only)
+
+Everything that runs is open source: Proxmox VE, Ubuntu, Docker, PostgreSQL, Caddy and the application's own packages.
+Pick how the audience reaches it:
+
+**A. Everyone is on the same network as the VM (simplest, recommended for a room demo)**
+Use step 3's `WEB_BIND=0.0.0.0` and `SITE_ADDRESS=<VM's IP address>`; people open `http://<VM IP>:9000/`. Nothing else is needed.
+Give the VM a fixed IP (Proxmox or your router) so the address does not change before the demo.
+
+**B. Some people are elsewhere: a private network (VPN)**
+Install WireGuard (fully open source) on the VM and on each viewer's laptop, or Tailscale (open-source clients; its coordination
+service is a free hosted one, and Headscale is the fully self-hosted version). Viewers then open `http://<VM's VPN address>:9000/`
+(set `SITE_ADDRESS` and `IPDR_EMBED_ORIGINS` to that address). Nothing is exposed to the internet.
+
+**C. Anyone on the internet (only if your organisation allows it for this data)**
+Caddy can get a free Let's Encrypt certificate by itself, but needs a domain name pointing at the VM, ports 80 and 443 forwarded to it,
+and the site address in `deploy/Caddyfile` changed from `http://...:9000` to the domain name. That edit has not been made or tested;
+ask before doing it. Cloudflare Tunnel is not open source (its client is, its service is not) and sends the traffic through Cloudflare.
+
+**For the demo itself**
+* Restore your current data (step 5) so the demo cases, CDR and IPDR data look the same as here, rather than starting empty.
+* Create a demo login per role you want to show (admin, investigator) as in step 4, and keep the passwords out of the slides.
+* Do a full run-through on the VM from a second computer the day before: log in, open a case, open CDR Analysis and IPDR Analysis
+  from that case, and search.
+* Everything stays on the VM; the demo needs no internet except for the optional case assistant, which needs Ollama.
+

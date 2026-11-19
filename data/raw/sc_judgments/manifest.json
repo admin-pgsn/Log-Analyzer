@@ -1,0 +1,828 @@
+{
+  "seed": 42,
+  "metadata": {
+    "2022": {
+      "key": "metadata/parquet/year=2022/metadata.parquet",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/metadata/parquet/year=2022/metadata.parquet",
+      "sha256": "2cb1083586ea297dfa43e92edb576638e932d41def03a8d4734ddfcd4a8371c1",
+      "size_bytes": 1098148,
+      "retrieved_at": "2026-11-18T13:17:04.617062Z"
+    },
+    "2023": {
+      "key": "metadata/parquet/year=2023/metadata.parquet",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/metadata/parquet/year=2023/metadata.parquet",
+      "sha256": "7e69c6d55b0435614223a5cd29357235224077287a4cb4715a1e166b8a39319c",
+      "size_bytes": 963467,
+      "retrieved_at": "2026-11-18T13:17:20.748269Z"
+    }
+  },
+  "selected": {
+    "2022": [
+      "2022_10_1065_1105",
+      "2022_10_465_536",
+      "2022_11_166_183",
+      "2022_11_203_212",
+      "2022_12_124_138",
+      "2022_12_97_116",
+      "2022_13_1113_1128",
+      "2022_13_323_341",
+      "2022_13_554_560",
+      "2022_13_975_987",
+      "2022_14_1046_1059",
+      "2022_14_410_419",
+      "2022_14_993_996",
+      "2022_15_287_298",
+      "2022_15_384_401",
+      "2022_15_591_608",
+      "2022_15_841_846",
+      "2022_16_322_348",
+      "2022_16_498_521",
+      "2022_17_1079_1105",
+      "2022_18_163_179",
+      "2022_18_199_220",
+      "2022_19_242_270",
+      "2022_1_182_196",
+      "2022_1_373_398",
+      "2022_1_700_714",
+      "2022_1_884_912",
+      "2022_1_950_969",
+      "2022_2_102_113",
+      "2022_2_1080_1092",
+      "2022_2_601_646",
+      "2022_2_729_733",
+      "2022_2_819_819",
+      "2022_2_859_863",
+      "2022_3_1081_1098",
+      "2022_3_255_259",
+      "2022_3_323_335",
+      "2022_3_336_355",
+      "2022_3_362_365",
+      "2022_4_827_834",
+      "2022_4_840_849",
+      "2022_5_704_720",
+      "2022_6_1001_1010",
+      "2022_6_830_835",
+      "2022_7_343_355",
+      "2022_7_473_482",
+      "2022_7_534_538",
+      "2022_7_630_685",
+      "2022_8_198_241",
+      "2022_9_255_279"
+    ],
+    "2023": [
+      "2023_10_1174_1183",
+      "2023_11_469_483",
+      "2023_11_613_622",
+      "2023_12_525_544",
+      "2023_12_853_931",
+      "2023_13_1149_1156",
+      "2023_13_1157_1180",
+      "2023_13_1_52",
+      "2023_14_457_463",
+      "2023_14_511_519",
+      "2023_14_813_833",
+      "2023_14_995_1020",
+      "2023_15_113_140",
+      "2023_15_443_462",
+      "2023_15_475_479",
+      "2023_15_903_908",
+      "2023_15_984_1021",
+      "2023_16_562_612",
+      "2023_16_872_887",
+      "2023_1_335_354",
+      "2023_1_385_388",
+      "2023_1_553_572",
+      "2023_1_893_900",
+      "2023_1_913_918",
+      "2023_2_196_201",
+      "2023_2_208_213",
+      "2023_2_383_387",
+      "2023_2_560_581",
+      "2023_2_824_833",
+      "2023_2_926_937",
+      "2023_2_938_942",
+      "2023_2_958_964",
+      "2023_3_1026_1068",
+      "2023_3_150_164",
+      "2023_3_332_344",
+      "2023_3_345_353",
+      "2023_3_35_46",
+      "2023_3_930_941",
+      "2023_3_942_984",
+      "2023_4_118_125",
+      "2023_4_480_492",
+      "2023_4_939_949",
+      "2023_4_950_968",
+      "2023_5_551_570",
+      "2023_5_706_711",
+      "2023_5_772_799",
+      "2023_6_546_562",
+      "2023_7_977_1003",
+      "2023_8_152_182",
+      "2023_9_1301_1304"
+    ]
+  },
+  "pdfs": {
+    "2022_17_1079_1105": {
+      "key": "data/pdf/year=2022/english/2022_17_1079_1105_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_17_1079_1105_EN.pdf",
+      "sha256": "e998102fd88318b3739f142df3737f8d7f20cf2e8eb4f3553e6b4f8c3896e7bf",
+      "size_bytes": 373986,
+      "retrieved_at": "2026-11-18T13:17:06.448300Z"
+    },
+    "2022_19_242_270": {
+      "key": "data/pdf/year=2022/english/2022_19_242_270_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_19_242_270_EN.pdf",
+      "sha256": "ea5c0c76814939b43ae7e4b1a79aa53736eb78ca0abc39ee2c4fccf0a03e3c6f",
+      "size_bytes": 394934,
+      "retrieved_at": "2026-11-18T13:17:06.651984Z"
+    },
+    "2022_7_630_685": {
+      "key": "data/pdf/year=2022/english/2022_7_630_685_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_7_630_685_EN.pdf",
+      "sha256": "9386e3c0687371c79a1d704d01698587482f69bffa0ea5781ac80549a52b7f7c",
+      "size_bytes": 1106227,
+      "retrieved_at": "2026-11-18T13:17:07.113801Z"
+    },
+    "2022_6_830_835": {
+      "key": "data/pdf/year=2022/english/2022_6_830_835_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_6_830_835_EN.pdf",
+      "sha256": "c48e32bec7f6d58e3dc5eefd71bea7cb3b0b5c3012e21b95b84816fe452188d0",
+      "size_bytes": 135337,
+      "retrieved_at": "2026-11-18T13:17:07.404571Z"
+    },
+    "2022_18_199_220": {
+      "key": "data/pdf/year=2022/english/2022_18_199_220_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_18_199_220_EN.pdf",
+      "sha256": "eb93fa6bf428d96ac14e29f3e5cc8f385ea8a97119e36e192127701898363353",
+      "size_bytes": 253545,
+      "retrieved_at": "2026-11-18T13:17:07.621462Z"
+    },
+    "2022_13_975_987": {
+      "key": "data/pdf/year=2022/english/2022_13_975_987_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_13_975_987_EN.pdf",
+      "sha256": "52c9ce50305731c610262a44ce11cae014bed370a84a17d5ccf64037eeeef18a",
+      "size_bytes": 203927,
+      "retrieved_at": "2026-11-18T13:17:07.785821Z"
+    },
+    "2022_2_819_819": {
+      "key": "data/pdf/year=2022/english/2022_2_819_819_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_819_819_EN.pdf",
+      "sha256": "f0ba41d637d7ac5dd2a8ddd5a5ddbc49697836465ef5b4dd83d5d529499dc1c2",
+      "size_bytes": 82952,
+      "retrieved_at": "2026-11-18T13:17:07.908511Z"
+    },
+    "2022_3_336_355": {
+      "key": "data/pdf/year=2022/english/2022_3_336_355_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_3_336_355_EN.pdf",
+      "sha256": "5d346e049cd84f86d6699d5b3c2a749bc29ade5f225795546931a2a4629f78cf",
+      "size_bytes": 528002,
+      "retrieved_at": "2026-11-18T13:17:08.176413Z"
+    },
+    "2022_15_384_401": {
+      "key": "data/pdf/year=2022/english/2022_15_384_401_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_15_384_401_EN.pdf",
+      "sha256": "53a7e3a93b8beeba8744ad977431ecc53744d908f8904ed00523dcfd961613e1",
+      "size_bytes": 256251,
+      "retrieved_at": "2026-11-18T13:17:08.374514Z"
+    },
+    "2022_13_554_560": {
+      "key": "data/pdf/year=2022/english/2022_13_554_560_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_13_554_560_EN.pdf",
+      "sha256": "8bf6b7dcc21a3dc5e10d5f138396b8661cb2c3f3055db56466efaa39019d483a",
+      "size_bytes": 139739,
+      "retrieved_at": "2026-11-18T13:17:08.504387Z"
+    },
+    "2022_15_591_608": {
+      "key": "data/pdf/year=2022/english/2022_15_591_608_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_15_591_608_EN.pdf",
+      "sha256": "a3764264e2cd97c662f31d13db931af7742230e8c80f206f912c9797b1644f00",
+      "size_bytes": 616541,
+      "retrieved_at": "2026-11-18T13:17:08.924868Z"
+    },
+    "2022_1_950_969": {
+      "key": "data/pdf/year=2022/english/2022_1_950_969_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_950_969_EN.pdf",
+      "sha256": "1ecf3287f4abbf617bc48bb83aa85c89b0c1562257624de721b8bdf91b9b1794",
+      "size_bytes": 365497,
+      "retrieved_at": "2026-11-18T13:17:09.105972Z"
+    },
+    "2022_7_534_538": {
+      "key": "data/pdf/year=2022/english/2022_7_534_538_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_7_534_538_EN.pdf",
+      "sha256": "2a575871a1191b29ef106b1bbc6e29ade0120cfee2f527821c5d5c06a8ce8fa3",
+      "size_bytes": 127974,
+      "retrieved_at": "2026-11-18T13:17:09.294902Z"
+    },
+    "2022_1_373_398": {
+      "key": "data/pdf/year=2022/english/2022_1_373_398_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_373_398_EN.pdf",
+      "sha256": "db68a612e4c8a662c2b42df30ce4eb2be5c32b013ab954eba1031e4215741eba",
+      "size_bytes": 523949,
+      "retrieved_at": "2026-11-18T13:17:09.582322Z"
+    },
+    "2022_1_182_196": {
+      "key": "data/pdf/year=2022/english/2022_1_182_196_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_182_196_EN.pdf",
+      "sha256": "09ee20ed7552df87dfc270e9522b050066b5b204f5339af67d219def9249b8cc",
+      "size_bytes": 221631,
+      "retrieved_at": "2026-11-18T13:17:09.831179Z"
+    },
+    "2022_9_255_279": {
+      "key": "data/pdf/year=2022/english/2022_9_255_279_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_9_255_279_EN.pdf",
+      "sha256": "38b8a08ad042b495bfd97f6041fa9ba4daca665b45364e0eedd4f78c0f719f67",
+      "size_bytes": 724716,
+      "retrieved_at": "2026-11-18T13:17:10.157107Z"
+    },
+    "2022_12_97_116": {
+      "key": "data/pdf/year=2022/english/2022_12_97_116_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_12_97_116_EN.pdf",
+      "sha256": "21c153c71e7da17117e4384f511d1613b08e1e9bddc7b0e2cb64d48e43cbb978",
+      "size_bytes": 239261,
+      "retrieved_at": "2026-11-18T13:17:10.441099Z"
+    },
+    "2022_3_1081_1098": {
+      "key": "data/pdf/year=2022/english/2022_3_1081_1098_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_3_1081_1098_EN.pdf",
+      "sha256": "1bd7833b0fbc2edc18e5ccd4771fd5fcc758657f43705ba8b928c8a5a810ac02",
+      "size_bytes": 230375,
+      "retrieved_at": "2026-11-18T13:17:10.620640Z"
+    },
+    "2022_16_498_521": {
+      "key": "data/pdf/year=2022/english/2022_16_498_521_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_16_498_521_EN.pdf",
+      "sha256": "6c391befb67954b2477333b0253580abeb392fedd4222734a71f7c349ff95a42",
+      "size_bytes": 269304,
+      "retrieved_at": "2026-11-18T13:17:11.071984Z"
+    },
+    "2022_7_473_482": {
+      "key": "data/pdf/year=2022/english/2022_7_473_482_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_7_473_482_EN.pdf",
+      "sha256": "853c5b5c13e8444a6ca264504841b18d609c6a21ca9092c10cf0313eb95e017e",
+      "size_bytes": 435479,
+      "retrieved_at": "2026-11-18T13:17:11.490967Z"
+    },
+    "2022_16_322_348": {
+      "key": "data/pdf/year=2022/english/2022_16_322_348_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_16_322_348_EN.pdf",
+      "sha256": "1b0d78c75e129299b37f03a35c54824b6844be85aee7fde4ea208aa245998ff1",
+      "size_bytes": 450864,
+      "retrieved_at": "2026-11-18T13:17:11.751549Z"
+    },
+    "2022_2_1080_1092": {
+      "key": "data/pdf/year=2022/english/2022_2_1080_1092_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_1080_1092_EN.pdf",
+      "sha256": "c27b4ec9280556633aae26dcee1c6a57550936fdd18e213663762a11b0f92bb2",
+      "size_bytes": 219261,
+      "retrieved_at": "2026-11-18T13:17:11.966611Z"
+    },
+    "2022_11_166_183": {
+      "key": "data/pdf/year=2022/english/2022_11_166_183_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_11_166_183_EN.pdf",
+      "sha256": "b6e51c97a486c3f7ea7da59d8bfc44f04f3ae699d0c617d351f0cbaa423ed1e6",
+      "size_bytes": 350190,
+      "retrieved_at": "2026-11-18T13:17:12.410144Z"
+    },
+    "2022_10_1065_1105": {
+      "key": "data/pdf/year=2022/english/2022_10_1065_1105_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_10_1065_1105_EN.pdf",
+      "sha256": "5db6b86db0c42b8f9adbaaef27c0a6e80af51e5b4897fe72ee187469a40dedb1",
+      "size_bytes": 514664,
+      "retrieved_at": "2026-11-18T13:17:12.735200Z"
+    },
+    "2022_11_203_212": {
+      "key": "data/pdf/year=2022/english/2022_11_203_212_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_11_203_212_EN.pdf",
+      "sha256": "ba270992bd9a736fc23f8430cf87a5e2918a8d378c4a89c347b497d4f748eb57",
+      "size_bytes": 186154,
+      "retrieved_at": "2026-11-18T13:17:12.945366Z"
+    },
+    "2022_4_840_849": {
+      "key": "data/pdf/year=2022/english/2022_4_840_849_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_4_840_849_EN.pdf",
+      "sha256": "e8fa1e18aba89875e11438328fbdce887a43d867a5e8d9673a24b7c772bdcf7f",
+      "size_bytes": 206939,
+      "retrieved_at": "2026-11-18T13:17:13.133910Z"
+    },
+    "2022_14_410_419": {
+      "key": "data/pdf/year=2022/english/2022_14_410_419_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_14_410_419_EN.pdf",
+      "sha256": "fb41a272cf6024a93dcb656720fa5d9a087214cc3466c24490140b8e3d98a2be",
+      "size_bytes": 249907,
+      "retrieved_at": "2026-11-18T13:17:13.359214Z"
+    },
+    "2022_2_102_113": {
+      "key": "data/pdf/year=2022/english/2022_2_102_113_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_102_113_EN.pdf",
+      "sha256": "7e1eb62aa46f0f8445a578c0018033ca3e87114cd1fecbc8987aca9ed38d25a9",
+      "size_bytes": 260397,
+      "retrieved_at": "2026-11-18T13:17:13.552845Z"
+    },
+    "2022_1_700_714": {
+      "key": "data/pdf/year=2022/english/2022_1_700_714_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_700_714_EN.pdf",
+      "sha256": "9c9254b6f98c9ce0033d4336540e06c5cad185c443e4e30234ea9d90ca405b61",
+      "size_bytes": 211394,
+      "retrieved_at": "2026-11-18T13:17:13.898741Z"
+    },
+    "2022_4_827_834": {
+      "key": "data/pdf/year=2022/english/2022_4_827_834_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_4_827_834_EN.pdf",
+      "sha256": "e97a58386986c49f8aeefff12a2835e33335212326bf0356c854de369f15f6e7",
+      "size_bytes": 174259,
+      "retrieved_at": "2026-11-18T13:17:14.187222Z"
+    },
+    "2022_15_287_298": {
+      "key": "data/pdf/year=2022/english/2022_15_287_298_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_15_287_298_EN.pdf",
+      "sha256": "5d232428d25d1869545cf69bfb101af009c80ccc3640becfd74ce575b5399072",
+      "size_bytes": 445696,
+      "retrieved_at": "2026-11-18T13:17:14.584164Z"
+    },
+    "2022_8_198_241": {
+      "key": "data/pdf/year=2022/english/2022_8_198_241_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_8_198_241_EN.pdf",
+      "sha256": "1757ccc45a7ad3e4f33b5155fe8b8caa0d3083c0dde443b974aaf5ab6664e041",
+      "size_bytes": 513682,
+      "retrieved_at": "2026-11-18T13:17:15.036925Z"
+    },
+    "2022_13_323_341": {
+      "key": "data/pdf/year=2022/english/2022_13_323_341_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_13_323_341_EN.pdf",
+      "sha256": "2ff33ab556eb7d8d029e6a2b76f7ec8f727bde5dc1028186f07d0357fee4b809",
+      "size_bytes": 514568,
+      "retrieved_at": "2026-11-18T13:17:15.383160Z"
+    },
+    "2022_14_1046_1059": {
+      "key": "data/pdf/year=2022/english/2022_14_1046_1059_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_14_1046_1059_EN.pdf",
+      "sha256": "93f0f1f99c6fcd33e67a9dec48af2584c4b67b96517efa53a4749bea6ba135f7",
+      "size_bytes": 235521,
+      "retrieved_at": "2026-11-18T13:17:15.751286Z"
+    },
+    "2022_2_859_863": {
+      "key": "data/pdf/year=2022/english/2022_2_859_863_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_859_863_EN.pdf",
+      "sha256": "6d061dc08cefd1e9b7450e2903a122824739dfa9148d6050b3b594f916992b96",
+      "size_bytes": 132631,
+      "retrieved_at": "2026-11-18T13:17:15.935826Z"
+    },
+    "2022_12_124_138": {
+      "key": "data/pdf/year=2022/english/2022_12_124_138_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_12_124_138_EN.pdf",
+      "sha256": "606d0d6ac65224eafbbada05ad7ea12ca726e0099f3f3e45f7feb0c575a4acc2",
+      "size_bytes": 206091,
+      "retrieved_at": "2026-11-18T13:17:16.129382Z"
+    },
+    "2022_7_343_355": {
+      "key": "data/pdf/year=2022/english/2022_7_343_355_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_7_343_355_EN.pdf",
+      "sha256": "6a4edb0abc09745be1944cb3b3ebe92a59abd1cbabee83defe4eb271355f7134",
+      "size_bytes": 319220,
+      "retrieved_at": "2026-11-18T13:17:16.380191Z"
+    },
+    "2022_3_362_365": {
+      "key": "data/pdf/year=2022/english/2022_3_362_365_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_3_362_365_EN.pdf",
+      "sha256": "708edb56d439fed5f23c5a354ad936163fde07034cd7a3acca449c8d232983ad",
+      "size_bytes": 189769,
+      "retrieved_at": "2026-11-18T13:17:16.587995Z"
+    },
+    "2022_10_465_536": {
+      "key": "data/pdf/year=2022/english/2022_10_465_536_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_10_465_536_EN.pdf",
+      "sha256": "d584455c5e3063990283c02b4ae6a4ad26464c681b11f36404a80c080c81a611",
+      "size_bytes": 1047592,
+      "retrieved_at": "2026-11-18T13:17:17.163999Z"
+    },
+    "2022_15_841_846": {
+      "key": "data/pdf/year=2022/english/2022_15_841_846_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_15_841_846_EN.pdf",
+      "sha256": "74776910fbeb764b611cda2230e32a6f07958d07bb7d2f1d5723610a2499d1a9",
+      "size_bytes": 133980,
+      "retrieved_at": "2026-11-18T13:17:17.365334Z"
+    },
+    "2022_2_601_646": {
+      "key": "data/pdf/year=2022/english/2022_2_601_646_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_601_646_EN.pdf",
+      "sha256": "ebb343d748df321b553b8d5332960b6e4d85ddad22f80c1166fd89bd8879bd37",
+      "size_bytes": 1208485,
+      "retrieved_at": "2026-11-18T13:17:18.222593Z"
+    },
+    "2022_1_884_912": {
+      "key": "data/pdf/year=2022/english/2022_1_884_912_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_884_912_EN.pdf",
+      "sha256": "201f24c625952107237560a4f123bafa6c9680c8fdee33c5d31829e564267226",
+      "size_bytes": 355337,
+      "retrieved_at": "2026-11-18T13:17:18.502067Z"
+    },
+    "2022_14_993_996": {
+      "key": "data/pdf/year=2022/english/2022_14_993_996_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_14_993_996_EN.pdf",
+      "sha256": "aed535e742c8a75d5e50cf11038d8e6f07bf5a3ac5a2bd97a5184a3e6ea0bd6e",
+      "size_bytes": 121580,
+      "retrieved_at": "2026-11-18T13:17:18.658758Z"
+    },
+    "2022_3_255_259": {
+      "key": "data/pdf/year=2022/english/2022_3_255_259_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_3_255_259_EN.pdf",
+      "sha256": "d34678ce28f45e266d065a2df6b5c820a9b799d11e91e6f8e0cf0be7fd537069",
+      "size_bytes": 131489,
+      "retrieved_at": "2026-11-18T13:17:18.818392Z"
+    },
+    "2022_6_1001_1010": {
+      "key": "data/pdf/year=2022/english/2022_6_1001_1010_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_6_1001_1010_EN.pdf",
+      "sha256": "1e0ec2962d1bd48a762ba8e05471aded9369bf8301ca6ae8c0ac4576ca49a3b2",
+      "size_bytes": 424682,
+      "retrieved_at": "2026-11-18T13:17:19.073153Z"
+    },
+    "2022_5_704_720": {
+      "key": "data/pdf/year=2022/english/2022_5_704_720_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_5_704_720_EN.pdf",
+      "sha256": "94b38d9c9662129446bd105d5ebecdb3b94fadd3b0f39d25209e3d2dce75d026",
+      "size_bytes": 303058,
+      "retrieved_at": "2026-11-18T13:17:19.321694Z"
+    },
+    "2022_3_323_335": {
+      "key": "data/pdf/year=2022/english/2022_3_323_335_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_3_323_335_EN.pdf",
+      "sha256": "81aabe8449dbefe2659c164706add3d6a64787c7695fa23960c00af472bb31f4",
+      "size_bytes": 245770,
+      "retrieved_at": "2026-11-18T13:17:19.551948Z"
+    },
+    "2022_13_1113_1128": {
+      "key": "data/pdf/year=2022/english/2022_13_1113_1128_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_13_1113_1128_EN.pdf",
+      "sha256": "4190bf1de4735b085bf1662a8967f23d7917c0e26cbba41818dadd3d99275215",
+      "size_bytes": 197034,
+      "retrieved_at": "2026-11-18T13:17:19.776486Z"
+    },
+    "2022_2_729_733": {
+      "key": "data/pdf/year=2022/english/2022_2_729_733_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_2_729_733_EN.pdf",
+      "sha256": "a08192ce2e0bbb2cd701b8dba1bb88e382db1d4779cc1192f2fa5918ebb77e0d",
+      "size_bytes": 126901,
+      "retrieved_at": "2026-11-18T13:17:19.995079Z"
+    },
+    "2022_18_163_179": {
+      "key": "data/pdf/year=2022/english/2022_18_163_179_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_18_163_179_EN.pdf",
+      "sha256": "93354edc6f0f04d3b5243deb1c2676b7a7f4c6a248ce4085e36cf5a728baa6c5",
+      "size_bytes": 322587,
+      "retrieved_at": "2026-11-18T13:17:20.290200Z"
+    },
+    "2023_1_913_918": {
+      "key": "data/pdf/year=2023/english/2023_1_913_918_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_913_918_EN.pdf",
+      "sha256": "fdb6848561ec6311f1872bbcf6380691b49c66d5a0a56007638e5ea420a19998",
+      "size_bytes": 162591,
+      "retrieved_at": "2026-11-18T13:17:21.062803Z"
+    },
+    "2023_14_995_1020": {
+      "key": "data/pdf/year=2023/english/2023_14_995_1020_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_14_995_1020_EN.pdf",
+      "sha256": "56de0a8b262aad4f1bb840ab164d01aa8b671aa18e5e9bc7313c261cedc64907",
+      "size_bytes": 578773,
+      "retrieved_at": "2026-11-18T13:17:21.386147Z"
+    },
+    "2023_13_1157_1180": {
+      "key": "data/pdf/year=2023/english/2023_13_1157_1180_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_13_1157_1180_EN.pdf",
+      "sha256": "0feb4cf52afdf6c16f7f2f62b37d3dd1e9260ab743dceffb2758030f2e6f313c",
+      "size_bytes": 566626,
+      "retrieved_at": "2026-11-18T13:17:21.710754Z"
+    },
+    "2023_3_35_46": {
+      "key": "data/pdf/year=2023/english/2023_3_35_46_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_35_46_EN.pdf",
+      "sha256": "1610d76f06376d508f510581040ce0471bdaf8f26967fd4d34fde8c518237b42",
+      "size_bytes": 354529,
+      "retrieved_at": "2026-11-18T13:17:22.113215Z"
+    },
+    "2023_9_1301_1304": {
+      "key": "data/pdf/year=2023/english/2023_9_1301_1304_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_9_1301_1304_EN.pdf",
+      "sha256": "ee7d3d2a7b06b3f967f1bcb68984c335bd1c4f3fc422656e3bf32ec322d13ffb",
+      "size_bytes": 128707,
+      "retrieved_at": "2026-11-18T13:17:22.451612Z"
+    },
+    "2023_1_893_900": {
+      "key": "data/pdf/year=2023/english/2023_1_893_900_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_893_900_EN.pdf",
+      "sha256": "da07dace9fb787c4e240a8f3d37cc55c29925f8d4ab00ca34c6b63f320f308dd",
+      "size_bytes": 186986,
+      "retrieved_at": "2026-11-18T13:17:22.641900Z"
+    },
+    "2023_3_942_984": {
+      "key": "data/pdf/year=2023/english/2023_3_942_984_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_942_984_EN.pdf",
+      "sha256": "eade90819537bbf5e78f3147a2b15228c4f4c60b78d69507a58edb58dd90c1f0",
+      "size_bytes": 411878,
+      "retrieved_at": "2026-11-18T13:17:23.119014Z"
+    },
+    "2023_8_152_182": {
+      "key": "data/pdf/year=2023/english/2023_8_152_182_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_8_152_182_EN.pdf",
+      "sha256": "2a3d6182c76d53a73cc0d004921351f18a375d3394051405264c4c3b9c041732",
+      "size_bytes": 3177347,
+      "retrieved_at": "2026-11-18T13:17:25.640560Z"
+    },
+    "2023_5_706_711": {
+      "key": "data/pdf/year=2023/english/2023_5_706_711_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_5_706_711_EN.pdf",
+      "sha256": "216f594a7d5402711238ba2c29daaf34f3f205b2e88ba8bf5637277e267a87cb",
+      "size_bytes": 228542,
+      "retrieved_at": "2026-11-18T13:17:25.978293Z"
+    },
+    "2023_3_930_941": {
+      "key": "data/pdf/year=2023/english/2023_3_930_941_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_930_941_EN.pdf",
+      "sha256": "e2e7b65ac8f9e6d4a170bcd7b2592854cc0fd0959add2da63c2c0c6e374be149",
+      "size_bytes": 160412,
+      "retrieved_at": "2026-11-18T13:17:26.750947Z"
+    },
+    "2023_15_475_479": {
+      "key": "data/pdf/year=2023/english/2023_15_475_479_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_15_475_479_EN.pdf",
+      "sha256": "aa9a4daf2d28e6e5cd7815dffca729078ed31784675592c840bec497f888abf5",
+      "size_bytes": 206578,
+      "retrieved_at": "2026-11-18T13:17:27.133296Z"
+    },
+    "2023_11_469_483": {
+      "key": "data/pdf/year=2023/english/2023_11_469_483_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_11_469_483_EN.pdf",
+      "sha256": "8a2dc2420051cd8eb9a87f2033933edd32ea7e95161358ad2fb9498fbc058cb3",
+      "size_bytes": 265903,
+      "retrieved_at": "2026-11-18T13:17:27.373888Z"
+    },
+    "2023_2_824_833": {
+      "key": "data/pdf/year=2023/english/2023_2_824_833_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_824_833_EN.pdf",
+      "sha256": "6ec9f77078efbc041c0c80f3b1b76a41c087e7bec1ac270c8547c75f3faa833d",
+      "size_bytes": 195258,
+      "retrieved_at": "2026-11-18T13:17:27.579412Z"
+    },
+    "2023_3_1026_1068": {
+      "key": "data/pdf/year=2023/english/2023_3_1026_1068_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_1026_1068_EN.pdf",
+      "sha256": "b8cdca40732a94b3b17e9eba1255fc2f3b576ff26ad82744e025091a3a13f54b",
+      "size_bytes": 402601,
+      "retrieved_at": "2026-11-18T13:17:27.850567Z"
+    },
+    "2023_5_551_570": {
+      "key": "data/pdf/year=2023/english/2023_5_551_570_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_5_551_570_EN.pdf",
+      "sha256": "63c59a215ead6ac2abd340da831c49c9f092406d82b949e335c06041d57133b0",
+      "size_bytes": 350201,
+      "retrieved_at": "2026-11-18T13:17:28.057754Z"
+    },
+    "2023_2_926_937": {
+      "key": "data/pdf/year=2023/english/2023_2_926_937_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_926_937_EN.pdf",
+      "sha256": "bde84ace4372017f77c50762a946be311725f3d3d72eab85605ce105f5872b01",
+      "size_bytes": 229858,
+      "retrieved_at": "2026-11-18T13:17:28.270440Z"
+    },
+    "2023_15_984_1021": {
+      "key": "data/pdf/year=2023/english/2023_15_984_1021_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_15_984_1021_EN.pdf",
+      "sha256": "d7d65df52532d4f3927c9025905f6a8ea31d3e38aefb1209a9eb70f2db4b60a7",
+      "size_bytes": 666493,
+      "retrieved_at": "2026-11-18T13:17:28.657302Z"
+    },
+    "2023_4_480_492": {
+      "key": "data/pdf/year=2023/english/2023_4_480_492_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_4_480_492_EN.pdf",
+      "sha256": "0c28ce0897d1b41160012abe6268457a84e5af9a20c4ba8bd03823361113fb89",
+      "size_bytes": 389517,
+      "retrieved_at": "2026-11-18T13:17:28.903748Z"
+    },
+    "2023_14_813_833": {
+      "key": "data/pdf/year=2023/english/2023_14_813_833_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_14_813_833_EN.pdf",
+      "sha256": "1501db2306cce92c101917fa68f38fd0880cba65bd6272547006165e48e9e0f3",
+      "size_bytes": 335220,
+      "retrieved_at": "2026-11-18T13:17:29.070151Z"
+    },
+    "2023_1_385_388": {
+      "key": "data/pdf/year=2023/english/2023_1_385_388_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_385_388_EN.pdf",
+      "sha256": "e559f42b2f292c2e34ba772d3cb15070af9ee0c11f6424f32f8fe124efab70f6",
+      "size_bytes": 201495,
+      "retrieved_at": "2026-11-18T13:17:29.292030Z"
+    },
+    "2023_2_383_387": {
+      "key": "data/pdf/year=2023/english/2023_2_383_387_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_383_387_EN.pdf",
+      "sha256": "037e6293d546691fee70edaf9fb70a457e27f3bb2011599cc736fed522d05d13",
+      "size_bytes": 146511,
+      "retrieved_at": "2026-11-18T13:17:29.498876Z"
+    },
+    "2023_14_457_463": {
+      "key": "data/pdf/year=2023/english/2023_14_457_463_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_14_457_463_EN.pdf",
+      "sha256": "1c83d7bfdb287a79523fa5abac79c74b61b4bf33d4b9050c752b33a2a5ec8f0c",
+      "size_bytes": 262304,
+      "retrieved_at": "2026-11-18T13:17:29.776231Z"
+    },
+    "2023_12_853_931": {
+      "key": "data/pdf/year=2023/english/2023_12_853_931_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_12_853_931_EN.pdf",
+      "sha256": "32fe1fdc1f496cc05c6faede52e3cbbc288fc548be9c29389f9a4bddd7488c8a",
+      "size_bytes": 1904167,
+      "retrieved_at": "2026-11-18T13:17:30.748391Z"
+    },
+    "2023_4_118_125": {
+      "key": "data/pdf/year=2023/english/2023_4_118_125_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_4_118_125_EN.pdf",
+      "sha256": "22f0dee7181e5fae01e2eeb65c4508ce439dae775e5b21ec7e18f792fcae67c9",
+      "size_bytes": 139895,
+      "retrieved_at": "2026-11-18T13:17:30.949553Z"
+    },
+    "2023_2_938_942": {
+      "key": "data/pdf/year=2023/english/2023_2_938_942_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_938_942_EN.pdf",
+      "sha256": "b69aff144ff92aec5136104c530af5a4d3cc951b7d0663afaef0420881680aa7",
+      "size_bytes": 186424,
+      "retrieved_at": "2026-11-18T13:17:31.169100Z"
+    },
+    "2023_14_511_519": {
+      "key": "data/pdf/year=2023/english/2023_14_511_519_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_14_511_519_EN.pdf",
+      "sha256": "9536205587a3e472d3e887536ca54d6f7ffdb3a66306924e7911cb5ca99c4020",
+      "size_bytes": 272709,
+      "retrieved_at": "2026-11-18T13:17:31.342686Z"
+    },
+    "2023_15_113_140": {
+      "key": "data/pdf/year=2023/english/2023_15_113_140_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_15_113_140_EN.pdf",
+      "sha256": "968f3224902f915d6b793ef875f9f03d11b9ce31e091ab971c320c7c4dcb3d6e",
+      "size_bytes": 388086,
+      "retrieved_at": "2026-11-18T13:17:31.562935Z"
+    },
+    "2023_15_903_908": {
+      "key": "data/pdf/year=2023/english/2023_15_903_908_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_15_903_908_EN.pdf",
+      "sha256": "b00317cfed853856e6abd37bf6275720920c735fff597f27087a39de3789bcaa",
+      "size_bytes": 208363,
+      "retrieved_at": "2026-11-18T13:17:31.898104Z"
+    },
+    "2023_4_950_968": {
+      "key": "data/pdf/year=2023/english/2023_4_950_968_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_4_950_968_EN.pdf",
+      "sha256": "f6e9276681a6f3ea33cfae0f24f117912a8b1995f8ab4caa230792ca6d87a732",
+      "size_bytes": 332206,
+      "retrieved_at": "2026-11-18T13:17:32.399690Z"
+    },
+    "2023_2_958_964": {
+      "key": "data/pdf/year=2023/english/2023_2_958_964_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_958_964_EN.pdf",
+      "sha256": "6de2c92bef5d41d1d54713a1df8f576fec893641e8ba23a48e590e102e447dd4",
+      "size_bytes": 132962,
+      "retrieved_at": "2026-11-18T13:17:32.616173Z"
+    },
+    "2023_2_208_213": {
+      "key": "data/pdf/year=2023/english/2023_2_208_213_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_208_213_EN.pdf",
+      "sha256": "067410c5cd00588a903488cc67863a1bb8e376962bcbd272498c76d7e0d44e5b",
+      "size_bytes": 150988,
+      "retrieved_at": "2026-11-18T13:17:32.835105Z"
+    },
+    "2023_13_1_52": {
+      "key": "data/pdf/year=2023/english/2023_13_1_52_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_13_1_52_EN.pdf",
+      "sha256": "3fbcaea85c54b747f48fe288be86e5038fd1906761cdb4b3c6fd5c392c6d649f",
+      "size_bytes": 1408767,
+      "retrieved_at": "2026-11-18T13:17:33.489257Z"
+    },
+    "2023_3_345_353": {
+      "key": "data/pdf/year=2023/english/2023_3_345_353_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_345_353_EN.pdf",
+      "sha256": "06180755cc48181d7f16a86aee2f8a43180baf2723a3db1b0f5be2e98d6eb51e",
+      "size_bytes": 216492,
+      "retrieved_at": "2026-11-18T13:17:33.750140Z"
+    },
+    "2023_16_562_612": {
+      "key": "data/pdf/year=2023/english/2023_16_562_612_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_16_562_612_EN.pdf",
+      "sha256": "45368d00c9a6c265d00fbf8c79e7ad206c1496ba111d49a5039d470224a22814",
+      "size_bytes": 708720,
+      "retrieved_at": "2026-11-18T13:17:34.076655Z"
+    },
+    "2023_15_443_462": {
+      "key": "data/pdf/year=2023/english/2023_15_443_462_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_15_443_462_EN.pdf",
+      "sha256": "5e9ebc4e3ee518d2ba9e10e146ea10071089e2fb8290fb7fa27abf9605cabec0",
+      "size_bytes": 326377,
+      "retrieved_at": "2026-11-18T13:17:34.285364Z"
+    },
+    "2023_2_560_581": {
+      "key": "data/pdf/year=2023/english/2023_2_560_581_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_560_581_EN.pdf",
+      "sha256": "f615d79df94b39ec3c0211388542f53508b730e84cda4f8c4fab51eeb3d8ba08",
+      "size_bytes": 261143,
+      "retrieved_at": "2026-11-18T13:17:34.493626Z"
+    },
+    "2023_2_196_201": {
+      "key": "data/pdf/year=2023/english/2023_2_196_201_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_2_196_201_EN.pdf",
+      "sha256": "758351c407cc2db4ec2f80eb9582b292712fece3befd13919c61506d256dd918",
+      "size_bytes": 131778,
+      "retrieved_at": "2026-11-18T13:17:34.667155Z"
+    },
+    "2023_3_332_344": {
+      "key": "data/pdf/year=2023/english/2023_3_332_344_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_332_344_EN.pdf",
+      "sha256": "861c84d20cd7ec180efc42650f03ea62d1b33779ee7d09bb329431d54a7dd35a",
+      "size_bytes": 325340,
+      "retrieved_at": "2026-11-18T13:17:34.868194Z"
+    },
+    "2023_12_525_544": {
+      "key": "data/pdf/year=2023/english/2023_12_525_544_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_12_525_544_EN.pdf",
+      "sha256": "3f1f403e57b65c0f5cc362af1f255d10fc7a776170c8021afaa65ebca63b1450",
+      "size_bytes": 301897,
+      "retrieved_at": "2026-11-18T13:17:35.200352Z"
+    },
+    "2023_3_150_164": {
+      "key": "data/pdf/year=2023/english/2023_3_150_164_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_150_164_EN.pdf",
+      "sha256": "a73d429c7848e954d8b1d9e1ecfff87669b7397821232e0011fecb710fb19d46",
+      "size_bytes": 240214,
+      "retrieved_at": "2026-11-18T13:17:35.610354Z"
+    },
+    "2023_6_546_562": {
+      "key": "data/pdf/year=2023/english/2023_6_546_562_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_6_546_562_EN.pdf",
+      "sha256": "06c13a2ce4b5807dd51c4488fcae4033658b90ddaf1e3f09827a60fc05fe1612",
+      "size_bytes": 229532,
+      "retrieved_at": "2026-11-18T13:17:35.819286Z"
+    },
+    "2023_16_872_887": {
+      "key": "data/pdf/year=2023/english/2023_16_872_887_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_16_872_887_EN.pdf",
+      "sha256": "a0d2d261a6bb288a8d5690f8b7b18dd075b30fe69718637c9f8ccb2ada842e31",
+      "size_bytes": 439679,
+      "retrieved_at": "2026-11-18T13:17:36.104064Z"
+    },
+    "2023_1_335_354": {
+      "key": "data/pdf/year=2023/english/2023_1_335_354_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_335_354_EN.pdf",
+      "sha256": "879f0ee72695bf81860e0062a663dede7d042dc6dba817e364655a6185146259",
+      "size_bytes": 655048,
+      "retrieved_at": "2026-11-18T13:17:36.528035Z"
+    },
+    "2023_7_977_1003": {
+      "key": "data/pdf/year=2023/english/2023_7_977_1003_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_7_977_1003_EN.pdf",
+      "sha256": "0559a03070fc6e552d23c4d792731581983d90a7e59d62011159b30c2f16c034",
+      "size_bytes": 353927,
+      "retrieved_at": "2026-11-18T13:17:36.781491Z"
+    },
+    "2023_1_553_572": {
+      "key": "data/pdf/year=2023/english/2023_1_553_572_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_553_572_EN.pdf",
+      "sha256": "ce18b1669564ffab71e0b6aea90d0fcc820d7e9d01a66c95255cdf47995eba97",
+      "size_bytes": 678530,
+      "retrieved_at": "2026-11-18T13:17:37.664988Z"
+    },
+    "2023_4_939_949": {
+      "key": "data/pdf/year=2023/english/2023_4_939_949_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_4_939_949_EN.pdf",
+      "sha256": "46e72409486880402cab2770346cfe05a7d6e6dc4033a7c2fd28187f01ef4cee",
+      "size_bytes": 229528,
+      "retrieved_at": "2026-11-18T13:17:38.172567Z"
+    },
+    "2023_13_1149_1156": {
+      "key": "data/pdf/year=2023/english/2023_13_1149_1156_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_13_1149_1156_EN.pdf",
+      "sha256": "add24298761cb2f743bf4162113577a2a1b3a83ed6000c1ec6ab11a3c7817d2b",
+      "size_bytes": 394795,
+      "retrieved_at": "2026-11-18T13:17:38.522871Z"
+    },
+    "2023_11_613_622": {
+      "key": "data/pdf/year=2023/english/2023_11_613_622_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_11_613_622_EN.pdf",
+      "sha256": "8ca92b9f1267ce4e21d25e1cd007a6420ccfac90925ce86a37b771872e8813fb",
+      "size_bytes": 296156,
+      "retrieved_at": "2026-11-18T13:17:39.076842Z"
+    },
+    "2023_5_772_799": {
+      "key": "data/pdf/year=2023/english/2023_5_772_799_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_5_772_799_EN.pdf",
+      "sha256": "27ef43556b7582bd56b3cdd324bdd4ce3ba2c9fa49ff2665cfaabe4eda3a7376",
+      "size_bytes": 382808,
+      "retrieved_at": "2026-11-18T13:17:39.607568Z"
+    },
+    "2023_10_1174_1183": {
+      "key": "data/pdf/year=2023/english/2023_10_1174_1183_EN.pdf",
+      "source_uri": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_10_1174_1183_EN.pdf",
+      "sha256": "deaeb866b377da527b5d89e7176bc158db940d9b509da28479c4d30efbb9bd98",
+      "size_bytes": 178586,
+      "retrieved_at": "2026-11-18T13:17:39.869458Z"
+    }
+  },
+  "failed": {}
+}

@@ -1,0 +1,69 @@
+{
+  "description": "3GPP TS 32.298 Rel-17 (h.a.0) packet-data (PS) CDRs (GPRSRecord: SGSN PDP, S-GW and P-GW records), BER, in a TS 32.297 CDR file. Official modules; fetch with backend/scripts/dev/fetch_3gpp_asn1.py. Not yet verified against an operator file.",
+  "specification": "3GPP TS 32.298 V17.10.0 GPRSChargingDataTypes (archive 32.298-ha0, 2024-05-14); file framing 3GPP TS 32.297 clause 6.1",
+  "modules": [
+    "3gpp/ts32298-ha0/GPRSChargingDataTypes.EXP"
+  ],
+  "record_type": "GPRSRecord",
+  "codec": "ber",
+  "framing": "ts32297",
+  "schema_compat": [
+    "class_field_open_types"
+  ],
+  "timestamp_century": 2000,
+  "value_decoders": {
+    "*.servedIMSI": "tbcd",
+    "*.servedIMEI": "tbcd",
+    "*.servedMSISDN": "isdn_address_string",
+    "*.recordOpeningTime": "bcd_timestamp_3gpp",
+    "*.locationAreaCode": "uint_be",
+    "*.cellIdentifier": "uint_be",
+    "*.accessPointNameNI": "utf8"
+  },
+  "derived_columns": {
+    "record_kind": [
+      "$choice"
+    ],
+    "a_number": [
+      "sgsnPDPRecord.servedMSISDN",
+      "sGWRecord.servedMSISDN",
+      "pGWRecord.servedMSISDN"
+    ],
+    "start_time": [
+      "sgsnPDPRecord.recordOpeningTime",
+      "sGWRecord.recordOpeningTime",
+      "pGWRecord.recordOpeningTime"
+    ],
+    "duration": [
+      "sgsnPDPRecord.duration",
+      "sGWRecord.duration",
+      "pGWRecord.duration"
+    ],
+    "served_imsi": [
+      "sgsnPDPRecord.servedIMSI",
+      "sGWRecord.servedIMSI",
+      "pGWRecord.servedIMSI"
+    ],
+    "served_imei": [
+      "sgsnPDPRecord.servedIMEI",
+      "sGWRecord.servedIMEI",
+      "pGWRecord.servedIMEI"
+    ],
+    "apn": [
+      "sgsnPDPRecord.accessPointNameNI",
+      "sGWRecord.accessPointNameNI",
+      "pGWRecord.accessPointNameNI"
+    ],
+    "lac": [
+      "sgsnPDPRecord.locationAreaCode"
+    ],
+    "cell_id": [
+      "sgsnPDPRecord.cellIdentifier"
+    ]
+  },
+  "choice_labels": {
+    "sgsnPDPRecord": "Data (SGSN)",
+    "sGWRecord": "Data (S-GW)",
+    "pGWRecord": "Data (P-GW)"
+  }
+}

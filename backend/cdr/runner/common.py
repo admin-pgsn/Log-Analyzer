@@ -1,0 +1,142 @@
+"""Environment parsing and key derivation shared by provision.py and the run_d*.py launchers.
+
+CDR-HOST: this module is new (not part of the vendored CDR code). Configuration comes ONLY from
+environment variables set by the host supervisor; there is no secrets file and no .env.
+
+Contract (see backend/cdr/README.md):
+  CDR_SECRET                       master secret; every role password / key is derived from it
+  CDR_DB_HOST, CDR_DB_PORT         PostgreSQL instance
+  CDR_DB_ADMIN_USER/_PASSWORD      superuser, used ONLY by provision.py
+  CDR_DATA_DIR                     writable folder (d1-evidence, d1-spool, d3-store, d3-dev-keyring.json)
+  CDR_D1_PORT, CDR_D2_PORT, CDR_D3_PORT, CDR_D3_TOKEN_PORT   loopback ports
+  CDR_PROFILE                      india (default) | nepal
+Optional: CDR_DB_SSLMODE (default "prefer"), CDR_DB_NAME_D1/_AUDIT/_D3 (default cdr_d1 / cdr_audit / cdr_d3).
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import os
+import sys
+from pathlib import Path
+
+CDR_ROOT = Path(__file__).resolve().parents[1]  # .../backend/cdr
+D1_DIR = CDR_ROOT / "d1"
+D2_DIR = CDR_ROOT / "d2"
+D3_DIR = CDR_ROOT / "d3"
+DB_DIR = CDR_ROOT / "db"
+
+# Fixed values of the reference ("isolated integration") stack that the host relies on.
+JWT_ISSUER = "cdr-it-session"
+JWT_AUDIENCE = "cdr-import-it"
+JWT_ALGORITHM = "HS256"
+D3_SUBJECT_PREFIX = "SAMPLE-D3-v1-user-it-"
+
+# Roles of the reference stack. Passwords are derive("pw:<role>"). The two reference superusers
+# (cdr_it_admin, cdr_it_d3super) are NOT created: CDR_DB_ADMIN_USER takes their place.
+LOGIN_ROLES = (
+    "cdr_it_migrator",  # owns the D1 database; D1 API runtime + alembic login
+    "cdr_it_reader",    # D3 reads D1's contract views
+    "cdr_it_d2",        # D2 reads D1's contract view
+    "cdr_it_audit_w",   # D2 writes the shared audit store
+    "cdr_it_audit_r",   # D3 reads the shared audit store
+    "d3_owner",         # D3 migrations (owns schema cdr_d3)
+    "d3_app",           # D3 runtime
+)
+GROUP_ROLES = ("cdr_contract_reader",)  # NOLOGIN, SELECT on cdr_contract.* views
+
+PROFILES = {
+    "india": {"msisdn_rule": "in-msisdn.v1", "source_tz": "Asia/Kolkata", "d3_tower_profile": "india"},
+    "nepal": {"msisdn_rule": "np-msisdn.v1", "source_tz": "Asia/Kathmandu", "d3_tower_profile": "nepal"},
+}
+
+
+class ConfigError(SystemExit):
+    def __init__(self, message: str) -> None:
+        super().__init__(f"CDR configuration error: {message}")
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "")
+    if not value.strip():
+        raise ConfigError(f"environment variable {name} is required")
+    return value
+
+
+def derive(label: str, secret: str | None = None) -> str:
+    """hex(HMAC-SHA256(CDR_SECRET, label)). Labels: 'pw:<role>', 'd1-jwt', 'internal', 'd3-keyring'."""
+    secret = require_env("CDR_SECRET") if secret is None else secret
+    return hmac.new(secret.encode(), label.encode(), hashlib.sha256).hexdigest()
+
+
+def role_password(role: str) -> str:
+    return derive(f"pw:{role}")
+
+
+def int_env(name: str) -> int:
+    raw = require_env(name)
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ConfigError(f"{name} must be an integer, got {raw!r}") from None
+    if not 1 <= value <= 65535:
+        raise ConfigError(f"{name} must be a TCP port, got {value}")
+    return value
+
+
+def profile() -> dict[str, str]:
+    name = os.environ.get("CDR_PROFILE", "india").strip().lower() or "india"
+    if name not in PROFILES:
+        raise ConfigError(f"CDR_PROFILE must be one of {', '.join(PROFILES)}; got {name!r}")
+    return PROFILES[name]
+
+
+def db_host() -> str:
+    return require_env("CDR_DB_HOST")
+
+
+def db_port() -> int:
+    return int_env("CDR_DB_PORT")
+
+
+def sslmode() -> str:
+    return os.environ.get("CDR_DB_SSLMODE", "prefer").strip() or "prefer"
+
+
+def db_name(which: str) -> str:
+    """which: 'd1' | 'audit' | 'd3'."""
+    defaults = {"d1": "cdr_d1", "audit": "cdr_audit", "d3": "cdr_d3"}
+    return os.environ.get(f"CDR_DB_NAME_{which.upper()}", "").strip() or defaults[which]
+
+
+def data_dir() -> Path:
+    path = Path(require_env("CDR_DATA_DIR")).expanduser().resolve()
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def pg_url(role: str, database: str, driver: str = "postgresql") -> str:
+    """URL for one of the derived-password roles (passwords are hex, so no quoting is needed)."""
+    return f"{driver}://{role}:{role_password(role)}@{db_host()}:{db_port()}/{database}?sslmode={sslmode()}"
+
+
+def prepare_child(backend_dir: Path) -> None:
+    """Make `import app` resolve to ONE vendored backend (all three call their package `app`)."""
+    sys.path[:0] = [str(backend_dir)]
+    os.chdir(backend_dir)
+
+
+def d1_env() -> dict[str, str]:
+    """Environment of the D1 import API (replicates serve_d1.py): runs as the database owner role."""
+    prof = profile()
+    data = data_dir()
+    return {
+        "DB_HOST": db_host(), "DB_PORT": str(db_port()), "DB_NAME": db_name("d1"),
+        "DB_USER": "cdr_it_migrator", "DB_PASSWORD": role_password("cdr_it_migrator"), "DB_SSLMODE": sslmode(),
+        "AUTH_MODE": "jwt", "AUTH_JWT_ALGORITHM": JWT_ALGORITHM, "AUTH_JWT_KEY": derive("d1-jwt"),
+        "AUTH_JWT_ISSUER": JWT_ISSUER, "AUTH_JWT_AUDIENCE": JWT_AUDIENCE,
+        "EVIDENCE_STORAGE_DIR": str(data / "d1-evidence"), "UPLOAD_TEMP_DIR": str(data / "d1-spool"),
+        # d1/app resolves relative paths from ITS project root (= backend/cdr here); pass the copied profile folder absolutely.
+        "ASN1_PROFILE_DIR": str(D1_DIR / "config" / "asn1_profiles"),
+        "CDR_ACTIVE_MSISDN_RULE": prof["msisdn_rule"], "CDR_DEFAULT_SOURCE_TIMEZONE": prof["source_tz"],
+    }

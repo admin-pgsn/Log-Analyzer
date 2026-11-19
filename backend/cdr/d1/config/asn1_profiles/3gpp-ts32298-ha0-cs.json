@@ -1,0 +1,99 @@
+{
+  "description": "3GPP TS 32.298 Rel-17 (h.a.0) CS domain CDRs (CSRecord: MO/MT call and MO/MT SMS records), BER, in a TS 32.297 CDR file. Official modules; fetch with backend/scripts/dev/fetch_3gpp_asn1.py. Not yet verified against an operator file.",
+  "specification": "3GPP TS 32.298 V17.10.0 CSChargingDataTypes (archive 32.298-ha0, 2024-05-14); file framing 3GPP TS 32.297 clause 6.1",
+  "modules": [
+    "3gpp/ts32298-ha0/CSChargingDataTypes.EXP"
+  ],
+  "record_type": "CSRecord",
+  "codec": "ber",
+  "framing": "ts32297",
+  "schema_compat": [
+    "class_field_open_types"
+  ],
+  "timestamp_century": 2000,
+  "value_decoders": {
+    "*.servedIMSI": "tbcd",
+    "*.servedIMEI": "tbcd",
+    "*.servedMSISDN": "isdn_address_string",
+    "*.callingNumber": "isdn_address_string",
+    "*.calledNumber": "isdn_address_string",
+    "*.connectedNumber": "isdn_address_string",
+    "*.seizureTime": "bcd_timestamp_3gpp",
+    "*.answerTime": "bcd_timestamp_3gpp",
+    "*.releaseTime": "bcd_timestamp_3gpp",
+    "*.location.locationAreaCode": "uint_be",
+    "*.location.cellId": "uint_be",
+    "*.destinationNumber": "isdn_address_string",
+    "*.serviceCentre": "isdn_address_string",
+    "*.originationTime": "bcd_timestamp_3gpp",
+    "*.deliveryTime": "bcd_timestamp_3gpp"
+  },
+  "derived_columns": {
+    "record_kind": [
+      "$choice"
+    ],
+    "a_number": [
+      "moCallRecord.servedMSISDN",
+      "mtCallRecord.callingNumber",
+      "moSMSRecord.servedMSISDN"
+    ],
+    "b_number": [
+      "moCallRecord.calledNumber",
+      "mtCallRecord.servedMSISDN",
+      "moSMSRecord.destinationNumber",
+      "mtSMSRecord.servedMSISDN"
+    ],
+    "answer_time": [
+      "moCallRecord.answerTime",
+      "mtCallRecord.answerTime"
+    ],
+    "seizure_time": [
+      "moCallRecord.seizureTime",
+      "mtCallRecord.seizureTime"
+    ],
+    "call_duration": [
+      "moCallRecord.callDuration",
+      "mtCallRecord.callDuration"
+    ],
+    "served_imsi": [
+      "moCallRecord.servedIMSI",
+      "mtCallRecord.servedIMSI",
+      "moSMSRecord.servedIMSI",
+      "mtSMSRecord.servedIMSI"
+    ],
+    "served_imei": [
+      "moCallRecord.servedIMEI",
+      "mtCallRecord.servedIMEI",
+      "moSMSRecord.servedIMEI",
+      "mtSMSRecord.servedIMEI"
+    ],
+    "lac": [
+      "moCallRecord.location.locationAreaCode",
+      "mtCallRecord.location.locationAreaCode",
+      "moSMSRecord.location.locationAreaCode",
+      "mtSMSRecord.location.locationAreaCode"
+    ],
+    "cell_id": [
+      "moCallRecord.location.cellId",
+      "mtCallRecord.location.cellId",
+      "moSMSRecord.location.cellId",
+      "mtSMSRecord.location.cellId"
+    ],
+    "event_time": [
+      "moCallRecord.seizureTime",
+      "mtCallRecord.seizureTime",
+      "moSMSRecord.originationTime",
+      "mtSMSRecord.deliveryTime"
+    ],
+    "service_centre": [
+      "moSMSRecord.serviceCentre",
+      "mtSMSRecord.serviceCentre"
+    ]
+  },
+  "choice_labels": {
+    "moCallRecord": "MO call",
+    "mtCallRecord": "MT call",
+    "moSMSRecord": "MO SMS",
+    "mtSMSRecord": "MT SMS"
+  }
+}
