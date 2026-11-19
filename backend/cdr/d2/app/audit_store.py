@@ -51,7 +51,15 @@ def validate_configuration() -> None:
     if (host, port, os.environ["AUDIT_DB_NAME"]) == (
         os.getenv("DB_HOST", "localhost"), os.getenv("DB_PORT", "5433"), os.getenv("DB_NAME", "cdr_investigation")
     ):
-        raise ConfigurationError("The audit store must not be the database that holds the CDR view.")
+        # Same database. Allowed only when the host names the two schemas and they differ (single-database deployment:
+        # the audit store is the schema AUDIT_DB_SCHEMA, written by its own INSERT-only login, closed to every other login;
+        # the CDR data is the schema DB_SCHEMA). Without both names, or with equal ones, it still fails closed.
+        audit_schema, data_schema = os.getenv("AUDIT_DB_SCHEMA", "").strip(), os.getenv("DB_SCHEMA", "").strip()
+        if not audit_schema or not data_schema or audit_schema == data_schema:
+            raise ConfigurationError(
+                "The audit store must not be the database that holds the CDR view, nor (in a shared database) its schema: "
+                "set AUDIT_DB_SCHEMA and DB_SCHEMA to two different schemas."
+            )
 
 
 def _connect_once() -> psycopg.Connection:

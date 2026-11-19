@@ -26,7 +26,8 @@ own `sys.path` and working directory (as `serve_d*.py` of the reference "isolate
 | `CDR_D1_PORT`, `CDR_D2_PORT`, `CDR_D3_PORT`, `CDR_D3_TOKEN_PORT` | loopback ports (all bound to 127.0.0.1) |
 | `CDR_PROFILE` | `india` (default) or `nepal`: D1 `in-msisdn.v1`/`Asia/Kolkata` or `np-msisdn.v1`/`Asia/Kathmandu`; D2 `CDR_ACTIVE_MSISDN_RULE`; D3 `D3_TOWER_PROFILE` |
 | optional `CDR_DB_SSLMODE` | default `prefer` (D1 `DB_SSLMODE`, libpq `sslmode` for the others) |
-| optional `CDR_DB_NAME_D1`, `CDR_DB_NAME_AUDIT`, `CDR_DB_NAME_D3` | default `cdr_d1`, `cdr_audit`, `cdr_d3` |
+| optional `CDR_DB_NAME` | the one database all three services live in; default `POSTGRES_DB`, else `casesdb`. `CDR_DB_NAME_D1`, `_AUDIT`, `_D3` override one service |
+| optional `CDR_DB_SCHEMA_D1`, `CDR_DB_SCHEMA_AUDIT`, `CDR_DB_SCHEMA_D3` | schema of each service in that database; default `cdr_d1`, `cdr_audit`, `cdr_d3` (D1's views: `cdr_contract`). See `docs/SINGLE_DATABASE.md` |
 | optional `CDR_DB_WAIT_SECONDS` | how long `provision.py` waits for the database to accept connections (default 60) |
 
 Key derivation: `derive(label) = hmac.new(CDR_SECRET.encode(), label.encode(), sha256).hexdigest()`.
@@ -85,9 +86,9 @@ stderr), 2 = missing/invalid environment. One status line per step. Safe to run 
    `cdr_contract_reader`, granted to `cdr_it_d2` and `cdr_it_reader`. Created if missing, otherwise
    `ALTER ROLE ... PASSWORD` to keep them in sync with `CDR_SECRET`. The two reference superusers
    (`cdr_it_admin`, `cdr_it_d3super`) are not created: `CDR_DB_ADMIN_USER` replaces them.
-2. **databases** - `cdr_d1` (owner `cdr_it_migrator`), `cdr_audit`, `cdr_d3`; `REVOKE ... FROM PUBLIC` and explicit
-   `CONNECT` grants (D1: `cdr_contract_reader`; audit: `_w`, `_r`; D3: `d3_owner`, `d3_app`); `CREATE` on `cdr_d3` for
-   `d3_owner` (D3 migration 0004 creates the trusted extension `btree_gist` in schema `cdr_d3`).
+2. **database** - the one database (normally `casesdb`) must exist; it is never created here and `PUBLIC`'s `CONNECT`
+   is left alone (the case application and IPDR use it too). Explicit `CONNECT` grants for the CDR logins. Each
+   service gets its own schema (steps 3 to 5) and a per-role `search_path`, so its SQL names no schema.
 3. **d1** - `alembic upgrade head` (D1 migrations, head `f3b8a1c6d7e2`) as `cdr_it_migrator`. Alembic is the source
    of truth: it creates tables, append-only triggers and the three `cdr_contract` views, and (because the role exists
    already) their grants to `cdr_contract_reader`. Then the effect of `scripts/db/contract_reader_*.sql` is repeated
@@ -96,7 +97,8 @@ stderr), 2 = missing/invalid environment. One status line per step. Safe to run 
 4. **audit** - `d2/database/shared_audit/001_audit_events.sql`, `002_number_label_events.sql` (idempotent) with the
    psql variable `:"writer"` = `cdr_it_audit_w`, plus `SELECT` for `cdr_it_audit_r` (as in the dump).
 5. **d3** - checks PostGIS is available (otherwise **fails** with a message naming the missing package), then
-   `REVOKE CREATE ON SCHEMA public FROM PUBLIC`, `CREATE EXTENSION postgis` (schema `public`), schema `cdr_d3`
+   `CREATE EXTENSION postgis` and `btree_gist` (schema `public`; D3's migration 0004 then finds `btree_gist` and needs
+   no `CREATE` privilege on the shared database), schema `cdr_d3`
    (owner `d3_owner`), `GRANT USAGE` to `d3_app`, `ALTER ROLE d3_app/d3_owner IN DATABASE ... SET search_path =
    cdr_d3, public` (what `infra/postgres/init/01-schemas-and-roles.sh` did), then D3 `alembic upgrade head`
    (`migrations/cdr_d3`, head `0008_tower_india_admin`) as `d3_owner`; the migrations create every table, trigger and

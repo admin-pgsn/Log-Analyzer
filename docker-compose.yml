@@ -5,7 +5,7 @@
 # The whole application (database + backend + worker + web interface), Step 14.1:
 #   docker compose --profile app up -d --build        then open http://localhost:9000
 # One address serves everything: the cases application, CDR Analysis (/kh/cdr) and IPDR Analysis (/kh/ipdr).
-# The first start also prepares the IPDR and CDR databases (about a minute); later starts are quick.
+# The first start also prepares the IPDR and CDR schemas in the database (about a minute); later starts are quick.
 # Needs in .env (copy .env.example): the database, JWT, audit and IPDR secrets. demo-setup.ps1 generates all of them.
 #
 # Stop:   docker compose --profile app down        (keeps data)
@@ -22,8 +22,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-caseuser}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
       POSTGRES_DB: ${POSTGRES_DB:-casesdb}
-      # IPDR database setup (02-ipdr.sh runs once on first start)
-      IPDR_DB_NAME: ${IPDR_DB_NAME:-ipdr}
+      # IPDR setup inside the main database: its logins and its schema (02-ipdr.sh runs once on first start)
+      IPDR_DB_NAME: ${IPDR_DB_NAME:-${POSTGRES_DB:-casesdb}}
+      IPDR_DB_SCHEMA: ${IPDR_DB_SCHEMA:-ipdr}
       IPDR_DB_OWNER_USER: ${IPDR_DB_OWNER_USER:-ipdr_owner}
       IPDR_DB_OWNER_PASSWORD: ${IPDR_DB_OWNER_PASSWORD:?Set IPDR_DB_OWNER_PASSWORD in .env}
       IPDR_DB_APP_USER: ${IPDR_DB_APP_USER:-ipdr_app}
@@ -90,10 +91,12 @@ services:
       IPDR_EMBED_URL: ${IPDR_EMBED_URL:-http://localhost:${APP_PORT:-9000}/ipdr-ui}
       # Required: without it the IPDR page answers "not configured". At least 32 characters.
       IPDR_EMBED_SECRET: ${IPDR_EMBED_SECRET:?Set IPDR_EMBED_SECRET in .env (at least 32 characters)}
-      # IPDR's own database (the ipdr sub-app reads IPDR_* vars directly).
+      # IPDR lives in the main database, in its own schema (the ipdr sub-app reads IPDR_* vars directly; its logins'
+      # search_path, set by scripts/db_schemas.py, points them at the schema).
       IPDR_DB_HOST: db
       IPDR_DB_PORT: "5432"
-      IPDR_DB_NAME: ${IPDR_DB_NAME:-ipdr}
+      IPDR_DB_NAME: ${IPDR_DB_NAME:-${POSTGRES_DB:-casesdb}}
+      IPDR_DB_SCHEMA: ${IPDR_DB_SCHEMA:-ipdr}
       IPDR_DB_APP_USER: ${IPDR_DB_APP_USER:-ipdr_app}
       IPDR_DB_APP_PASSWORD: ${IPDR_DB_APP_PASSWORD:?Set IPDR_DB_APP_PASSWORD in .env}
       IPDR_DB_OWNER_USER: ${IPDR_DB_OWNER_USER:-ipdr_owner}
@@ -102,8 +105,9 @@ services:
       IPDR_EMBED_ORIGINS: ${IPDR_EMBED_ORIGINS:-http://localhost:${APP_PORT:-9000}}
       IPDR_FRONTEND_DIST: /srv/case-search/backend/frontend/ipdr-dist
       # CDR Analysis: three internal services (backend/cdr) started by this backend, on 127.0.0.1 inside the container, and
-      # reached only through /api/cdr/*. Their databases (cdr_d1, cdr_audit, cdr_d3) are created in the database above at first
-      # start; the passwords derive from CDR_SECRET (not set: from JWT_SECRET). The screens are served at /cdr-ui.
+      # reached only through /api/cdr/*. They live in the database above, one schema each (cdr_d1, cdr_audit, cdr_d3; D1's
+      # views in cdr_contract), created at start; the passwords derive from CDR_SECRET (not set: from JWT_SECRET). The
+      # screens are served at /cdr-ui. One database for everything: POSTGRES_DB (override: CDR_DB_NAME).
       CDR_AUTOSTART: "true"
       CDR_PYTHON: /opt/cdr-venv/bin/python
       CDR_SECRET: ${CDR_SECRET:-}
@@ -180,8 +184,9 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PGDATABASE: ${POSTGRES_DB:-casesdb}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
-      # IPDR and CDR Analysis databases are backed up with the main one (deploy/backup.sh).
-      IPDR_DB_NAME: ${IPDR_DB_NAME:-ipdr}
+      # IPDR and CDR Analysis are schemas of the main database: backed up with it (deploy/backup.sh). Only databases
+      # named here (space-separated) are dumped separately, e.g. old ipdr/cdr_* databases still kept as a fallback.
+      EXTRA_DATABASES: ${EXTRA_DATABASES:-}
     volumes:
       - ./deploy:/deploy:ro
       # Backups hold all the application's data: keep them on an encrypted disk that is not synced

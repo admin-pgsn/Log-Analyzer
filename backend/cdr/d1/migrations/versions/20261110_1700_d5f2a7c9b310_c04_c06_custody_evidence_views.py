@@ -20,6 +20,8 @@ Create Date: 2026-11-10 17:00:00.000000+00:00
 """
 from typing import Sequence, Union
 
+import os
+
 from alembic import op
 
 
@@ -31,6 +33,9 @@ depends_on: Union[str, Sequence[str], None] = None
 
 SCHEMA = "cdr_contract"
 READER_ROLE = "cdr_contract_reader"
+# Schema of the D1 tables the views read. "public" when D1 has its own database; the single-database deployment sets
+# D1_DB_SCHEMA=cdr_d1 (backend/cdr/runner/common.py), because every service shares one database there.
+TABLE_SCHEMA = os.environ.get("D1_DB_SCHEMA", "public")
 EVIDENCE_VIEW = f"{SCHEMA}.source_files_v1"
 CUSTODY_VIEW = f"{SCHEMA}.custody_events_v1"
 
@@ -79,7 +84,7 @@ CUSTODY_COLUMNS: tuple[tuple[str, str], ...] = (
 
 def _view_sql(name: str, columns: tuple[tuple[str, str], ...], table: str, alias: str) -> str:
     select_list = ",\n    ".join(f"{expr} AS {col}" for col, expr in columns)
-    return f"CREATE VIEW {name} AS\nSELECT\n    {select_list}\nFROM public.{table} AS {alias}"
+    return f"CREATE VIEW {name} AS\nSELECT\n    {select_list}\nFROM {TABLE_SCHEMA}.{table} AS {alias}"
 
 
 def _grant_sql() -> str:

@@ -22,6 +22,18 @@ IMEISV_RE = r"^[0-9]{16}$"
 APPEND_ONLY_MSG = "evidence is append-only; insert a correcting row that sets supersedes"
 
 
+def _in_schema(sql_text: str) -> str:
+    """These functions name their schema (a pinned search_path, public.%I). When the IPDR tables are in a schema of a
+    shared database (the single-database deployment: schema ipdr) and not in public, name that schema instead.
+    current_schema() is the first schema of the owner login's search_path, where this migration creates its tables."""
+    if op.get_context().as_sql:  # offline SQL generation has no connection to ask
+        return sql_text
+    schema = op.get_bind().exec_driver_sql("SELECT current_schema()").scalar()
+    if schema == "public":
+        return sql_text
+    return sql_text.replace("search_path = public, pg_temp", f"search_path = {schema}, public, pg_temp").replace("public.", f"{schema}.")
+
+
 def _grant(privileges: str, table: str) -> None:
     role = context.config.attributes["ipdr_app_role"]
     op.execute(f'GRANT {privileges} ON TABLE {table} TO "{role}"')
@@ -156,7 +168,7 @@ def upgrade() -> None:
     # Creates (idempotently) the partition for one UTC day. If rows for that day are already in the
     # DEFAULT partition they are moved into the new partition in the same transaction. SECURITY
     # DEFINER lets the app role call it without owning the table; search_path is pinned.
-    op.execute(
+    op.execute(_in_schema(
         """
         CREATE FUNCTION ipdr_ensure_flow_partition(p_day date) RETURNS text
         LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -217,7 +229,7 @@ def upgrade() -> None:
         END
         $$
         """
-    )
+    ))
     role = context.config.attributes["ipdr_app_role"]
     op.execute("REVOKE ALL ON FUNCTION ipdr_ensure_flow_partition(date) FROM PUBLIC")
     op.execute(f'GRANT EXECUTE ON FUNCTION ipdr_ensure_flow_partition(date) TO "{role}"')

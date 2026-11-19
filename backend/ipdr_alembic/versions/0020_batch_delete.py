@@ -38,6 +38,18 @@ depends_on = None
 OLD_STATUSES = ("received", "parsing", "completed", "failed")
 NEW_STATUSES = OLD_STATUSES + ("deleted",)
 
+
+def _in_schema(sql_text: str) -> str:
+    """These functions name their schema (a pinned search_path, public.%I). When the IPDR tables are in a schema of a
+    shared database (the single-database deployment: schema ipdr) and not in public, name that schema instead.
+    current_schema() is the first schema of the owner login's search_path, where this migration creates its tables."""
+    if op.get_context().as_sql:  # offline SQL generation has no connection to ask
+        return sql_text
+    schema = op.get_bind().exec_driver_sql("SELECT current_schema()").scalar()
+    if schema == "public":
+        return sql_text
+    return sql_text.replace("search_path = public, pg_temp", f"search_path = {schema}, public, pg_temp").replace("public.", f"{schema}.")
+
 CUSTODY_FIELDS_CHANGED = """
                NEW.id IS DISTINCT FROM OLD.id
                OR NEW.operator_id IS DISTINCT FROM OLD.operator_id
@@ -235,7 +247,7 @@ def upgrade() -> None:
     op.create_index("uq_ingest_batches_data_kind_sha256", "ingest_batches", ["data_kind", "sha256"], unique=True,
                     postgresql_where=sa.text("status <> 'deleted'"))
     op.execute(_guard(True))
-    op.execute(DELETE_FUNCTION)
+    op.execute(_in_schema(DELETE_FUNCTION))
     op.execute("REVOKE ALL ON FUNCTION ipdr_delete_batch(uuid, text, text) FROM PUBLIC")
     op.execute(f'GRANT EXECUTE ON FUNCTION ipdr_delete_batch(uuid, text, text) TO "{role}"')
 

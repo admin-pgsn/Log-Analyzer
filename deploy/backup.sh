@@ -4,9 +4,11 @@
 #   docker compose --profile backup run --rm backup
 #
 # Writes BACKUP_DIR/<UTC time>/ with:
-#   database.dump      the whole database (pg_dump custom format: compressed, restorable table by table)
-#   extra-<name>.dump  the IPDR Analysis and CDR Analysis databases (ipdr, cdr_d1, cdr_audit, cdr_d3), same format;
-#   extra-<name>.rows  rows per table of each, to check a restore against
+#   database.dump      the whole database (pg_dump custom format: compressed, restorable table by table). It holds
+#                      every schema: the cases (public, cdr), IPDR Analysis (ipdr) and CDR Analysis (cdr_d1,
+#                      cdr_contract, cdr_audit, cdr_d3)
+#   extra-<name>.dump  only for databases named in EXTRA_DATABASES (space-separated), e.g. the old ipdr / cdr_d1 /
+#   extra-<name>.rows  cdr_audit / cdr_d3 databases while they are kept as a fallback; same format
 #   uploads.tar.gz     uploaded "new case" files
 #   caddy-data.tar.gz  Caddy's state, including its certificate authority's private key
 #   row-counts.txt     rows per table, to check a restore against
@@ -23,14 +25,15 @@ mkdir -p "$dir"
 echo "Backing up to $stamp/"
 
 pg_dump --format=custom --file="$dir/database.dump"
-for table in $(psql --no-psqlrc -At -c "select tablename from pg_tables where schemaname = 'public' order by 1"); do
-    printf '%s %s\n' "$table" "$(psql --no-psqlrc -At -c "select count(*) from public.\"$table\"")"
+# Rows per table as schema.table, for every schema. (PostGIS's own reference table is rebuilt by the extension: not counted.)
+for table in $(psql --no-psqlrc -At -c "select quote_ident(schemaname) || '.' || quote_ident(tablename) from pg_tables where schemaname not in ('pg_catalog', 'information_schema') and tablename <> 'spatial_ref_sys' order by 1"); do
+    printf '%s %s\n' "$table" "$(psql --no-psqlrc -At -c "select count(*) from $table")"
 done > "$dir/row-counts.txt"
 
-# IPDR Analysis and CDR Analysis keep their data in databases of their own on the same server. Those that exist are backed up too.
-for name in ${IPDR_DB_NAME:-ipdr} cdr_d1 cdr_audit cdr_d3; do
+# Databases listed in EXTRA_DATABASES (none by default: everything is in the main database) are backed up too.
+for name in ${EXTRA_DATABASES:-}; do
     found=$(psql --no-psqlrc -At -d postgres -c "select 1 from pg_database where datname = '$name'")
-    [ "$found" = "1" ] || { echo "No database $name (module not started yet): skipped"; continue; }
+    [ "$found" = "1" ] || { echo "No database $name: skipped"; continue; }
     pg_dump --format=custom --dbname="$name" --file="$dir/extra-$name.dump"
     for table in $(psql --no-psqlrc -At -d "$name" -c "select quote_ident(schemaname) || '.' || quote_ident(tablename) from pg_tables where schemaname not in ('pg_catalog', 'information_schema') order by 1"); do
         printf '%s %s\n' "$table" "$(psql --no-psqlrc -At -d "$name" -c "select count(*) from $table")"
@@ -38,7 +41,8 @@ for name in ${IPDR_DB_NAME:-ipdr} cdr_d1 cdr_audit cdr_d3; do
 done
 tar -czf "$dir/uploads.tar.gz" -C /appdata .
 tar -czf "$dir/caddy-data.tar.gz" -C /caddy_data .
-(cd "$dir" && sha256sum database.dump extra-*.dump extra-*.rows uploads.tar.gz caddy-data.tar.gz row-counts.txt > SHA256SUMS)
+# extra-* files exist only when EXTRA_DATABASES is set; an unmatched glob would make sha256sum fail.
+(cd "$dir" && sha256sum database.dump $(ls extra-*.dump extra-*.rows 2>/dev/null || true) uploads.tar.gz caddy-data.tar.gz row-counts.txt > SHA256SUMS)
 
 ls -l "$dir" | tail -n +2
 echo "Tables: $(wc -l < "$dir/row-counts.txt"), rows: $(awk '{ s += $2 } END { print s }' "$dir/row-counts.txt")"

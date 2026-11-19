@@ -1,17 +1,22 @@
-"""Idempotent provisioning of the CDR databases (safe to run at every container start).
+"""Idempotent provisioning of the CDR schemas (safe to run at every container start).
 
     python backend/cdr/runner/provision.py
+
+Everything lives in ONE database (common.main_database(), normally the case database casesdb), one schema per service:
+cdr_d1 (+ cdr_contract, D1's views), cdr_audit, cdr_d3. Each service's login finds its tables through a per-role
+search_path (set here), so the services' own SQL does not name the schema.
 
 Uses ONLY psycopg (v3) with the superuser CDR_DB_ADMIN_USER; the Alembic runs happen in child processes
 (the three vendored backends all call their package `app`) with the applications' own owner roles.
 
 Order and reasons (details in backend/cdr/README.md):
   1 roles       reference-stack roles, passwords = HMAC(CDR_SECRET, "pw:<role>"), re-synced on every run
-  2 databases   cdr_d1 (owner cdr_it_migrator), cdr_audit, cdr_d3 (PostGIS) + CONNECT privileges
-  3 d1          alembic upgrade head (creates tables, triggers, cdr_contract views: source of truth), then the
-                reader grants of backend/scripts/db/contract_reader_*.sql (re-applied, idempotent)
-  4 audit       d2/database/shared_audit/*.sql (the only SQL D2 needs in CDR_SOURCE=c01_view mode) + reader grant
-  5 d3          postgis, schema cdr_d3, role search_path (what infra/postgres/init did), then alembic (cdr_d3) upgrade head
+  2 database    the database must exist (docker compose creates it); CONNECT privileges for the CDR logins
+  3 d1          schemas cdr_d1 + cdr_contract, role search_path, alembic upgrade head (tables, triggers, cdr_contract
+                views: source of truth), then the reader grants of backend/scripts/db/contract_reader_*.sql (idempotent)
+  4 audit       schema cdr_audit, d2/database/shared_audit/*.sql (the only SQL D2 needs in CDR_SOURCE=c01_view mode)
+                + reader grant
+  5 d3          postgis + btree_gist (public), schema cdr_d3, role search_path, then alembic (cdr_d3) upgrade head
   d2            no objects of its own: its schema.sql / migrations/*.sql belong to the legacy_table mode and are
                 NEVER applied (they would clash with D1's cdr_records, DATABASE_CONFLICTS DB-01).
 No demo/test rows are inserted. Exit code 0 on success, non-zero on any failure.
@@ -79,27 +84,42 @@ def step_roles(conn: psycopg.Connection) -> None:
 
 
 # ----------------------------------------------------------------------------- 2. databases
-def ensure_database(conn: psycopg.Connection, name: str, owner: str | None, connect_roles: list[str]) -> bool:
-    exists = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone()
-    if not exists:
-        stmt = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
-        if owner:
-            stmt += sql.SQL(" OWNER {}").format(sql.Identifier(owner))
-        conn.execute(stmt)
-    conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name)))
+def ensure_database(conn: psycopg.Connection, name: str, connect_roles: list[str]) -> None:
+    """The database is shared with the case application (and IPDR): it is NEVER created here, and PUBLIC's CONNECT
+    privilege is left alone (revoking it would lock the other applications out). It only has to exist."""
+    if not conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone():
+        raise ProvisionError(f"database {name!r} does not exist: it is created by the database container "
+                             f"(POSTGRES_DB); set CDR_DB_NAME to the right database")
     for role in connect_roles:
         conn.execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(sql.Identifier(name), sql.Identifier(role)))
-    return not exists
+
+
+def ensure_schema(conn: psycopg.Connection, schema: str, owner: str | None) -> None:
+    """Creates the schema (owned by `owner`, else by the admin login) and closes it to PUBLIC."""
+    ident = sql.Identifier(schema)
+    if owner:
+        conn.execute(sql.SQL("CREATE SCHEMA IF NOT EXISTS {} AUTHORIZATION {}").format(ident, sql.Identifier(owner)))
+    else:
+        conn.execute(sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(ident))
+    conn.execute(sql.SQL("REVOKE ALL ON SCHEMA {} FROM PUBLIC").format(ident))
+
+
+def set_search_path(conn: psycopg.Connection, roles: list[str], path: list[str]) -> None:
+    """Per-database search_path of the logins: each service's SQL names no schema, so the path decides where its tables
+    are. Takes effect for new connections of the role (the services connect after provisioning)."""
+    value = sql.SQL(", ").join(sql.Identifier(p) for p in path)
+    for role in roles:
+        conn.execute(sql.SQL("ALTER ROLE {} IN DATABASE {} SET search_path = {}").format(
+            sql.Identifier(role), sql.Identifier(conn.info.dbname), value))
 
 
 def step_databases(conn: psycopg.Connection) -> None:
-    d1 = ensure_database(conn, common.db_name("d1"), "cdr_it_migrator", ["cdr_contract_reader"])
-    au = ensure_database(conn, common.db_name("audit"), None, ["cdr_it_audit_w", "cdr_it_audit_r"])
-    d3 = ensure_database(conn, common.db_name("d3"), None, ["d3_owner", "d3_app"])
-    # d3_owner may create trusted extensions (migration 0004 creates btree_gist in schema cdr_d3).
-    conn.execute(sql.SQL("GRANT CREATE ON DATABASE {} TO d3_owner").format(sql.Identifier(common.db_name("d3"))))
-    names = ((common.db_name("d1"), d1), (common.db_name("audit"), au), (common.db_name("d3"), d3))
-    status("databases", ", ".join(f"{n} ({'created' if c else 'exists'})" for n, c in names))
+    ensure_database(conn, common.db_name("d1"), ["cdr_it_migrator", "cdr_it_reader", "cdr_it_d2"])
+    ensure_database(conn, common.db_name("audit"), ["cdr_it_audit_w", "cdr_it_audit_r"])
+    ensure_database(conn, common.db_name("d3"), ["d3_owner", "d3_app"])
+    names = sorted({common.db_name("d1"), common.db_name("audit"), common.db_name("d3")})
+    status("database", ", ".join(names) + f" (schemas {common.schema('d1')}, {common.CONTRACT_SCHEMA}, "
+                                          f"{common.schema('audit')}, {common.schema('d3')})")
 
 
 # ----------------------------------------------------------------------------- child alembic runs
@@ -138,6 +158,12 @@ def alembic_in_child(which: str) -> str:
 
 # ----------------------------------------------------------------------------- 3. D1
 def step_d1() -> None:
+    with admin_connect(common.db_name("d1")) as conn:
+        # Before the migrations: D1 creates its tables in the first schema of its login's search_path, and its view
+        # migration needs the (already existing) cdr_contract schema. cdr_it_migrator owns both, as it owned the old database.
+        ensure_schema(conn, common.schema("d1"), "cdr_it_migrator")
+        ensure_schema(conn, common.CONTRACT_SCHEMA, "cdr_it_migrator")
+        set_search_path(conn, ["cdr_it_migrator"], [common.schema("d1")])
     head = alembic_in_child("d1")
     with admin_connect(common.db_name("d1")) as conn:
         # Equivalent of scripts/db/contract_reader_role.sql + contract_reader_custody.sql (the migrations already grant
@@ -160,14 +186,20 @@ def step_audit() -> None:
     files = sorted(audit_dir.glob("*.sql"))
     if not files:
         raise ProvisionError(f"no SQL files in {audit_dir}")
+    schema = common.schema("audit")
     with admin_connect(common.db_name("audit")) as conn:
+        ensure_schema(conn, schema, None)
+        set_search_path(conn, ["cdr_it_audit_w", "cdr_it_audit_r"], [schema])
+        # The files name no schema: they create their tables, functions and triggers in the first schema of the
+        # search_path, which is the audit schema for this session too.
+        conn.execute(sql.SQL("SET search_path = {}").format(sql.Identifier(schema)))
         for f in files:
             # The files are psql scripts using :"writer"; substitute the login D2 writes with.
             conn.execute(f.read_text(encoding="utf-8").replace(':"writer"', '"cdr_it_audit_w"'))
         # As in the reference dump: the reader login (used by D3) may only SELECT the audit events.
-        conn.execute("GRANT USAGE ON SCHEMA public TO cdr_it_audit_w, cdr_it_audit_r")
-        conn.execute("GRANT SELECT ON audit_events TO cdr_it_audit_r")
-    status("audit", f"applied {', '.join(f.name for f in files)}; writer cdr_it_audit_w, reader cdr_it_audit_r")
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO cdr_it_audit_w, cdr_it_audit_r").format(sql.Identifier(schema)))
+        conn.execute(sql.SQL("GRANT SELECT ON {}.audit_events TO cdr_it_audit_r").format(sql.Identifier(schema)))
+    status("audit", f"schema {schema}: applied {', '.join(f.name for f in files)}; writer cdr_it_audit_w, reader cdr_it_audit_r")
 
 
 # ----------------------------------------------------------------------------- 5. D3
@@ -179,17 +211,16 @@ def step_d3() -> None:
                 "PostGIS is not installed on this PostgreSQL server (extension 'postgis' is not available). D3 needs "
                 "geography(Point,4326). Use a PostgreSQL image/package that includes PostGIS "
                 "(e.g. Debian package postgresql-<major>-postgis-3, or an image such as pgvector + PostGIS).")
-        conn.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")  # schema public, where D3's geography columns expect it
-        conn.execute("CREATE SCHEMA IF NOT EXISTS cdr_d3 AUTHORIZATION d3_owner")
-        conn.execute("REVOKE ALL ON SCHEMA cdr_d3 FROM PUBLIC")
-        conn.execute("GRANT USAGE ON SCHEMA cdr_d3 TO d3_app")
-        for role in ("d3_app", "d3_owner"):
-            conn.execute(sql.SQL("ALTER ROLE {} IN DATABASE {} SET search_path = cdr_d3, public")
-                         .format(sql.Identifier(role), sql.Identifier(name)))
+        # D3's migration 0004 says CREATE EXTENSION IF NOT EXISTS btree_gist: created here (the admin may), in public, so
+        # the migration's owner login needs no CREATE privilege on the shared database. IPDR's GiST/trigram indexes use it too.
+        conn.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+        ensure_schema(conn, common.schema("d3"), "d3_owner")
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO d3_app").format(sql.Identifier(common.schema("d3"))))
+        set_search_path(conn, ["d3_app", "d3_owner"], [common.schema("d3"), "public"])
         version = conn.execute("SELECT extversion FROM pg_extension WHERE extname = 'postgis'").fetchone()[0]
     head = alembic_in_child("d3")
-    status("d3", f"postgis {version}; schema cdr_d3; alembic head {head}")
+    status("d3", f"postgis {version}; schema {common.schema('d3')}; alembic head {head}")
 
 
 # ----------------------------------------------------------------------------- main

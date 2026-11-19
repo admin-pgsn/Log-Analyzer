@@ -42,5 +42,5 @@ EXPOSE 8000
 # Bring the database tables up to date (the application's, then IPDR's), make sure IPDR has the one account the main
 # application opens it with (a new installation has none; does nothing when an account exists), then serve the API.
 # --proxy-headers: the audit log records the user's address, not the web server's. Safe because only the web server
-# can reach this port. CDR Analysis's databases and services are prepared by the API itself at its first start.
-CMD ["sh", "-c", "alembic upgrade head && python -m alembic -c ipdr_alembic.ini upgrade head && (python -m app.ipdr.admin ensure-embed-user || echo 'WARNING: could not prepare the IPDR embed account; IPDR Analysis will not open') && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+# can reach this port. scripts.db_schemas prepares IPDR's schema; CDR Analysis's schemas and services are prepared by the API itself at its start.
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.db_schemas && python -m alembic -c ipdr_alembic.ini upgrade head && (python -m app.ipdr.admin ensure-embed-user || echo 'WARNING: could not prepare the IPDR embed account; IPDR Analysis will not open') && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]

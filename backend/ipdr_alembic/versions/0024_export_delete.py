@@ -25,6 +25,18 @@ down_revision = "0023_case_report"
 branch_labels = None
 depends_on = None
 
+
+def _in_schema(sql_text: str) -> str:
+    """These functions name their schema (a pinned search_path, public.%I). When the IPDR tables are in a schema of a
+    shared database (the single-database deployment: schema ipdr) and not in public, name that schema instead.
+    current_schema() is the first schema of the owner login's search_path, where this migration creates its tables."""
+    if op.get_context().as_sql:  # offline SQL generation has no connection to ask
+        return sql_text
+    schema = op.get_bind().exec_driver_sql("SELECT current_schema()").scalar()
+    if schema == "public":
+        return sql_text
+    return sql_text.replace("search_path = public, pg_temp", f"search_path = {schema}, public, pg_temp").replace("public.", f"{schema}.")
+
 GUARD = """
 CREATE FUNCTION ipdr_exports_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
@@ -62,10 +74,10 @@ def upgrade() -> None:
     op.create_check_constraint(op.f("ck_exports_deleted_has_details"), "exports",
                                "(deleted_at IS NULL) = (deleted_by IS NULL) AND (deleted_at IS NULL) = (delete_reason IS NULL)")
     op.execute("DROP TRIGGER trg_exports_append_only ON exports")
-    op.execute(GUARD)
+    op.execute(_in_schema(GUARD))
     op.execute("CREATE TRIGGER trg_exports_append_only BEFORE UPDATE ON exports FOR EACH ROW "
                "EXECUTE FUNCTION ipdr_exports_guard()")
-    op.execute(DELETE_FUNCTION)
+    op.execute(_in_schema(DELETE_FUNCTION))
     op.execute("REVOKE ALL ON FUNCTION ipdr_delete_export(uuid, text, text) FROM PUBLIC")
     op.execute(f'GRANT EXECUTE ON FUNCTION ipdr_delete_export(uuid, text, text) TO "{role}"')
 

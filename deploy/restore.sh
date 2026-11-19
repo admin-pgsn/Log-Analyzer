@@ -32,11 +32,13 @@ check)
     echo "Rows per table (at backup / restored):"
     status=0
     while read -r table expected; do
-        actual=$(psql --no-psqlrc -At -d "$scratch" -c "select count(*) from public.\"$table\"")
+        # schema.table; backups made before IPDR and CDR Analysis moved into the main database list public tables by name only.
+        case "$table" in *.*) from="$table" ;; *) from="public.\"$table\"" ;; esac
+        actual=$(psql --no-psqlrc -At -d "$scratch" -c "select count(*) from $from")
         if [ "$actual" = "$expected" ]; then mark=ok; else mark=DIFFERENT; status=1; fi
-        printf '  %-28s %9s %9s  %s\n' "$table" "$expected" "$actual" "$mark"
+        printf '  %-44s %9s %9s  %s\n' "$table" "$expected" "$actual" "$mark"
     done < "$dir/row-counts.txt"
-    # IPDR Analysis and CDR Analysis databases (backups made before they were added simply have none).
+    # Separate databases saved as extra-*.dump (EXTRA_DATABASES; backups made before the single database have them).
     for dump in "$dir"/extra-*.dump; do
         [ -e "$dump" ] || break
         dbname=$(basename "$dump" .dump); dbname=${dbname#extra-}
@@ -63,7 +65,9 @@ check)
     ;;
 apply)
     echo "Replacing database '$PGDATABASE' and all uploads with backup $name"
-    pg_restore --clean --if-exists --no-owner --exit-on-error --dbname="$PGDATABASE" "$dir/database.dump"
+    # Owners are restored (no --no-owner): the schemas of IPDR and CDR Analysis belong to their own logins, which exist
+    # because the application ran on this server before (they are created at its start).
+    pg_restore --clean --if-exists --exit-on-error --dbname="$PGDATABASE" "$dir/database.dump"
     for dump in "$dir"/extra-*.dump; do
         [ -e "$dump" ] || break
         dbname=$(basename "$dump" .dump); dbname=${dbname#extra-}

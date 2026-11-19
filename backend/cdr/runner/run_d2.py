@@ -18,6 +18,8 @@ os.environ.update({
     "DB_USER": "cdr_it_d2", "DB_PASSWORD": common.role_password("cdr_it_d2"),
     "CDR_SOURCE": "c01_view", "AUTH_MODE": "development",
     "AUDIT_DB_NAME": common.db_name("audit"), "AUDIT_DB_USER": "cdr_it_audit_w",
+    # One database for all: D2's check that the audit store is not the CDR data's store compares these schemas too.
+    "DB_SCHEMA": common.schema("d1"), "AUDIT_DB_SCHEMA": common.schema("audit"),
     "AUDIT_DB_PASSWORD": common.role_password("cdr_it_audit_w"),
     # The host proxy is the only caller (same origin): no CORS origins.
     "CORS_ORIGINS": os.environ.get("CORS_ORIGINS", ""),

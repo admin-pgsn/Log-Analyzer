@@ -95,17 +95,36 @@ Create the first login:
 echo 'a-strong-password' | docker compose exec -T backend python -m scripts.create_user admin --role admin --clearance confidential --name "Administrator" --password-stdin
 ```
 
-## 5. Your existing data (optional)
+## 5. Your existing data: restore from the backup file
 
-A new server starts empty. Either import the sample judgments again (15 to 30 minutes on a CPU, see `demo-setup.ps1`), or move what you have:
+The backup file `backups/knighthawk-backup-<time>.zip` holds the data of all applications (cases and judgments, IPDR, CDR),
+the uploaded files and the web server's state, with checksums (`SHA256SUMS`). The server creates its own empty database at first start; the restore then fills it.
 
-1. On the current computer: `docker compose --profile backup run --rm backup` (folder in `./backups`, holds the cases database, IPDR, CDR, uploads).
-2. Copy that backup folder to `~/case-search/backups/` on the VM.
-3. On the VM, after step 4: `docker compose --profile app stop backend worker web`, then
-   `docker compose --profile backup run --rm backup /deploy/restore.sh check <folder name>`, then `... restore.sh apply <folder name>`,
-   then `docker compose --profile app up -d`.
+> **One database.** Since the single-database change (`docs/SINGLE_DATABASE.md`) everything lives in `casesdb`, in schemas
+> (`public`, `cdr`, `ipdr`, `cdr_d1`, `cdr_contract`, `cdr_audit`, `cdr_d3`). Older backups hold five separate databases
+> (`casesdb`, `ipdr`, `cdr_d1`, `cdr_audit`, `cdr_d3`): restore them as described below, then run
+> `deploy/consolidate-databases.sh` once to move the four extra databases into schemas.
 
-Restore on the same machine was tested; between two machines it should work the same way but has not been tried.
+1. Do step 4 first (start the application once, so the databases and logins exist). Wait until `docker compose ps` shows the backend `(healthy)`.
+2. Copy the zip to the server and unpack it into the project's `backups` folder:
+   `mkdir -p backups && unzip knighthawk-backup-<time>.zip -d backups`  (this creates `backups/<time>/`).
+3. Stop the application, test the backup, replace the data, start again (the folder name is the `<time>` above):
+
+```bash
+docker compose --profile app stop backend worker web
+docker compose --profile backup run --rm backup /deploy/restore.sh check <time>
+docker compose --profile backup run --rm backup /deploy/restore.sh apply <time>
+docker compose --profile app up -d
+```
+
+4. Sign in with a login that was in the backup (the existing users, roles and cases come with it). The login you created in step 4 is replaced.
+
+Notes:
+* The restore replaces everything in the five databases and the uploads; run it on a new server, not on one holding data you want to keep.
+* The server's `.env` may have its own new secrets: the restored data works with them. Keep the same `MFA_KEY` and `CM_CHECKPOINT_KEY` as the old computer if those were set (two-step verification and audit checkpoints depend on them).
+* The backup holds all case data and the password hashes, unencrypted. Move it on an encrypted channel (scp) and delete the copies afterwards.
+* To make a new backup on any computer: `docker compose --profile backup run --rm backup` (it writes to `backups/<time>/`).
+* Tested: a backup of the running application restored onto a completely new empty installation with different secrets; afterwards the login, all cases, CDR Analysis (three services), IPDR Analysis and the search worked.
 
 ## 6. Updating later
 

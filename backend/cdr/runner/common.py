@@ -10,7 +10,11 @@ Contract (see backend/cdr/README.md):
   CDR_DATA_DIR                     writable folder (d1-evidence, d1-spool, d3-store, d3-dev-keyring.json)
   CDR_D1_PORT, CDR_D2_PORT, CDR_D3_PORT, CDR_D3_TOKEN_PORT   loopback ports
   CDR_PROFILE                      india (default) | nepal
-Optional: CDR_DB_SSLMODE (default "prefer"), CDR_DB_NAME_D1/_AUDIT/_D3 (default cdr_d1 / cdr_audit / cdr_d3).
+Optional: CDR_DB_SSLMODE (default "prefer").
+One database, one schema per service: CDR_DB_NAME (default: POSTGRES_DB, else casesdb) holds the schemas cdr_d1 (D1),
+cdr_contract (D1's read-only views), cdr_audit (D2's shared audit store) and cdr_d3 (D3). CDR_DB_NAME_D1/_AUDIT/_D3 and
+CDR_DB_SCHEMA_D1/_AUDIT/_D3 override a single name; each service's login finds its tables through a per-role
+search_path set by provision.py, so the services' SQL does not name the schema.
 """
 from __future__ import annotations
 
@@ -103,10 +107,23 @@ def sslmode() -> str:
     return os.environ.get("CDR_DB_SSLMODE", "prefer").strip() or "prefer"
 
 
+def main_database() -> str:
+    """The database every CDR service lives in (one schema each): CDR_DB_NAME, else the case database, else casesdb."""
+    return os.environ.get("CDR_DB_NAME", "").strip() or os.environ.get("POSTGRES_DB", "").strip() or "casesdb"
+
+
 def db_name(which: str) -> str:
     """which: 'd1' | 'audit' | 'd3'."""
-    defaults = {"d1": "cdr_d1", "audit": "cdr_audit", "d3": "cdr_d3"}
-    return os.environ.get(f"CDR_DB_NAME_{which.upper()}", "").strip() or defaults[which]
+    return os.environ.get(f"CDR_DB_NAME_{which.upper()}", "").strip() or main_database()
+
+
+SCHEMAS = {"d1": "cdr_d1", "audit": "cdr_audit", "d3": "cdr_d3"}
+CONTRACT_SCHEMA = "cdr_contract"  # D1's read-only views for D2 and D3; created and owned by D1's migrations
+
+
+def schema(which: str) -> str:
+    """The schema of a service inside its database. which: 'd1' | 'audit' | 'd3'."""
+    return os.environ.get(f"CDR_DB_SCHEMA_{which.upper()}", "").strip() or SCHEMAS[which]
 
 
 def data_dir() -> Path:
@@ -133,6 +150,7 @@ def d1_env() -> dict[str, str]:
     return {
         "DB_HOST": db_host(), "DB_PORT": str(db_port()), "DB_NAME": db_name("d1"),
         "DB_USER": "cdr_it_migrator", "DB_PASSWORD": role_password("cdr_it_migrator"), "DB_SSLMODE": sslmode(),
+        "D1_DB_SCHEMA": schema("d1"),  # read by D1's view migrations (they name the tables' schema; default public)
         "AUTH_MODE": "jwt", "AUTH_JWT_ALGORITHM": JWT_ALGORITHM, "AUTH_JWT_KEY": derive("d1-jwt"),
         "AUTH_JWT_ISSUER": JWT_ISSUER, "AUTH_JWT_AUDIENCE": JWT_AUDIENCE,
         "EVIDENCE_STORAGE_DIR": str(data / "d1-evidence"), "UPLOAD_TEMP_DIR": str(data / "d1-spool"),

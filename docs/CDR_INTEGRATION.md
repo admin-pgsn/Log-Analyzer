@@ -12,7 +12,7 @@ served on one address: http://localhost:9000/.
 | Session | `app/api/cdr_session.py`, `app/cdr_host/session.py` | `GET /api/cdr/session?case_id=...` checks the user may open the case, then sets the HttpOnly cookie `cdr_session` (one user, one case). |
 | Proxy | `app/api/cdr_proxy.py` | The only way the browser reaches the CDR services. |
 | CDR services | `backend/cdr/` (`d1` import, `d2` search & analytics, `d3` location & reports, `runner/`) | Started by the backend (`app/cdr_host/supervisor.py`) on 127.0.0.1 inside the container. Not reachable from outside. |
-| CDR databases | `cdr_d1`, `cdr_audit`, `cdr_d3` in the same PostgreSQL server | Created at first start by `backend/cdr/runner/provision.py` (idempotent). `db/Dockerfile` adds PostGIS to the existing image. |
+| CDR schemas | `cdr_d1` (+ `cdr_contract`), `cdr_audit`, `cdr_d3` in the main database (`casesdb`), see `docs/SINGLE_DATABASE.md` | Created at start by `backend/cdr/runner/provision.py` (idempotent). `db/Dockerfile` adds PostGIS to the existing image. |
 
 ## Security model
 
@@ -65,6 +65,6 @@ the case lists, IPDR token/list/overview, and a backup -> check -> restore -> sa
 
 ## Backups
 
-`docker compose --profile backup run --rm backup` now saves the cases database and also the IPDR and CDR databases
-(`extra-<name>.dump`), the uploads and Caddy's state; `restore.sh check <name>` proves all of them restorable and
+`docker compose --profile backup run --rm backup` now saves the whole database (cases, IPDR and CDR schemas, in one `database.dump`),
+the uploads and Caddy's state; `restore.sh check <name>` proves all of them restorable and
 `restore.sh apply <name>` replaces them (stop `backend worker web` first).

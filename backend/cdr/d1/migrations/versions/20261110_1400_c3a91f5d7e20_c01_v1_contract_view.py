@@ -28,6 +28,8 @@ Create Date: 2026-11-10 14:00:00.000000+00:00
 """
 from typing import Sequence, Union
 
+import os
+
 from alembic import op
 
 
@@ -42,6 +44,9 @@ SCHEMA = "cdr_contract"
 VIEW = "cdr_records_v1"
 QUALIFIED_VIEW = f"{SCHEMA}.{VIEW}"
 READER_ROLE = "cdr_contract_reader"
+# Schema of the D1 tables the views read. "public" when D1 has its own database; the single-database deployment sets
+# D1_DB_SCHEMA=cdr_d1 (backend/cdr/runner/common.py), because every service shares one database there.
+TABLE_SCHEMA = os.environ.get("D1_DB_SCHEMA", "public")
 
 # Output column -> SQL expression over `public.cdr_records AS r`, in view column order.
 # Names follow CONTRACT_MATRIX section 2 (+ msisdn_rule_version from IB-2 / OPEN-02).
@@ -101,7 +106,7 @@ VIEW_COMMENT = (
 
 def _view_sql() -> str:
     select_list = ",\n    ".join(f"{expr} AS {name}" for name, expr in VIEW_COLUMNS)
-    return f"CREATE VIEW {QUALIFIED_VIEW} AS\nSELECT\n    {select_list}\nFROM public.cdr_records AS r"
+    return f"CREATE VIEW {QUALIFIED_VIEW} AS\nSELECT\n    {select_list}\nFROM {TABLE_SCHEMA}.cdr_records AS r"
 
 
 def _role_sql() -> str:
@@ -124,7 +129,12 @@ $$"""
 
 def upgrade() -> None:
     """Upgrade schema."""
-    op.execute(f"CREATE SCHEMA {SCHEMA}")
+    # In the single-database deployment provision.py creates the schema first (owned by this login, which has no CREATE
+    # privilege on the shared database). CREATE SCHEMA IF NOT EXISTS would still check that privilege, so test first.
+    op.execute(
+        f"DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = '{SCHEMA}') "
+        f"THEN CREATE SCHEMA {SCHEMA}; END IF; END $$"
+    )
     op.execute(f"REVOKE ALL ON SCHEMA {SCHEMA} FROM PUBLIC")
     op.execute(_view_sql())
     op.execute(f"REVOKE ALL ON {QUALIFIED_VIEW} FROM PUBLIC")
