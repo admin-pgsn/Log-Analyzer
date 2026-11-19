@@ -35,4 +35,4 @@ caddy-root.crt
 backups/
 
 # The search model (128 MB, over GitHub's 100 MB file limit): copied to the server by hand, see docs/DEPLOY_PROXMOX.md
-models/
+/models/
