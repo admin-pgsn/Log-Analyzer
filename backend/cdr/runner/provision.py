@@ -130,10 +130,12 @@ def migrate_child(which: str) -> int:
     from alembic.script import ScriptDirectory
 
     if which == "d1":
+        # The import service lives in the main backend now: app.cdr (code) and cdr_alembic/import (migrations).
         os.environ.update(common.d1_env())
-        common.prepare_child(common.D1_DIR)
-        cfg = Config(str(common.D1_DIR / "alembic.ini"))
-        cfg.set_main_option("script_location", str(common.D1_DIR / "migrations"))
+        common.prepare_child(common.BACKEND_DIR)
+        ini = common.BACKEND_DIR / "cdr_alembic" / "import" / "alembic.ini"
+        cfg = Config(str(ini))
+        cfg.set_main_option("script_location", str(ini.parent))
     elif which == "d3":
         os.environ["D3_MIGRATION_DATABASE_URL"] = common.pg_url("d3_owner", common.db_name("d3"), "postgresql+psycopg")
         os.environ["D3_TOWER_PROFILE"] = common.profile()["d3_tower_profile"]

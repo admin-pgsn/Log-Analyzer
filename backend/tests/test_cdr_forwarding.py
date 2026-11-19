@@ -14,7 +14,7 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from app.cdr_host.keys import D1_JWT_AUDIENCE, D1_JWT_ISSUER, LABEL_D1_JWT, LABEL_INTERNAL, derive
+from app.cdr_host.keys import LABEL_INTERNAL, derive
 from app.cdr_host.session import COOKIE_NAME, make_session, read_session
 from app.core.config import get_settings
 
@@ -98,18 +98,8 @@ class TestSessionCookie:
 
 
 class TestD1Forwarding:
-    def test_credentials_are_replaced_and_url_is_mapped(self, client, upstream):
-        _open(client, case_id="CASE-001", username="analyst1")
-        r = client.get("/api/cdr/proxy/d1/imports?limit=5", headers={"Authorization": "Bearer attacker", "X-Analyst-Id": "evil"})
-        assert r.status_code == 200
-        sent = upstream.requests[-1]
-        assert str(sent.url) == "http://127.0.0.1:18101/imports?limit=5"
-        claims = jwt.decode(sent.headers["authorization"].removeprefix("Bearer "), derive(get_settings(), LABEL_D1_JWT),
-                            algorithms=["HS256"], audience=D1_JWT_AUDIENCE, issuer=D1_JWT_ISSUER)
-        assert claims["case_ids"] == ["CASE-001"] and claims["sub"] == "analyst1"
-        assert "x-analyst-id" not in sent.headers and "cookie" not in sent.headers
-        # nothing a service sets (cookies) reaches the browser
-        assert "leak" not in r.headers.get("set-cookie", "") and r.headers["x-service"] == "stub"
+    """The import service (D1) runs inside this application now: what it does with a call is tested in
+    tests/test_cdr_import_inprocess.py. What stays here is the part that does not depend on a service: the checks in front of it."""
 
     def test_query_case_must_be_the_open_case(self, client, upstream):
         _open(client, case_id="CASE-001")
@@ -117,31 +107,11 @@ class TestD1Forwarding:
         assert client.get("/api/cdr/proxy/d1/imports?CASE_ID=CASE-002").status_code == 403
         assert not upstream.requests
 
-    def test_viewer_cannot_write_but_can_read(self, client, upstream):
-        _open(client, role="viewer")
-        assert client.post("/api/cdr/proxy/d1/imports", content=b"x").status_code == 403
-        assert client.delete("/api/cdr/proxy/d1/imports/1").status_code == 403
-        assert client.get("/api/cdr/proxy/d1/imports").status_code == 200
-
-    def test_upload_body_is_streamed_through(self, client, upstream):
-        _open(client)
-        payload = b"a,b\n" * 50000
-        r = client.post("/api/cdr/proxy/d1/uploads", content=payload, headers={"content-type": "application/octet-stream"})
-        assert r.status_code == 200
-        assert upstream.requests[-1].content == payload
-
     @pytest.mark.parametrize("bad", ["%2e%2e/secret", "a/%2e%2e/b", "a%5Cb", "a%00b"])
     def test_path_tricks_are_refused(self, client, upstream, bad):
         _open(client)
         assert client.get(f"/api/cdr/proxy/d1/{bad}").status_code == 400
         assert not upstream.requests
-
-    def test_service_down_is_a_clear_503(self, client, upstream):
-        _open(client)
-        upstream.down = True
-        r = client.get("/api/cdr/proxy/d1/imports")
-        assert r.status_code == 503 and "not running" in r.json()["detail"]
-
 
 class TestD2Forwarding:
     def test_url_mapping_and_analyst_from_session(self, client, upstream):
@@ -256,13 +226,6 @@ class TestCdrUi:
     def test_not_installed_is_503(self, client, tmp_path, monkeypatch):
         monkeypatch.setattr(get_settings(), "cdr_ui_dist", tmp_path / "nothing")
         assert client.get("/cdr-ui/").status_code == 503
-
-
-class TestSmallRules:
-    def test_viewer_may_verify_integrity_only(self, client, upstream):
-        _open(client, role="viewer")
-        assert client.post("/api/cdr/proxy/d1/source-files/abc/verify-integrity").status_code == 200
-        assert client.post("/api/cdr/proxy/d1/source-files/abc/other").status_code == 403
 
 
 class TestD2CaseList:

@@ -29,6 +29,7 @@ from app.casemgmt.workspace_api import router as workspace_router
 from app.casemgmt.dashboards_api import router as dashboards_router
 from app.casemgmt.people_api import router as people_router
 from app.api.cdr_proxy import router as cdr_proxy_router
+from app.cdr.main import create_cdr_app, prepare as prepare_cdr
 from app.api.cdr_session import router as cdr_session_router
 from app.api.cdr_ui import router as cdr_ui_router
 from app.api.ipdr_proxy import router as ipdr_proxy_router
@@ -45,6 +46,7 @@ async def lifespan(app: FastAPI):
     if settings.preload_models:
         # In the background, so the API starts answering (e.g. keyword search) immediately.
         threading.Thread(target=get_embedder, name="preload-embedder", daemon=True).start()
+    prepare_cdr()  # CDR Analysis' own folders (a mounted application's start-up does not run)
     supervisor = None
     if settings.cdr_autostart:
         # CDR Analysis: prepares its databases and starts its three internal services, in the background (backend/cdr).
@@ -101,6 +103,9 @@ def create_app() -> FastAPI:
     app.include_router(governance_router, prefix="/api")
     # CDR Analysis: session first (it owns /api/cdr/session, /shell/*, /status), then the proxy, whose last routes catch /api/cdr/{d3|towers|evidence}...
     app.include_router(cdr_session_router, prefix="/api")
+    # CDR import runs inside this process (app/cdr), behind the CDR session checks. Mounted BEFORE the proxy, whose catch-all routes
+    # would otherwise answer /api/cdr/proxy/d1/... The URL is the one the import screens already call.
+    app.mount("/api/cdr/proxy/d1", create_cdr_app())
     app.include_router(cdr_proxy_router, prefix="/api")
     app.include_router(ipdr_proxy_router, prefix="/api")
     app.include_router(case_management_router, prefix="/api")

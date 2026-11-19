@@ -64,7 +64,8 @@ def pc(proxy_app):
 
 
 class TestD1ProxySecurity:
-    """CDR D1 proxy rejects unauthenticated and expired requests."""
+    """The import service (D1) is answered inside this application, behind the same session checks (its own tests:
+    tests/test_cdr_import_inprocess.py). Here: nothing gets in without a valid session."""
 
     def test_no_cookie_returns_401(self, pc):
         response = pc.get("/api/cdr/proxy/d1/health")
@@ -74,13 +75,6 @@ class TestD1ProxySecurity:
         cookie = _make_cookie(expired=True)
         response = pc.get("/api/cdr/proxy/d1/health", cookies={COOKIE_NAME: cookie})
         assert response.status_code == 401
-
-    def test_valid_cookie_reaches_proxy(self, pc):
-        cookie = _make_cookie(case_id="CASE-001")
-        with patch("app.api.cdr_proxy._proxy", return_value=_ok()):
-            response = pc.get("/api/cdr/proxy/d1/upload", cookies={COOKIE_NAME: cookie})
-        assert response.status_code == 200
-
 
 class TestD2ProxySecurity:
     """CDR D2 proxy enforces auth and injects analyst identity from the session."""

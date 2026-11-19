@@ -18,11 +18,12 @@ from app.core.config import Settings
 
 log = logging.getLogger("cdr.supervisor")
 
-SERVICES = ("d1", "d2", "d3")
+# Separate processes. The import service (D1) no longer is one: it runs inside this application (app/cdr).
+SERVICES = ("d2", "d3")
 
 
 def port_of(settings: Settings, name: str) -> int:
-    return {"d1": settings.cdr_d1_port, "d2": settings.cdr_d2_port, "d3": settings.cdr_d3_port}[name]
+    return {"d2": settings.cdr_d2_port, "d3": settings.cdr_d3_port}[name]
 
 
 def is_listening(port: int) -> bool:
@@ -42,7 +43,6 @@ def sidecar_env(settings: Settings) -> dict[str, str]:
         "CDR_SECRET": master_secret(settings),
         "CDR_DATA_DIR": str(settings.cdr_root_data),
         "CDR_PROFILE": settings.cdr_profile,
-        "CDR_D1_PORT": str(settings.cdr_d1_port),
         "CDR_D2_PORT": str(settings.cdr_d2_port),
         "CDR_D3_PORT": str(settings.cdr_d3_port),
         "CDR_D3_TOKEN_PORT": str(settings.cdr_d3_token_port),
@@ -69,7 +69,7 @@ class CdrSupervisor:
         return self.settings.cdr_python or sys.executable
 
     def available(self) -> bool:
-        return (self.runner_dir / "run_d1.py").is_file()
+        return (self.runner_dir / "provision.py").is_file()
 
     # --- lifecycle ---------------------------------------------------------------------------------------------
     def start(self) -> None:

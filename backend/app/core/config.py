@@ -161,7 +161,6 @@ class Settings(BaseSettings):
     cdr_data_dir: Path | None = None  # default: data_dir/cdr (evidence copies, upload spool, report store; the backups include it)
     # "india" (in-msisdn.v1, Asia/Kolkata) or "nepal" (np-msisdn.v1, Asia/Kathmandu).
     cdr_profile: str = Field(default="india", pattern=r"^(india|nepal)$")
-    cdr_d1_port: int = Field(default=18101, ge=1024, le=65535)
     cdr_d2_port: int = Field(default=18102, ge=1024, le=65535)
     cdr_d3_port: int = Field(default=18103, ge=1024, le=65535)
     cdr_d3_token_port: int = Field(default=18104, ge=1024, le=65535)

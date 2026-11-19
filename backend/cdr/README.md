@@ -1,4 +1,12 @@
-# backend/cdr - the three CDR backends as internal sidecars
+# backend/cdr - the CDR backends
+
+> **Status: being merged into the main backend, one service at a time.**
+> **D1 (import) is done:** its code is `backend/app/cdr/` (api, core, db, models, parsers, schemas, security, services, utils,
+> `asn1_profiles/`), its migrations `backend/cdr_alembic/import/`. It runs inside the main application (mounted at
+> `/api/cdr/proxy/d1`, behind the CDR session checks in `app/cdr/api/session_guard.py`), not as a process of its own: no
+> `CDR_D1_PORT`, no token, no `d1/` folder here. Its settings come from the main settings
+> (`app.cdr.core.config.settings_from_application`); its tests are `backend/tests/test_cdr_import_inprocess.py`.
+> **D2 and D3 below are still sidecars** and this file describes them as they are until they are merged too.
 
 Vendored copies of the three CDR Analysis backends, plus env-driven launchers and idempotent database
 provisioning. The host app starts them as loopback processes, reverse-proxies browser calls to them and injects
@@ -6,7 +14,7 @@ credentials. **No CDR feature was changed**; nothing under `d1/app`, `d2/app`, `
 
 | Folder | Source (copied, not modified at the origin) | Process | Port env |
 |---|---|---|---|
-| `d1/` | `CDR-Analysis-Developer1/backend` + `config/asn1_profiles` (D1 import API) | `runner/run_d1.py` | `CDR_D1_PORT` |
+| ~~`d1/`~~ | merged into `backend/app/cdr` (see the status above) | in the main application | - |
 | `d2/` | `CDR_Investigation_System/backend/app` + `database/` (D2 search/analytics API) | `runner/run_d2.py` | `CDR_D2_PORT` |
 | `d3/` | `d3-location-investigation/backend` (D3 location API) | `runner/run_d3.py` | `CDR_D3_PORT`, `CDR_D3_TOKEN_PORT` |
 
@@ -23,7 +31,7 @@ own `sys.path` and working directory (as `serve_d*.py` of the reference "isolate
 | `CDR_DB_HOST`, `CDR_DB_PORT` | the PostgreSQL instance (PostGIS must be installable) |
 | `CDR_DB_ADMIN_USER`, `CDR_DB_ADMIN_PASSWORD` | superuser; used **only** by `provision.py` |
 | `CDR_DATA_DIR` | writable folder: `d1-evidence/`, `d1-spool/`, `d3-store/`, `d3-dev-keyring.json`, `d3-subjects.jsonl` |
-| `CDR_D1_PORT`, `CDR_D2_PORT`, `CDR_D3_PORT`, `CDR_D3_TOKEN_PORT` | loopback ports (all bound to 127.0.0.1) |
+| `CDR_D2_PORT`, `CDR_D3_PORT`, `CDR_D3_TOKEN_PORT` | loopback ports (all bound to 127.0.0.1) |
 | `CDR_PROFILE` | `india` (default) or `nepal`: D1 `in-msisdn.v1`/`Asia/Kolkata` or `np-msisdn.v1`/`Asia/Kathmandu`; D2 `CDR_ACTIVE_MSISDN_RULE`; D3 `D3_TOWER_PROFILE` |
 | optional `CDR_DB_SSLMODE` | default `prefer` (D1 `DB_SSLMODE`, libpq `sslmode` for the others) |
 | optional `CDR_DB_NAME` | the one database all three services live in; default `POSTGRES_DB`, else `casesdb`. `CDR_DB_NAME_D1`, `_AUDIT`, `_D3` override one service |
@@ -41,8 +49,8 @@ Key derivation: `derive(label) = hmac.new(CDR_SECRET.encode(), label.encode(), s
 
 ## Credentials the host injects
 
-* **D1** (`http://127.0.0.1:$CDR_D1_PORT`): `Authorization: Bearer <JWT>`, HS256 with `derive('d1-jwt')`,
-  `iss=cdr-it-session`, `aud=cdr-import-it`, `sub`, `case_ids=[...]`, `roles=[]`, `iat`, `exp`. D1 enforces `case_ids`.
+* **D1**: no credential is injected any more; it runs inside the main application. Its caller is the analyst of the CDR session
+  with that session's one case and no roles (what the old token said), put in `request.state.cdr_claims` by `CdrSessionMiddleware`.
 * **D2** (`http://127.0.0.1:$CDR_D2_PORT`): header `X-Analyst-Id: <analyst>` (`AUTH_MODE=development`). D2 does
   **not** check case access (`DEV_ALLOWED_CASES` empty = all cases): the host proxy must.
 * **D3** (`http://127.0.0.1:$CDR_D3_PORT/api/cdr/...`): `Authorization: Bearer <SAMPLE token>` obtained from the
@@ -124,10 +132,10 @@ No demo or test rows are inserted; there are no lookup/reference tables beyond `
 python -m venv venv && venv/Scripts/pip install -r backend/cdr/requirements.txt      # Python 3.12
 export CDR_DB_HOST=127.0.0.1 CDR_DB_PORT=5432 CDR_DB_ADMIN_USER=postgres CDR_DB_ADMIN_PASSWORD=...  # PostGIS-enabled Postgres
 export CDR_SECRET=<long random> CDR_DATA_DIR=/var/lib/cdr
-export CDR_D1_PORT=8101 CDR_D2_PORT=8102 CDR_D3_PORT=8103 CDR_D3_TOKEN_PORT=8104 CDR_PROFILE=india
-python backend/cdr/runner/provision.py
-python backend/cdr/runner/run_d1.py &  python backend/cdr/runner/run_d2.py &  python backend/cdr/runner/run_d3.py &
-python backend/cdr/runner/smoke.py            # 40+ checks through the real APIs (writes demo rows: scratch DB only)
+export CDR_D2_PORT=8102 CDR_D3_PORT=8103 CDR_D3_TOKEN_PORT=8104 CDR_PROFILE=india
+python backend/cdr/runner/provision.py        # also runs the import schema's migrations (backend/cdr_alembic/import)
+python backend/cdr/runner/run_d2.py &  python backend/cdr/runner/run_d3.py &    # D1 is part of the main application
+# runner/smoke.py is obsolete (it drove D1 as a service); see backend/tests/test_cdr_import_inprocess.py
 ```
 Health routes: D1 `GET /docs` or `/health`, D2 `GET /health`, D3 `GET /api/cdr/d3/health`. API routes keep the paths
 of the originals (D1 `/imports`, `/source-files`, `/auth/me`, ... ; D2 `/api/cdr/...`; D3 `/api/cdr/...`), so the host
@@ -138,10 +146,11 @@ proxy only has to route by prefix/session. `runner/smoke.py` takes `--cdr-file`,
 
 **None inside `d1/app`, `d2/app`, `d3/app`, the migrations or the SQL files** (no `CDR-HOST:` patches were needed).
 What differs from the originals, all outside the application code:
-* `d1/`: only `app/`, `migrations/`, `alembic.ini`, `scripts/db/{secure_roles,contract_reader_role,contract_reader_custody}.sql`
-  and `config/asn1_profiles`. D1 resolves a relative `ASN1_PROFILE_DIR` from its project root, which would be
-  `backend/cdr` here, so `run_d1.py` sets `ASN1_PROFILE_DIR` to the absolute `d1/config/asn1_profiles` (the copy stays
-  where the original layout expects it).
+* `d1/` (now moved): its code went to `backend/app/cdr` with every `app.` import rewritten to `app.cdr.` (173 references),
+  its migrations to `backend/cdr_alembic/import`, its SQL scripts to `backend/cdr_alembic/import/sql`, its ASN.1 profiles to
+  `backend/app/cdr/asn1_profiles`. Behaviour changes, deliberately small: auth mode `session` (the caller comes from the CDR
+  session instead of a JWT), settings built from the main settings (variables `CDR_D1_*`, no unprefixed `DB_*`), upload
+  size/auth middleware read the CDR session cookie, no global `tempfile.tempdir`.
 * `d2/`: `app/` and `database/`; no `scripts/`, `tests*`, `data/`. D2's `.env` loading finds no file (config is env only).
 * `d3/`: `app/`, `migrations/cdr_d3`, `alembic.ini`; `dev_only/` trimmed to what the runtime imports
   (`__init__`, `adapters/`, `db.py`, `sample_data.py`, `fixtures/security_sample.json`; the 12 MB synthetic sample data,

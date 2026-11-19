@@ -30,6 +30,8 @@ dependencies = [
     "uvicorn[standard]>=0.54.0",
     "tzdata>=2026.1",
     "argon2-cffi>=25.1",
+    "asn1tools>=0.169",
+    "xlrd>=2.0.2",
 ]
 
 [tool.uv]

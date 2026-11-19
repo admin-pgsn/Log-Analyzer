@@ -19,7 +19,7 @@ served on one address: http://localhost:9000/.
 * The services trust whatever reaches them, so only the backend can: they listen on 127.0.0.1 and Caddy only forwards `/api/cdr/*` and
   `/cdr-ui/*` to the backend.
 * Every `/api/cdr/*` call needs a valid `cdr_session`. The browser's own `Authorization` / `X-Analyst-Id` headers are dropped and replaced by
-  the credential built from the session (D1: a short-lived JWT naming the one case; D2: the analyst's user name; D3: a token for the
+  the credential built from the session (D1: none, it runs inside the backend and takes the analyst and the one case from the session; D2: the analyst's user name; D3: a token for the
   user, case and role).
 * A case in the URL, query string or JSON body that differs from the open case is refused (403). Switching case opens a new session.
 * A viewer can read but not change anything in D1/D2; in D3 the viewer's token carries read rights only. Tower lists follow the two-person

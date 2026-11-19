@@ -8,7 +8,7 @@ Contract (see backend/cdr/README.md):
   CDR_DB_HOST, CDR_DB_PORT         PostgreSQL instance
   CDR_DB_ADMIN_USER/_PASSWORD      superuser, used ONLY by provision.py
   CDR_DATA_DIR                     writable folder (d1-evidence, d1-spool, d3-store, d3-dev-keyring.json)
-  CDR_D1_PORT, CDR_D2_PORT, CDR_D3_PORT, CDR_D3_TOKEN_PORT   loopback ports
+  CDR_D2_PORT, CDR_D3_PORT, CDR_D3_TOKEN_PORT   loopback ports (D1, the import service, runs inside the main application)
   CDR_PROFILE                      india (default) | nepal
 Optional: CDR_DB_SSLMODE (default "prefer").
 One database, one schema per service: CDR_DB_NAME (default: POSTGRES_DB, else casesdb) holds the schemas cdr_d1 (D1),
@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 CDR_ROOT = Path(__file__).resolve().parents[1]  # .../backend/cdr
-D1_DIR = CDR_ROOT / "d1"
+BACKEND_DIR = CDR_ROOT.parent  # the main backend: the import service (D1) lives in its package app.cdr
 D2_DIR = CDR_ROOT / "d2"
 D3_DIR = CDR_ROOT / "d3"
 DB_DIR = CDR_ROOT / "db"
@@ -144,17 +144,17 @@ def prepare_child(backend_dir: Path) -> None:
 
 
 def d1_env() -> dict[str, str]:
-    """Environment of the D1 import API (replicates serve_d1.py): runs as the database owner role."""
+    """Environment of the import schema's MIGRATION run (backend/cdr_alembic/import/env.py reads it through
+    app.cdr.core.config.Settings, whose variables all start with CDR_D1_). The running application does not use this: it builds
+    the same settings from the main application's (app.cdr.core.config.settings_from_application) - keep the two equal."""
     prof = profile()
     data = data_dir()
-    return {
+    values = {
         "DB_HOST": db_host(), "DB_PORT": str(db_port()), "DB_NAME": db_name("d1"),
         "DB_USER": "cdr_it_migrator", "DB_PASSWORD": role_password("cdr_it_migrator"), "DB_SSLMODE": sslmode(),
-        "D1_DB_SCHEMA": schema("d1"),  # read by D1's view migrations (they name the tables' schema; default public)
-        "AUTH_MODE": "jwt", "AUTH_JWT_ALGORITHM": JWT_ALGORITHM, "AUTH_JWT_KEY": derive("d1-jwt"),
-        "AUTH_JWT_ISSUER": JWT_ISSUER, "AUTH_JWT_AUDIENCE": JWT_AUDIENCE,
         "EVIDENCE_STORAGE_DIR": str(data / "d1-evidence"), "UPLOAD_TEMP_DIR": str(data / "d1-spool"),
-        # d1/app resolves relative paths from ITS project root (= backend/cdr here); pass the copied profile folder absolutely.
-        "ASN1_PROFILE_DIR": str(D1_DIR / "config" / "asn1_profiles"),
         "CDR_ACTIVE_MSISDN_RULE": prof["msisdn_rule"], "CDR_DEFAULT_SOURCE_TIMEZONE": prof["source_tz"],
     }
+    env = {f"CDR_D1_{key}": value for key, value in values.items()}
+    env["D1_DB_SCHEMA"] = schema("d1")  # read by the view migrations directly (they name the tables' schema; default public)
+    return env

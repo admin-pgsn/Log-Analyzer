@@ -30,6 +30,13 @@ def check(ok: bool, what: str, detail: str = "") -> None:
 
 
 def main() -> int:
+    print("OBSOLETE: this script drives the import service (D1) as a separate service on CDR_D1_PORT with its own tokens.\n"
+          "D1 runs inside the main backend now (app/cdr, mounted at /api/cdr/proxy/d1); its checks are\n"
+          "tests/test_cdr_import_inprocess.py. This script is replaced when D2 and D3 are merged as well.", file=sys.stderr)
+    return 2
+
+
+def _old_main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", default="SMOKE-" + uuid.uuid4().hex[:6].upper())
     ap.add_argument("--cdr-file", default="D:/CDR_Analysis/test-data/IN-UI-001_sample_cdr.csv")

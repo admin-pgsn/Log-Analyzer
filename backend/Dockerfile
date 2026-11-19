@@ -17,8 +17,8 @@ WORKDIR /srv/case-search/backend
 COPY pyproject.toml uv.lock .python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
-# CDR Analysis runs three internal services of its own (backend/cdr). They have their own, pinned packages, so they get their own
-# environment: the main application's packages are untouched.
+# CDR Analysis: the import service (D1) now runs inside this application (app/cdr, its packages are in pyproject.toml). Search &
+# analytics (D2) and location & reports (D3) still run as services of their own (backend/cdr) with their own, pinned packages.
 COPY cdr/requirements.txt /tmp/cdr-requirements.txt
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv venv /opt/cdr-venv --python /usr/local/bin/python3.12 \
