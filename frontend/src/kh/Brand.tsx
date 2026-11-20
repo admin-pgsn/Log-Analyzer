@@ -1,12 +1,13 @@
 import { Group, Text } from '@mantine/core'
 
 /** The Knight Hawk mark: a hawk with spread wings inside a shield (an original drawing). */
-export function HawkMark({ size = 26, color = 'var(--mantine-color-hawk-4)' }: { size?: number; color?: string }) {
+export function HawkMark({ size = 26 }: { size?: number; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Knight Hawk" style={{ color, flex: 'none' }}>
-      <path d="M16 2.5 27.5 7v8.2c0 7-4.9 12.3-11.5 14.3C9.4 27.5 4.5 22.2 4.5 15.2V7Z" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M8.5 13.6 16 10.2l7.5 3.4-4.1 1.2L16 20.5l-3.4-5.7Z" fill="currentColor" />
-      <circle cx="16" cy="12.9" r="1.1" fill="var(--mantine-color-body)" />
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Knight Hawk" style={{ flex: 'none' }}>
+      <path d="M16 1.8 28 6.6v8.8c0 7.2-5.1 12.7-12 14.8C9.1 28.100 4 22.600 4 15.400V6.600Z" fill="#133a8f" />
+      <path d="M16 4.300 25.600 8.100v7.100c0 5.900-4 10.300-9.600 12.200-5.600-1.900-9.600-6.300-9.600-12.200V8.100Z" fill="#a8173a" />
+      <path d="M9.500 14 16 10.800l6.500 3.200-3.600 1.100L16 20.500l-2.900-5.400Z" fill="#fff" />
+      <circle cx="16" cy="12.800" r="1" fill="#a8173a" />
     </svg>
   )
 }
@@ -17,11 +18,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       <HawkMark />
       {!compact && (
         <div>
-          <Text fw={800} size="sm" lh={1.1} style={{ letterSpacing: 1.2 }}>
+          <Text fw={800} size="sm" lh={1.1} c="var(--mantine-color-text)" style={{ letterSpacing: 1.2 }}>
             KNIGHT HAWK
           </Text>
           <Text size="10px" c="dimmed" lh={1.1} style={{ letterSpacing: 0.4 }}>
-            Case Management
+            Investigation Intelligence
           </Text>
         </div>
       )}

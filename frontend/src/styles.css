@@ -42,3 +42,31 @@
 
 /* Headings: Plus Jakarta Sans, semi-bold, a little tighter, as in the reference picture of the owner (a heading like "Document Library"). */
 h1, h2, h3, h4 { letter-spacing: -0.02em; }
+
+/* Knight Hawk look (reference login screen): light cool-grey pages, white surfaces, crimson accent, deep navy text. */
+:root {
+  --kh-crimson: #a8173a;
+  --kh-royal: #133a8f;
+  --kh-ink: #121a2e;
+}
+[data-mantine-color-scheme='light'] body { background: linear-gradient(180deg, #f6f7fa 0%, #eceef3 100%); background-attachment: fixed; color: var(--kh-ink); }
+[data-mantine-color-scheme='light'] .mantine-AppShell-header,
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar { background: #fff; border-color: #e3e6ee; box-shadow: 0 1px 6px rgba(18, 26, 46, 0.04); }
+[data-mantine-color-scheme='light'] .mantine-AppShell-header { border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, var(--kh-crimson) 0 30%, var(--kh-royal) 30% 60%, #e3e6ee 60%) 1; }
+[data-mantine-color-scheme='light'] .mantine-Paper-root,
+[data-mantine-color-scheme='light'] .mantine-Card-root { box-shadow: 0 6px 24px rgba(18, 26, 46, 0.06); border-color: #e3e6ee; }
+[data-mantine-color-scheme='light'] .mantine-Input-input { background: #f7f8fb; border-color: #c9ceda; }
+[data-mantine-color-scheme='light'] .mantine-Input-input:focus { border-color: var(--kh-crimson); }
+[data-mantine-color-scheme='dark'] { --mantine-color-hawk-3: #f4728f; --mantine-color-hawk-4: #f4728f; --mantine-color-hawk-5: #f4728f; }
+.mantine-Button-root[data-variant='filled'] { box-shadow: 0 2px 8px rgba(168, 23, 58, 0.25); }
+
+/* Login / create-your-login screens */
+.kh-auth { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: linear-gradient(180deg, #f8f9fb 0%, #eceef3 100%); }
+.kh-auth::before, .kh-auth::after { content: ''; position: absolute; width: 220px; height: 130px; pointer-events: none; }
+.kh-auth::before { top: 0; left: 0; background: linear-gradient(135deg, var(--kh-crimson) 0 52%, var(--kh-royal) 52% 70%, transparent 70%); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.kh-auth::after { bottom: 0; right: 0; background: linear-gradient(315deg, var(--kh-royal) 0 38%, var(--kh-crimson) 38% 70%, transparent 70%); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.kh-auth-mountains { position: absolute; left: 0; bottom: 0; width: 55%; max-width: 800px; height: 260px; opacity: 0.55; pointer-events: none; }
+.kh-auth-card { position: relative; z-index: 1; background: #fff; border-radius: 22px; box-shadow: 0 18px 50px rgba(18, 26, 46, 0.12); padding: 40px 44px; }
+.kh-auth h1, .kh-auth .kh-auth-title { color: var(--kh-ink); }
+.kh-accent { color: var(--kh-crimson); }

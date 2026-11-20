@@ -1,30 +1,14 @@
-import { Alert, Anchor, Box, Button, Center, Group, Paper, PasswordInput, PinInput, SimpleGrid, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core'
-import { IconAlertTriangle, IconFingerprint, IconHistory, IconLock } from '@tabler/icons-react'
+import { Alert, Anchor, Box, Button, Group, PasswordInput, PinInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { IconAlertTriangle, IconArrowRight, IconFingerprint, IconLock, IconShieldCheck, IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { registrationStatus } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
 import { HawkMark } from '../kh/Brand'
-import { AUTH_BACKGROUND } from './authBackground'
+import { AuthMountains } from './authBackground'
 
-function Principle({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <Group gap="sm" wrap="nowrap" align="flex-start">
-      <ThemeIcon variant="light" color="hawk" size={32} radius="sm">
-        {icon}
-      </ThemeIcon>
-      <div>
-        <Text size="sm" fw={600}>
-          {title}
-        </Text>
-        <Text size="xs" c="dimmed">
-          {children}
-        </Text>
-      </div>
-    </Group>
-  )
-}
+const LABEL_STYLES = { label: { fontWeight: 700, fontSize: 17, marginBottom: 6 } }
 
 export function LoginPage() {
   const { user, login, loginSecondStep } = useAuth()
@@ -66,55 +50,52 @@ export function LoginPage() {
   }
 
   return (
-    <Center mih="100vh" p="md" style={{ background: AUTH_BACKGROUND }}>
-      <Paper withBorder radius="md" w={880} maw="100%" style={{ overflow: 'hidden' }}>
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={0}>
-          <Box p="xl" bg="var(--mantine-color-default-hover)" visibleFrom="sm">
-            <Stack gap="lg" h="100%" justify="space-between">
-              <Stack gap="xs">
-                <Group gap="sm">
-                  <HawkMark size={40} />
-                  <div>
-                    <Text fw={800} size="lg" style={{ letterSpacing: 2 }}>
-                      KNIGHT HAWK
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      Case Management and Case Intelligence
-                    </Text>
-                  </div>
-                </Group>
-                <Text size="sm" c="dimmed" mt="sm">
-                  Every case is a permanent record: its folders, the notes and exhibits added to it, and a numbered history that can be checked at any time.
+    <div className="kh-auth">
+      <AuthMountains />
+      <Box w={1180} maw="100%" style={{ position: 'relative', zIndex: 1 }}>
+        <Group align="center" justify="space-between" gap={60} wrap="nowrap">
+          <Stack gap="xl" visibleFrom="md" style={{ flex: 1 }}>
+            <Group gap="lg" wrap="nowrap">
+              <HawkMark size={96} />
+              <Box style={{ borderLeft: '2px solid #121a2e', paddingLeft: 22 }}>
+                <Text fw={800} fz={44} lh={1.05} c="#121a2e" style={{ letterSpacing: 0.5 }}>
+                  KNIGHT HAWK
                 </Text>
-              </Stack>
-              <Stack gap="md">
-                <Principle icon={<IconLock size={18} />} title="Nothing is deleted">
-                  Corrections are new versions; earlier work stays, attributed.
-                </Principle>
-                <Principle icon={<IconHistory size={18} />} title="History is never rewritten">
-                  Every change is a numbered entry, in order, and the whole history can be checked.
-                </Principle>
-                <Principle icon={<IconFingerprint size={18} />} title="Evidence is never overwritten">
-                  Each exhibit is stored once and checked automatically, with its chain of custody.
-                </Principle>
-              </Stack>
-            </Stack>
-          </Box>
-          <Box p="xl">
+                <Text fz={15} c="#3a4357" style={{ letterSpacing: 5 }}>
+                  INVESTIGATION INTELLIGENCE
+                </Text>
+              </Box>
+            </Group>
+            <div>
+              <Text fw={800} fz={36} c="#121a2e" lh={1.2}>
+                Intelligence. Integrity. <span className="kh-accent">Justice.</span>
+              </Text>
+              <Text fz={20} c="#3a4357" mt={6}>
+                Unified Investigation &amp; Case Management Platform
+              </Text>
+            </div>
+            <Group gap="sm">
+              <IconShieldCheck size={34} stroke={1.4} color="#133a8f" />
+              <Text c="#3a4357">
+                Restricted access <span className="kh-accent">•</span> Authorized personnel only
+              </Text>
+            </Group>
+          </Stack>
+          <Box className="kh-auth-card" w={520} maw="100%">
             <form onSubmit={submit}>
-              <Stack>
+              <Stack gap="md">
                 <div>
-                  <Group gap="xs" hiddenFrom="sm" mb="xs">
-                    <HawkMark size={28} />
-                    <Text fw={800} style={{ letterSpacing: 1.5 }}>
+                  <Group gap="xs" hiddenFrom="md" mb="xs">
+                    <HawkMark size={36} />
+                    <Text fw={800} c="#121a2e" style={{ letterSpacing: 1.5 }}>
                       KNIGHT HAWK
                     </Text>
                   </Group>
-                  <Title order={1} size="h3">
-                    Log in
+                  <Title order={1} fz={40} fw={800} lh={1.1}>
+                    Welcome <span className="kh-accent">back</span>
                   </Title>
-                  <Text c="dimmed" size="sm">
-                    Use your own login, or the one your Supervisor or Administrator gave you.
+                  <Text c="#3a4357" fz={18}>
+                    Sign in to your secure workspace
                   </Text>
                 </div>
                 {ticket ? (
@@ -141,8 +122,34 @@ export function LoginPage() {
                   </Stack>
                 ) : (
                   <>
-                    <TextInput label="Username" autoComplete="username" value={username} onChange={(e) => setUsername(e.currentTarget.value)} required autoFocus />
-                    <PasswordInput label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} required />
+                    <TextInput
+                      label="Official Email / User ID"
+                      placeholder="Enter user ID"
+                      size="md"
+                      leftSection={<IconUser size={20} stroke={1.5} />}
+                      styles={LABEL_STYLES}
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.currentTarget.value)}
+                      required
+                      autoFocus
+                    />
+                    <div>
+                      <PasswordInput
+                        label="Password"
+                        placeholder="Enter password"
+                        size="md"
+                        leftSection={<IconLock size={20} stroke={1.5} />}
+                        styles={LABEL_STYLES}
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.currentTarget.value)}
+                        required
+                      />
+                      <Text size="sm" ta="right" mt={6} className="kh-accent">
+                        Forgot password? Ask your Supervisor or Administrator.
+                      </Text>
+                    </div>
                   </>
                 )}
                 {error && (
@@ -150,25 +157,35 @@ export function LoginPage() {
                     {error}
                   </Alert>
                 )}
-                <Button type="submit" loading={submitting} fullWidth disabled={ticket !== null && code.length !== 6}>
-                  {ticket ? 'Verify and log in' : 'Log in'}
+                <Button type="submit" size="lg" loading={submitting} fullWidth disabled={ticket !== null && code.length !== 6} rightSection={<IconArrowRight size={22} />}>
+                  {ticket ? 'Verify and sign in' : 'Secure Sign In'}
                 </Button>
-                {signup.data?.enabled && !ticket && (
-                  <Text size="sm" ta="center">
-                    No login yet?{' '}
-                    <Anchor component={Link} to="/create-account">
-                      Create your own login
-                    </Anchor>
+                <Group gap="xs" justify="center">
+                  <IconFingerprint size={26} stroke={1.4} color="#133a8f" />
+                  <Text c="#3a4357">Multi-factor authentication enabled</Text>
+                </Group>
+                <Box style={{ borderTop: '1px solid #dfe2ea' }} pt="sm">
+                  {signup.data?.enabled && !ticket ? (
+                    <Text size="sm" ta="center">
+                      Need access?{' '}
+                      <Anchor component={Link} to="/create-account" c="#a8173a" fw={600}>
+                        Create your own login
+                      </Anchor>
+                    </Text>
+                  ) : (
+                    <Text size="sm" ta="center">
+                      Need access? Contact your system administrator.
+                    </Text>
+                  )}
+                  <Text size="xs" c="dimmed" ta="center" mt={6}>
+                    For authorised use only. Logins, case views and every change are recorded in an audit log.
                   </Text>
-                )}
-                <Text size="xs" c="dimmed">
-                  For authorised use only. Logins, case views and every change are recorded in an audit log.
-                </Text>
+                </Box>
               </Stack>
             </form>
           </Box>
-        </SimpleGrid>
-      </Paper>
-    </Center>
+        </Group>
+      </Box>
+    </div>
   )
 }

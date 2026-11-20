@@ -25,12 +25,14 @@ from app.core.config import get_settings
 from app.ipdr.config import ROLE_NAME_RE, get_settings as get_ipdr_settings
 
 IDENTIFIER_RE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+# A database name may also contain hyphens (it is always double-quoted below), e.g. an Azure database "my-database".
+DATABASE_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,62}$")
 
 
-def quote(identifier: str, what: str) -> str:
+def quote(identifier: str, what: str, pattern: re.Pattern[str] = IDENTIFIER_RE) -> str:
     """Identifiers come from the environment: accept plain lower-case names only, then quote them."""
-    if not IDENTIFIER_RE.fullmatch(identifier):
-        raise SystemExit(f"{what} {identifier!r} must match {IDENTIFIER_RE.pattern}")
+    if not pattern.fullmatch(identifier):
+        raise SystemExit(f"{what} {identifier!r} must match {pattern.pattern}")
     return f'"{identifier}"'
 
 
@@ -41,7 +43,7 @@ def main() -> None:
     for role in (owner, app):
         if not ROLE_NAME_RE.fullmatch(role):
             raise SystemExit(f"invalid IPDR role name {role!r}")
-    q_schema, q_owner, q_app, q_db = quote(schema, "IPDR_DB_SCHEMA"), quote(owner, "role"), quote(app, "role"), quote(ipdr.DB_NAME, "database")
+    q_schema, q_owner, q_app, q_db = quote(schema, "IPDR_DB_SCHEMA"), quote(owner, "role"), quote(app, "role"), quote(ipdr.DB_NAME, "database", DATABASE_RE)
 
     # The main database's superuser login, connected to the database IPDR lives in.
     url = main_settings.database_url.set(database=ipdr.DB_NAME)

@@ -65,10 +65,15 @@ def admin_connect(dbname: str) -> psycopg.Connection:
 # ----------------------------------------------------------------------------- 1. roles
 def step_roles(conn: psycopg.Connection) -> None:
     created = synced = 0
+    # A managed server (Azure Database for PostgreSQL, ...) gives its admin login no real superuser rights: it may not name
+    # SUPERUSER, REPLICATION or BYPASSRLS attributes at all. A new role gets NOSUPERUSER, NOREPLICATION and NOBYPASSRLS by
+    # default, so the attributes are only spelled out when this login is a superuser (unchanged on a normal PostgreSQL server).
+    is_super = bool(conn.execute("SELECT rolsuper FROM pg_roles WHERE rolname = current_user").fetchone()[0])
+    attrs = "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS " if is_super else ""
     for role in (*common.GROUP_ROLES, *common.LOGIN_ROLES):
         exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
         login = role in common.LOGIN_ROLES
-        opts = sql.SQL("NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS ") + sql.SQL("LOGIN" if login else "NOLOGIN")
+        opts = sql.SQL(attrs) + sql.SQL("LOGIN" if login else "NOLOGIN")
         pw = sql.SQL(" PASSWORD {}").format(sql.Literal(common.role_password(role))) if login else sql.SQL("")
         verb = "ALTER" if exists else "CREATE"
         conn.execute(sql.SQL("{} ROLE {} WITH ").format(sql.SQL(verb), sql.Identifier(role)) + opts + pw)

@@ -3,18 +3,32 @@ import { createTheme, type MantineColorsTuple } from '@mantine/core'
 // Knight Hawk: a dark navy base with restrained cyan accents (spec §21). Colours were chosen for contrast:
 // body text on the navy background is about 14:1 and dimmed text about 6:1 (WCAG AA needs 4.5:1).
 
-/** The accent: a clear cyan-blue. Filled buttons use dark text on it (autoContrast). */
+/** The accent: the crimson of the Knight Hawk login screen. Shade 7 (#a8173a) is the button colour; 3-5 are used for accent text and marks. */
 const hawk: MantineColorsTuple = [
-  '#e1f8ff',
-  '#cbedff',
-  '#9ad8ff',
-  '#64c2ff',
-  '#3aafff',
-  '#22a4ff',
-  '#0b9df8',
-  '#0089dd',
-  '#0079c6',
-  '#0068af',
+  '#fdeef1',
+  '#fad9e0',
+  '#f2b0be',
+  '#a8173a',
+  '#a8173a',
+  '#a8173a',
+  '#b3173d',
+  '#a8173a',
+  '#8f1330',
+  '#74102a',
+]
+
+/** The deep royal blue of the shield and the corner stripes. Replaces Mantine's blue. */
+const royal: MantineColorsTuple = [
+  '#e8eefb',
+  '#cfdbf5',
+  '#a3b9ea',
+  '#7597de',
+  '#4a73cf',
+  '#2b57b8',
+  '#1b46a3',
+  '#133a8f',
+  '#0f3079',
+  '#0a2360',
 ]
 
 /** Mantine's "dark" scale, re-tinted navy: 0 = text, 2 = dimmed text, 4 = borders, 6 = surfaces, 7 = page. */
@@ -36,14 +50,22 @@ export const theme = createTheme({
   // Filled buttons use the same deep shade in both schemes: white text on it is 4.6:1 (WCAG AA). Mantine picks
   // the text colour from the light shade, so a brighter dark-mode shade would get unreadable white text.
   // Links keep the bright shade 4 in dark mode (Mantine's anchor colour), about 7:1 on the navy page.
-  primaryShade: { light: 8, dark: 8 },
+  primaryShade: { light: 7, dark: 7 },
   autoContrast: true,
-  colors: { hawk, dark: navy },
-  defaultRadius: 'sm',
+  colors: { hawk, blue: royal, dark: navy },
+  black: '#121a2e',
+  defaultRadius: 'md',
   fontFamily: '"Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif',
   fontFamilyMonospace: '"Cascadia Mono", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, "Liberation Mono", monospace',
-  headings: { fontFamily: '"Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif', fontWeight: '600' },
+  headings: { fontFamily: '"Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif', fontWeight: '700' },
   components: {
+    Button: { defaultProps: { radius: 'md' }, styles: { root: { fontWeight: 600 } } },
+    TextInput: { defaultProps: { radius: 'md' } },
+    PasswordInput: { defaultProps: { radius: 'md' } },
+    Select: { defaultProps: { radius: 'md' } },
+    Textarea: { defaultProps: { radius: 'md' } },
+    Paper: { defaultProps: { radius: 'md' } },
+    Card: { defaultProps: { radius: 'md' } },
     Badge: { defaultProps: { radius: 'sm', variant: 'light' } },
     Table: { defaultProps: { verticalSpacing: 6, horizontalSpacing: 'sm', fz: 'sm', highlightOnHover: true } },
     Tooltip: { defaultProps: { withArrow: true, openDelay: 250 } },

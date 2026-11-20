@@ -97,7 +97,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const [opened, { toggle, close }] = useDisclosure()
   const { setColorScheme } = useMantineColorScheme()
-  const scheme = useComputedColorScheme('dark')
+  const scheme = useComputedColorScheme('light')
   const isAdmin = user?.org_role === 'super_admin'
   // The open page stays current while colleagues work (live.ts): the stream is told which page this is.
   const watch = watchFor(pathname)

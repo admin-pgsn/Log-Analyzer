@@ -14,6 +14,8 @@ name: case-search
 
 services:
   db:
+    # Only used for a local database: docker compose --profile localdb --profile app up -d (and POSTGRES_HOST=db in .env).
+    profiles: ["localdb"]
     # PostgreSQL 17 with the pgvector extension pre-installed, plus PostGIS for CDR Analysis (db/Dockerfile).
     # Pinned to an exact version so everyone gets the same database.
     build: ./db
@@ -54,8 +56,11 @@ services:
       # The development .env says "development"; inside Docker the API runs as production
       # (no interactive API docs) unless APP_ENVIRONMENT says otherwise.
       ENVIRONMENT: ${APP_ENVIRONMENT:-production}
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
+      POSTGRES_HOST: ${POSTGRES_HOST:-db}
+      POSTGRES_PORT: ${DB_SERVER_PORT:-${POSTGRES_PORT:-5432}}
+      # Remote server database: encrypted connection (psycopg reads PGSSLMODE; CDR has its own setting)
+      PGSSLMODE: ${DB_SSLMODE:-prefer}
+      CDR_DB_SSLMODE: ${DB_SSLMODE:-prefer}
       POSTGRES_USER: ${POSTGRES_USER:-caseuser}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-casesdb}
@@ -96,8 +101,8 @@ services:
       IPDR_EMBED_SECRET: ${IPDR_EMBED_SECRET:?Set IPDR_EMBED_SECRET in .env (at least 32 characters)}
       # IPDR lives in the main database, in its own schema (the ipdr sub-app reads IPDR_* vars directly; its logins'
       # search_path, set by scripts/db_schemas.py, points them at the schema).
-      IPDR_DB_HOST: db
-      IPDR_DB_PORT: "5432"
+      IPDR_DB_HOST: ${POSTGRES_HOST:-db}
+      IPDR_DB_PORT: ${DB_SERVER_PORT:-${POSTGRES_PORT:-5432}}
       IPDR_DB_NAME: ${IPDR_DB_NAME:-${POSTGRES_DB:-casesdb}}
       IPDR_DB_SCHEMA: ${IPDR_DB_SCHEMA:-ipdr}
       IPDR_DB_APP_USER: ${IPDR_DB_APP_USER:-ipdr_app}
@@ -122,9 +127,6 @@ services:
       # Uploads and downloads live in a Docker volume, not in the project folder.
       - appdata:/srv/case-search/backend/data
       - ./backend/models:/srv/case-search/backend/models
-    depends_on:
-      db:
-        condition: service_healthy
     healthcheck:
       # The slim image has no curl, so Python asks /api/health (which also checks the database).
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]

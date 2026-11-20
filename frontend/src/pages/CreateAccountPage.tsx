@@ -1,7 +1,7 @@
 // An officer creates their own login (docs/case-management/13-plain-case-design.md, section 12). It works only for an officer who is in the
 // register, with the name written there; the new login starts with view-only access and a Supervisor or Administrator raises it.
 
-import { Alert, Anchor, Button, Center, Group, Paper, PasswordInput, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Paper, PasswordInput, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core'
 import { IconAlertTriangle, IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -10,7 +10,7 @@ import { registerYourself, registrationStatus } from '../api/endpoints'
 import type { RegisteredOut } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { HawkMark } from '../kh/Brand'
-import { AUTH_BACKGROUND } from './authBackground'
+import { AuthMountains } from './authBackground'
 
 const MIN_PASSWORD = 12
 
@@ -53,12 +53,13 @@ export function CreateAccountPage() {
   }
 
   return (
-    <Center mih="100vh" p="md" style={{ background: AUTH_BACKGROUND }}>
-      <Paper withBorder radius="md" w={520} maw="100%" p="xl">
+    <div className="kh-auth">
+      <AuthMountains />
+      <Paper className="kh-auth-card" radius="xl" w={560} maw="100%" p="xl">
         <Stack>
           <Group gap="xs">
-            <HawkMark size={28} />
-            <Text fw={800} style={{ letterSpacing: 1.5 }}>
+            <HawkMark size={36} />
+            <Text fw={800} c="#121a2e" style={{ letterSpacing: 1.5 }}>
               KNIGHT HAWK
             </Text>
           </Group>
@@ -135,6 +136,6 @@ export function CreateAccountPage() {
           )}
         </Stack>
       </Paper>
-    </Center>
+    </div>
   )
 }
