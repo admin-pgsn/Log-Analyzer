@@ -1,0 +1,44 @@
+# ONE image for the whole application: the Python backend plus the built Knight Hawk web pages.
+# For a single service such as one Azure App Service (the Docker Compose setup with Caddy is unchanged: backend/Dockerfile + frontend/Dockerfile).
+#
+#   docker build -f Dockerfile.single -t knighthawk .        (run in the project root)
+#   docker run -p 9000:8000 --env-file .env -e SERVE_WEB_UI=true knighthawk
+#
+# Node.js is used only in stage 1 to compile the React app into static files; the final image holds Python only.
+
+# ---- stage 1: build the web pages ----------------------------------------------------------------------------------------
+FROM node:24.19.0-alpine AS web
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# ---- stage 2: the backend, with the pages and the search model inside ---------------------------------------------------
+FROM python:3.12.16-slim-trixie
+COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/uv
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH=/opt/venv/bin:$PATH \
+    PYTHONUNBUFFERED=1
+WORKDIR /srv/case-search/backend
+COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
+RUN uv sync --frozen --no-dev
+COPY backend/ .
+COPY frontend/ipdr-dist/ /srv/case-search/frontend/ipdr-dist/
+COPY frontend/cdr-dist/ /srv/case-search/frontend/cdr-dist/
+COPY --from=web /src/dist/ /srv/case-search/frontend/dist/
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
+ && mkdir -p /srv/case-search/backend/data \
+ && chown app /srv/case-search/backend/data
+# The search model (128 MB) is downloaded once, here at build time, and baked in: the running service needs no download or volume for it.
+RUN mkdir -p /srv/case-search/backend/models \
+ && ENVIRONMENT=development POSTGRES_PASSWORD=build-only JWT_SECRET=build-only-build-only-build-only-0000 AUDIT_SECRET=build-only-build-only-build-only-0000 HF_HUB_OFFLINE=0 python -c "from app.embeddings.model import load_embedder; load_embedder(allow_download=True)" \
+ && chown -R app /srv/case-search/backend/models
+ENV SERVE_WEB_UI=true \
+    HF_HUB_OFFLINE=1
+USER app
+EXPOSE 8000
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.db_schemas && python -m alembic -c ipdr_alembic.ini upgrade head && (python -m app.ipdr.admin ensure-embed-user || echo 'WARNING: could not prepare the IPDR embed account; IPDR Analysis will not open') && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

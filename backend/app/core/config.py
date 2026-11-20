@@ -151,6 +151,10 @@ class Settings(BaseSettings):
     # Master secret for the CDR database passwords and keys. Not set: derived from JWT_SECRET.
     cdr_secret: SecretStr | None = Field(default=None, min_length=32)
     backend_dir: Path = BACKEND_DIR  # where `python -m app.cdr.provisioning` runs
+    # The built Knight Hawk pages (frontend/dist). Served by this application only where no web server is in front (one service).
+    web_ui_dist: Path = PROJECT_ROOT / "frontend" / "dist"
+    # true = this application serves the pages and enforces the request-size limits itself (one service, e.g. Azure App Service).
+    serve_web_ui: bool = False
     cdr_ui_dist: Path = PROJECT_ROOT / "frontend" / "cdr-dist"  # the built CDR screens (sources: the cdr-* folders of frontend/src)
     # The database server of the CDR services. Not set: the one above (POSTGRES_*); its login must be allowed to create roles and
     # databases, and the server needs PostGIS (the Docker image has it, db/Dockerfile).

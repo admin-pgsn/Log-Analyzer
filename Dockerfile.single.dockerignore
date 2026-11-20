@@ -1,0 +1,18 @@
+# Used with Dockerfile.single (docker looks for <Dockerfile>.dockerignore first). Build context = the project root.
+*
+!backend
+!frontend
+
+# Case data, keys and uploads never go into an image.
+backend/data
+backend/models
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/node_modules
+frontend/dist
+frontend/dist-cdr
+frontend/e2e

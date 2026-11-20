@@ -32,9 +32,10 @@ from app.cdr.main import create_analytics_app, create_import_app, create_locatio
 from app.api.cdr_session import router as cdr_session_router
 from app.api.cdr_ui import router as cdr_ui_router
 from app.api.ipdr_proxy import router as ipdr_proxy_router
+from app.api.web_ui import router as web_ui_router
 from app.cdr_host.provisioner import CdrProvisioner
 from app.core.config import get_settings
-from app.core.headers import ApiResponseHeaders
+from app.core.headers import ApiResponseHeaders, RequestSizeLimit
 from app.embeddings.model import get_embedder
 from app.ipdr.main import create_app as create_ipdr_app
 
@@ -78,6 +79,8 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if settings.show_api_docs else None,
     )
     app.add_middleware(ApiResponseHeaders)
+    if settings.serve_web_ui:
+        app.add_middleware(RequestSizeLimit)
     # All API routes live under /api so the frontend can proxy them in one place.
     # /api/health and /api/auth/token are the only routes that work without logging in.
     app.include_router(health_router, prefix="/api")
@@ -115,6 +118,9 @@ def create_app() -> FastAPI:
     app.mount("/ipdr-ui", create_ipdr_app())
     # The CDR Analysis screens (built web apps) at /cdr-ui; their data comes through /api/cdr/*.
     app.include_router(cdr_ui_router)
+    if settings.serve_web_ui:
+        # One service: the pages come from here. Declared LAST: its catch-all must not shadow any route or mount above.
+        app.include_router(web_ui_router)
     return app
 
 
