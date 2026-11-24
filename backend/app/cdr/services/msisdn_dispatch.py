@@ -2,8 +2,8 @@
 
 `np-msisdn.v1` (`msisdn_rule.py`, legacy Nepal) and `in-msisdn.v1` (`in_msisdn_rule.py`, India)
 are separate rules with separate canonical forms. Which one canonicalises NEW rows is a
-deployment setting (`CDR_ACTIVE_MSISDN_RULE`, default `np-msisdn.v1` so that nothing changes
-until the India deployment turns it on). A rule is never applied to a row labelled with the
+deployment setting (`CDR_ACTIVE_MSISDN_RULE`, default `in-msisdn.v1`, India; the Nepal rule is legacy and
+must be chosen explicitly). A rule is never applied to a row labelled with the
 other rule's version, and stored rows are never re-canonicalised here.
 """
 
@@ -15,7 +15,7 @@ from app.cdr.services import in_msisdn_rule as india
 from app.cdr.services import msisdn_rule as nepal
 from app.cdr.services.country_profile import MSISDN_RULES
 
-DEFAULT_RULE_VERSION = nepal.RULE_VERSION  # unchanged behaviour unless configured
+DEFAULT_RULE_VERSION = india.RULE_VERSION  # India; the legacy Nepal rule applies only when configured
 
 _CANONICALISERS: dict[str, Callable] = {
     nepal.RULE_VERSION: nepal.canonical_msisdn,

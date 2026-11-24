@@ -17,7 +17,7 @@ export function DashboardPage() {
   const myCases = useQuery({ queryKey: ['kh', 'my-cases'], queryFn: () => kh.myCases() })
   const notices = useQuery({ queryKey: ['kh', 'notifications', 'recent'], queryFn: () => kh.notifications({ limit: 6 }) })
   const contributions = useQuery({ queryKey: ['kh', 'contributions'], queryFn: () => kh.myContributions() })
-  const creator = ['super_admin', 'administrator', 'supervisor', 'investigator'].includes(user?.org_role ?? '')
+  const creator = ['super_admin', 'administrator', 'supervisor'].includes(user?.org_role ?? '')
   const stationView = ['super_admin', 'administrator', 'supervisor'].includes(user?.org_role ?? '')
 
   return (

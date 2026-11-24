@@ -75,6 +75,8 @@ class ImportBatchResponse(ImportSummaryResponse):
     files: list[SourceFileResponse] = Field(validation_alias="source_files")
     # Files a processing call could not take (e.g. FILE_BUSY, CASE_BUSY). Empty otherwise.
     skipped: list[SkippedFileResponse] = Field(default_factory=list)
+    # "queued" / "running" while a background job of this import is waiting or in progress; null otherwise. Screens keep polling while set.
+    background_job: str | None = None
 
 
 class Page(BaseModel, Generic[T]):

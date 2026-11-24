@@ -68,5 +68,5 @@ def is_canonical_for_rule(version: str | None, value: str | None) -> bool:
 
 
 def default_source_timezone(rule_version: str | None) -> str:
-    """Zone proposed for a rule's deployment profile (np-msisdn.v1 when the rule is unknown)."""
-    return RULE_DEFAULT_SOURCE_TIMEZONE.get(rule_version or "", RULE_DEFAULT_SOURCE_TIMEZONE["np-msisdn.v1"])
+    """Zone proposed for a rule's deployment profile (in-msisdn.v1, India, when the rule is unknown)."""
+    return RULE_DEFAULT_SOURCE_TIMEZONE.get(rule_version or "", RULE_DEFAULT_SOURCE_TIMEZONE["in-msisdn.v1"])

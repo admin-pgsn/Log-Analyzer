@@ -27,6 +27,7 @@ CONTACTS_SHOWN = 25
 LINKS_SHOWN = 40
 DEVICES_SHOWN = 60
 ANOMALIES_SHOWN = 60
+RECORDS_SHOWN = 100
 
 DEFINITIONS = [
     ("Call detail record (CDR)", "A record kept by a telecom operator for one communication event (call, SMS or data session): who, when, how long, which network cell served it."),
@@ -254,6 +255,38 @@ def court_pdf(report: dict[str, Any], disclaimer: str, integrity: str) -> bytes:
             )
             if len(daily) > DAILY_SHOWN:
                 w.paragraph(f"Note: {len(daily) - DAILY_SHOWN} further days are not listed here; they are in the Excel version of this report.", "I", 8.5)
+        else:
+            w.paragraph("No records in scope.", "I")
+
+        cu = report.get("custody") or {}
+        w.heading("4.5 Chain of custody of this case's analyses", 2)
+        w.table(
+            ["Measure", "Value"],
+            [["Chain verified", _s(cu.get("verified"))], ["Events (searches, analyses, exports, labels)", _s(cu.get("events"))],
+             ["First / last event", f"{_when(cu.get('first_event_at'))[:19]} / {_when(cu.get('last_event_at'))[:19]}"],
+             ["Chain head (SHA-256)", _s(cu.get("head_hash"))]],
+            [40, 60],
+            size=8,
+            mono=[1],
+        )
+        w.paragraph("Each event is hash-linked to the one before it, so a changed, removed or reordered event is detected on verification. "
+                    "The state is as of the moment this report was generated.", "I", 8.5)
+        records = report.get("records") or {"rows": [], "total": 0, "listed": 0}
+        w.heading(f"4.6 Records with start and end time (first {RECORDS_SHOWN})", 2)
+        if records["rows"]:
+            w.table(
+                ["Record", "From", "To", "Start (UTC)", "End (UTC)", "Duration (s)"],
+                [[_s(x["record_id"])[:8], _s(x["a_party"]), _s(x["b_party"]), _stamp(x["start"]) if x["start"] else "-",
+                  _stamp(x["end"]) if x["end"] else "not derivable", _s(x["duration_seconds"])] for x in records["rows"][:RECORDS_SHOWN]],
+                [9, 16, 16, 21, 21, 9],
+                size=7,
+                mono=[0, 1, 2],
+            )
+            w.paragraph("End = start + duration, derived from the start time in UTC. It is 'not derivable' when the source time zone was not "
+                        "confirmed at import or the record has no duration.", "I", 8.5)
+            if records["total"] > min(RECORDS_SHOWN, records["listed"]):
+                w.paragraph(f"Note: {records['total'] - min(RECORDS_SHOWN, records['listed'])} further records are not listed here; "
+                            f"up to {records['listed']} are in the Excel version of this report.", "I", 8.5)
         else:
             w.paragraph("No records in scope.", "I")
 

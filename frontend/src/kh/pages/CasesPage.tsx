@@ -78,7 +78,7 @@ export function CasesPage() {
         eyebrow="Investigation"
         title="My cases"
         actions={
-          ['super_admin', 'administrator', 'supervisor', 'investigator'].includes(user?.org_role ?? '') && (
+          ['super_admin', 'administrator', 'supervisor'].includes(user?.org_role ?? '') && (
             <Button component={Link} to="/kh/cases/new" leftSection={<IconPlus size={16} />}>
               Register a case
             </Button>

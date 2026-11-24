@@ -9,6 +9,7 @@ import psycopg
 
 from app.cdr.db.audit_store import audit_connection
 from app.cdr.repositories import audit_repository
+from app.cdr.services import analysis_custody_service
 from app.cdr.security.analyst_auth import Analyst
 
 logger = logging.getLogger("cdr.audit")
@@ -65,6 +66,12 @@ def record(
             result_count=result_count,
             outcome=outcome,
             client_ip=analyst.client_ip,
+        )
+        # The same action joins the case's chain of custody (hash-linked), in this same transaction.
+        analysis_custody_service.append(
+            store, case_id=case_id, action_type=action_type, analyst_id=analyst.analyst_id, auth_mode=analyst.auth_mode,
+            resource=resource, parameters=params, result_count=result_count, outcome=outcome,
+            audit_event_id=insert_event_id,
         )
     logger.info(
         "audit event=%s analyst=%s case=%s action=%s outcome=%s results=%s",

@@ -20,6 +20,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!tokenStore.get()) return
+    const ends = tokenStore.expiresAt()
+    if (ends === null || ends <= Date.now()) {
+      tokenStore.clear() // the 30 minutes ran out while the tab was closed or asleep
+      setLoading(false)
+      return
+    }
     getMe()
       .then(setUser)
       .catch(() => tokenStore.clear())

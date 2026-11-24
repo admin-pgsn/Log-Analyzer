@@ -2,7 +2,7 @@
  * D3-08 Location anomalies: POST /cases/{case}/analysis/anomalies.
  * Data-quality findings DQ-01 … DQ-06 and, when the analyst supplies the thresholds, movement indicators
  * LA-01 (impossible travel), LA-02 (rapid tower change) and LA-03 (possible cloning / concurrent use).
- * A movement rule whose thresholds are missing is listed as PENDING (DR-18): nothing is run with a default.
+ * A limit the analyst leaves empty takes a proposed default (DR-18 has no approved value); the result lists the defaults used.
  * No severity or confidence is shown (none is approved).
  */
 import { useState } from "react";
@@ -46,6 +46,7 @@ type AnomalyData = {
   partial?: boolean;
   notice?: string;
   movement_parameters?: Record<string, number>;
+  movement_defaults_used?: Record<string, number>;
   movement_limitations?: string[];
 };
 
@@ -58,6 +59,10 @@ export const LABEL = {
   rapid: "Rapid tower change – within (seconds)",
   concurrent: "Same number in two places – within (seconds)",
 } as const;
+
+/** Shown inside the empty boxes: the server's proposed defaults (it reports the values it really used with each result). */
+const DEFAULT_HINT = { speed: "900 (default)", distance: "50 (default)", rapid: "60 (default)", concurrent: "60 (default)" } as const;
+const UNIT: Record<string, string> = { max_speed_kmh: "km/h", min_distance_km: "km", rapid_change_window_seconds: "s", concurrent_window_seconds: "s" };
 
 /** The checks in words (the API sends only a code). Data-quality checks are named by their own description. */
 const RULE_NAME: Record<string, string> = {
@@ -184,20 +189,20 @@ export function AnomaliesScreen({ caseId, fetchImpl }: { caseId: string; fetchIm
         />
         <details className="more-filters" data-section="movement-fields">
           <summary>Movement checks (optional)</summary>
-          <p className="hint">These need your own limits: nothing is assumed. Fill in the boxes of a check to run it; leave them empty to skip it.</p>
+          <p className="hint">Leave a box empty to use the default shown in it, or type your own limit. Defaults are proposed values, not an approved standard.</p>
           <label>{LABEL.speed}
-            <input inputMode="decimal" value={move.speed} onChange={(e) => setMove({ ...move, speed: e.target.value })} />
+            <input inputMode="decimal" placeholder={DEFAULT_HINT.speed} value={move.speed} onChange={(e) => setMove({ ...move, speed: e.target.value })} />
           </label>
           <label>{LABEL.distance}
-            <input inputMode="decimal" value={move.distance} onChange={(e) => setMove({ ...move, distance: e.target.value })} />
+            <input inputMode="decimal" placeholder={DEFAULT_HINT.distance} value={move.distance} onChange={(e) => setMove({ ...move, distance: e.target.value })} />
           </label>
           <label>{LABEL.rapid}
-            <input inputMode="numeric" value={move.rapid} onChange={(e) => setMove({ ...move, rapid: e.target.value })} />
+            <input inputMode="numeric" placeholder={DEFAULT_HINT.rapid} value={move.rapid} onChange={(e) => setMove({ ...move, rapid: e.target.value })} />
           </label>
           <label>{LABEL.concurrent}
-            <input inputMode="numeric" value={move.concurrent} onChange={(e) => setMove({ ...move, concurrent: e.target.value })} />
+            <input inputMode="numeric" placeholder={DEFAULT_HINT.concurrent} value={move.concurrent} onChange={(e) => setMove({ ...move, concurrent: e.target.value })} />
           </label>
-          <p className="hint">Impossible travel needs the speed and the distance. Rapid tower change needs its window. Same number in two places needs its window and the distance.</p>
+          <p className="hint">Impossible travel uses the speed and the distance. Rapid tower change uses its window. Same number in two places uses its window and the distance.</p>
         </details>
         <FormProblem problem={problem} />
         <div className="form-actions">
@@ -257,6 +262,13 @@ export function AnomaliesScreen({ caseId, fetchImpl }: { caseId: string; fetchIm
               </article>
             ))
           )}
+          {Object.keys(asRecord(data.movement_defaults_used)).length > 0 && (
+            <p className="notice" data-notice="movement-defaults-used">
+              Default limits used for the movement checks (you left these empty):{" "}
+              {Object.entries(asRecord(data.movement_defaults_used)).map(([k, v]) => `${text(v)} ${UNIT[k] ?? ""}`.trim() + ` (${k.replace(/_/g, " ")})`).join("; ")}.
+              They are proposed values, not an approved standard.
+            </p>
+          )}
           {asArray<string>(data.movement_limitations).length > 0 && Object.keys(asRecord(data.movement_parameters)).length > 0 && (
             <section className="panel" data-section="movement-limitations">
               <h4>Limits of the movement checks</h4>
@@ -267,7 +279,7 @@ export function AnomaliesScreen({ caseId, fetchImpl }: { caseId: string; fetchIm
             <summary>How this was checked</summary>
             <ThresholdsPendingNotice />
             <RuleList caption="Checks that ran" rules={data.rules_evaluated} />
-            <RuleList caption="Movement checks not run (no limits entered)" rules={data.rules_pending} pending />
+            <RuleList caption="Movement checks not run" rules={data.rules_pending} pending />
           </details>
         </>
       )}

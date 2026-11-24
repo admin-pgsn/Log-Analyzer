@@ -64,6 +64,8 @@ export interface ImportSummary {
 export interface ImportBatch extends ImportSummary {
   files: SourceFile[];
   skipped?: SkippedFile[];
+  /** "queued" / "running" while a background job of this import is waiting or in progress; null otherwise. */
+  background_job?: string | null;
 }
 
 export interface ValidationIssue {

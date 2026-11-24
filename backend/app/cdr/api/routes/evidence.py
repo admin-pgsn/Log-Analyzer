@@ -6,7 +6,7 @@ Bearer token required; files of cases the caller cannot access are reported as 4
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -27,7 +27,8 @@ from app.cdr.schemas.imports import (
 from app.cdr.security.auth import CurrentPrincipal, Principal, ensure_visible
 from app.cdr.services.custody_service import verify_chain
 from app.cdr.services.evidence_service import LocalEvidenceStore, get_evidence_store
-from app.cdr.services.import_service import ImportNotFound, ProcessingConflict, process_source_file
+from app.cdr.services import import_queue
+from app.cdr.services.import_service import PROCESSABLE, ImportNotFound, ProcessingConflict, process_source_file
 from app.cdr.services.integrity_service import verify_source_file
 from app.cdr.services.preview_service import preview_stored_file
 
@@ -91,14 +92,23 @@ def list_records(
              responses={409: {"description": "File already processed, or file/case busy"}})
 def process_file(
     source_file_id: uuid.UUID,
+    response: Response,
     principal: CurrentPrincipal,
     session: Annotated[Session, Depends(get_db)],
     store: Annotated[LocalEvidenceStore, Depends(get_evidence_store)],
     settings: Annotated[Settings, Depends(get_settings)],
     body: Annotated[ProcessRequest | None, Body()] = None,
+    background: Annotated[bool, Query(description="Queue the work and answer at once (202); poll GET /imports/{id}")] = False,
 ) -> SourceFileResponse:
     options, mapping, rules = processing_config(body)
-    _get_source_file(session, source_file_id, principal)
+    queued_file = _get_source_file(session, source_file_id, principal)
+    if background:
+        if queued_file.status not in PROCESSABLE:
+            raise HTTPException(409, detail={"code": "NOT_PROCESSABLE", "message":
+                                             f"File status is '{queued_file.status}'; only received or failed files can be processed."})
+        import_queue.submit(queued_file.import_id, queued_file.case_id, [import_queue.Task(options, mapping, rules, source_file_id)], principal)
+        response.status_code = status.HTTP_202_ACCEPTED
+        return SourceFileResponse.model_validate(queued_file)
     try:
         source_file = process_source_file(session, store, settings, source_file_id,
                                           options, mapping, principal=principal, rules=rules)

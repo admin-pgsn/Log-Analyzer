@@ -43,22 +43,28 @@
 /* Headings: Plus Jakarta Sans, semi-bold, a little tighter, as in the reference picture of the owner (a heading like "Document Library"). */
 h1, h2, h3, h4 { letter-spacing: -0.02em; }
 
-/* Knight Hawk look (reference login screen): light cool-grey pages, white surfaces, crimson accent, deep navy text. */
+/* Knight Hawk look (new login screen): cool white pages, navy sidebar, blue accent, gold highlights. */
 :root {
-  --kh-crimson: #a8173a;
-  --kh-royal: #133a8f;
-  --kh-ink: #121a2e;
+  --kh-crimson: #1763ad; /* name kept for older rules: this is now the blue accent */
+  --kh-royal: #11427c;
+  --kh-gold: #c9a24a;
+  --kh-ink: #0d1b36;
 }
-[data-mantine-color-scheme='light'] body { background: linear-gradient(180deg, #f6f7fa 0%, #eceef3 100%); background-attachment: fixed; color: var(--kh-ink); }
-[data-mantine-color-scheme='light'] .mantine-AppShell-header,
-[data-mantine-color-scheme='light'] .mantine-AppShell-navbar { background: #fff; border-color: #e3e6ee; box-shadow: 0 1px 6px rgba(18, 26, 46, 0.04); }
-[data-mantine-color-scheme='light'] .mantine-AppShell-header { border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, var(--kh-crimson) 0 30%, var(--kh-royal) 30% 60%, #e3e6ee 60%) 1; }
+[data-mantine-color-scheme='light'] body { background: linear-gradient(180deg, #f8fafd 0%, #eef3fa 100%); background-attachment: fixed; color: var(--kh-ink); }
+[data-mantine-color-scheme='light'] .mantine-AppShell-header { background: #fff; border-color: #e3e8f0; box-shadow: 0 1px 6px rgba(17, 40, 74, 0.05); border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, var(--kh-gold) 0 18%, #1763ad 18% 55%, #e3e8f0 55%) 1; }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar { background: linear-gradient(180deg, #11284a 0%, #0a1830 100%); border-color: #0a1830; }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-NavLink-root { color: #dbe6f5; }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-NavLink-root:hover { background: rgba(255, 255, 255, 0.08); }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-NavLink-root[data-active]:not([data-variant='filled']) { background: rgba(226, 194, 115, 0.16); color: #e2c273; }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-NavLink-root[data-variant='filled'] { background: linear-gradient(90deg, #11427c 0%, #1763ad 100%); color: #fff; }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-Text-root { color: rgba(219, 230, 245, 0.7); }
+[data-mantine-color-scheme='light'] .mantine-AppShell-navbar .mantine-Divider-root { border-color: rgba(255, 255, 255, 0.14); }
 [data-mantine-color-scheme='light'] .mantine-Paper-root,
-[data-mantine-color-scheme='light'] .mantine-Card-root { box-shadow: 0 6px 24px rgba(18, 26, 46, 0.06); border-color: #e3e6ee; }
-[data-mantine-color-scheme='light'] .mantine-Input-input { background: #f7f8fb; border-color: #c9ceda; }
-[data-mantine-color-scheme='light'] .mantine-Input-input:focus { border-color: var(--kh-crimson); }
-[data-mantine-color-scheme='dark'] { --mantine-color-hawk-3: #f4728f; --mantine-color-hawk-4: #f4728f; --mantine-color-hawk-5: #f4728f; }
-.mantine-Button-root[data-variant='filled'] { box-shadow: 0 2px 8px rgba(168, 23, 58, 0.25); }
+[data-mantine-color-scheme='light'] .mantine-Card-root { box-shadow: 0 6px 24px rgba(17, 40, 74, 0.06); border-color: #e3e8f0; }
+[data-mantine-color-scheme='light'] .mantine-Input-input { background: #fff; border-color: #d5dbe6; }
+[data-mantine-color-scheme='light'] .mantine-Input-input:focus { border-color: #1a5aa6; }
+[data-mantine-color-scheme='dark'] { --mantine-color-hawk-3: #6fa8e6; --mantine-color-hawk-4: #6fa8e6; --mantine-color-hawk-5: #6fa8e6; }
+.mantine-Button-root[data-variant='filled'] { box-shadow: 0 2px 8px rgba(23, 99, 173, 0.25); }
 
 /* Login / create-your-login screens */
 .kh-auth { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 24px;
@@ -70,3 +76,42 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .kh-auth-card { position: relative; z-index: 1; background: #fff; border-radius: 22px; box-shadow: 0 18px 50px rgba(18, 26, 46, 0.12); padding: 40px 44px; }
 .kh-auth h1, .kh-auth .kh-auth-title { color: var(--kh-ink); }
 .kh-accent { color: var(--kh-crimson); }
+
+/* ---- Split-screen login (LoginPage only) ---- */
+.kh-login { min-height: 100vh; display: grid; grid-template-columns: 5fr 7fr; background: #f6f5f2; }
+.kh-login-hero { position: relative; overflow: hidden; color: #fff; padding: clamp(36px, 5.5vh, 62px) 62px clamp(24px, 3.5vh, 40px); display: flex; flex-direction: column; min-height: 100vh; background: radial-gradient(70% 34% at 44% 38%, rgba(48, 54, 140, 0.34) 0%, rgba(48, 54, 140, 0) 100%), #0f1014; }
+.kh-login-brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+.kh-login-logo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #4f5fe3 0%, #6b63ee 100%); }
+.kh-login-brand-name { font-weight: 700; font-size: 20px; color: #fff; }
+.kh-login-brand-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+.kh-login-graph { position: relative; z-index: 0; flex: 1 1 0; min-height: 200px; width: calc(100% + 32px); align-self: center; margin: 28px 0 26px; pointer-events: none; }
+.kh-login-hero-body { position: relative; z-index: 1; flex: none; max-width: 520px; }
+.kh-login-headline { margin: 0 0 14px; font-size: clamp(30px, min(2.8vw, 5.2vh), 44px); line-height: 1.15; font-weight: 700; letter-spacing: -1px; color: #fff; }
+.kh-login-lede { margin: 0 0 clamp(28px, 8.5vh, 100px); font-size: 17px; line-height: 1.65; color: rgba(255,255,255,0.6); max-width: 500px; }
+.kh-login-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 15px; }
+.kh-login-points li { display: flex; gap: 14px; align-items: center; }
+.kh-login-point-icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #8f95f2; background: #1a1c3a; border: 1px solid rgba(143,149,242,0.2); }
+.kh-login-point-title { font-size: 15px; color: rgba(255,255,255,0.88); }
+.kh-login-hero-foot { position: relative; z-index: 1; font-size: 13px; color: rgba(255,255,255,0.42); margin-top: clamp(24px, 5vh, 56px); }
+
+.kh-login-panel { display: flex; align-items: center; justify-content: center; padding: 40px 48px; background: #f6f5f2; }
+.kh-login-card { width: 100%; max-width: 444px; }
+.kh-login-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #4650c8; background: #e9ebfb; padding: 5px 11px; border-radius: 999px; margin-bottom: 18px; }
+.kh-login-title { font-size: 34px; font-weight: 700; letter-spacing: -1px; color: #131519; line-height: 1.15; }
+.kh-login-sub { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: #6b6f78; }
+.kh-login-label { font-weight: 600; font-size: 14px; color: #131519; margin-bottom: 8px; }
+.kh-login-label .mantine-InputWrapper-required { color: #c0213f; }
+.kh-login-input { height: 56px; border-radius: 14px; font-size: 15.5px; background: #fff !important; border: 1px solid #e0ded8 !important; }
+.kh-login-input:focus, .kh-login-input:focus-within { border-color: #4650c8 !important; box-shadow: 0 0 0 3px rgba(70, 80, 200, 0.14); }
+.kh-login-inner { height: 54px; font-size: 15.5px; }
+.kh-login-submit { height: 58px; border-radius: 14px; font-size: 16px; font-weight: 600; margin-top: 8px; background: #131519; box-shadow: none; }
+.kh-login-submit:hover { background: #22252b; }
+.kh-login-link { color: #4650c8; }
+.kh-login-notice { display: flex; gap: 12px; align-items: flex-start; margin-top: 4px; padding: 16px 18px; border-radius: 14px; background: #efede8; color: #6b6f78; font-size: 13.5px; line-height: 1.55; }
+.kh-login-notice svg { flex: none; margin-top: 1px; color: #6b6f78; }
+@media (max-width: 62em) {
+  .kh-login { grid-template-columns: 1fr; }
+  .kh-login-hero { display: none; }
+  .kh-login-panel { padding: 24px 16px; }
+  .kh-login-card { padding: 32px 24px 28px; }
+}

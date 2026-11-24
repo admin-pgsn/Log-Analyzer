@@ -22,7 +22,8 @@ from app.casemgmt.models import Artifact, CaseFamily, CaseMember, EvidenceItem, 
 from app.db.models import User
 
 WRITE_ROLES = {MemberRole.LEAD, MemberRole.SUB_INVESTIGATOR, MemberRole.ANALYST}
-CASE_CREATORS = {OrgRole.SUPER_ADMIN, OrgRole.ADMINISTRATOR, OrgRole.SUPERVISOR, OrgRole.INVESTIGATOR}
+# Only these roles may register a case. Investigators work on cases they are put on, but do not open new ones.
+CASE_CREATORS = {OrgRole.SUPER_ADMIN, OrgRole.ADMINISTRATOR, OrgRole.SUPERVISOR}
 LEAD_CAPABLE = {OrgRole.SUPER_ADMIN, OrgRole.ADMINISTRATOR, OrgRole.SUPERVISOR, OrgRole.INVESTIGATOR}
 SUPERVISING = {OrgRole.SUPER_ADMIN, OrgRole.ADMINISTRATOR, OrgRole.SUPERVISOR}
 # These roles see every case of their station(s). Everyone else sees only the cases they are on the team of

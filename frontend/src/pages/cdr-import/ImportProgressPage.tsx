@@ -34,7 +34,7 @@ export function ImportProgressPage() {
   const [skipped, setSkipped] = useState<SkippedFile[]>([]);
   const { data: batch, loading, error } = useAsync(() => getImport(importId), [importId, reloadKey]);
 
-  const active = batch?.status === "processing";
+  const active = batch?.status === "processing" || !!batch?.background_job; // a queued or running background job keeps the page polling
   useEffect(() => {
     if (IS_DEMO_DATA || !active) return;
     const timer = setTimeout(() => setReloadKey((k) => k + 1), POLL_MS);
@@ -97,12 +97,12 @@ export function ImportProgressPage() {
                   title={IS_DEMO_DATA ? "Available with a configured backend" : undefined}>
             <RefreshCw size={15} className={loading ? "spin" : undefined} />Refresh
           </button>
-          {processable && <button className={hasFailed ? "btn" : "btn btn-primary"} disabled={IS_DEMO_DATA || !processable || processing}
+          {processable && <button className={hasFailed ? "btn" : "btn btn-primary"} disabled={IS_DEMO_DATA || !processable || processing || !!batch.background_job}
                   onClick={runProcessing}
                   title={IS_DEMO_DATA ? "Available with a configured backend"
                     : hasFailed ? "Retry with the same settings (e.g. after a busy or transient error); use Correct mapping to change the mapping" : undefined}>
-            {processing ? <Loader2 size={15} className="spin" /> : <Play size={15} />}
-            {processing ? "Processing…" : onlyReceived ? "Start processing" : "Retry failed files"}
+            {processing || batch.background_job ? <Loader2 size={15} className="spin" /> : <Play size={15} />}
+            {processing || batch.background_job ? (batch.background_job === "queued" ? "Queued…" : "Processing…") : onlyReceived ? "Start processing" : "Retry failed files"}
           </button>}
           {hasFailed && !IS_DEMO_DATA && (
             <Link className="btn btn-primary" to={`/imports/${batch.import_id}/remap`}

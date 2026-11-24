@@ -52,7 +52,8 @@ from app.cdr.schemas.imports import (
 )
 from app.cdr.security.auth import CurrentPrincipal, Principal, ensure_visible, require_case
 from app.cdr.services.evidence_service import LocalEvidenceStore, get_evidence_store
-from app.cdr.services.import_service import ImportNotFound, ProcessResult, process_import
+from app.cdr.services import import_queue
+from app.cdr.services.import_service import PROCESSABLE, ImportNotFound, ProcessResult, process_import
 from app.cdr.services.mapping_service import FieldMapping, MappingError
 from app.cdr.services.preview_service import preview_file
 from app.cdr.services.upload_service import (
@@ -249,24 +250,35 @@ def get_import(
     import_id: uuid.UUID, principal: CurrentPrincipal,
     session: Annotated[Session, Depends(get_db)],
 ) -> ImportBatchResponse:
-    return ImportBatchResponse.model_validate(get_visible_batch(session, import_id, principal))
+    response = ImportBatchResponse.model_validate(get_visible_batch(session, import_id, principal))
+    response.background_job = import_queue.state(import_id)
+    return response
 
 
 @router.post("/imports/{import_id}/process", response_model=ImportBatchResponse,
              summary="Process (or retry) all received/failed files of an import")
 def process_import_endpoint(
     import_id: uuid.UUID,
+    response: Response,
     principal: CurrentPrincipal,
     session: Annotated[Session, Depends(get_db)],
     store: Annotated[LocalEvidenceStore, Depends(get_evidence_store)],
     settings: Annotated[Settings, Depends(get_settings)],
     body: Annotated[ProcessRequest | None, Body()] = None,
+    background: Annotated[bool, Query(description="Queue the work and answer at once (202); poll GET /imports/{id}")] = False,
 ) -> ImportBatchResponse:
     """Safe to call repeatedly and concurrently: completed files are never re-imported,
     failed files are retried, and files that are busy (locked by another request) are
     listed in `skipped` with a reason."""
     options, mapping, rules = processing_config(body)
-    get_visible_batch(session, import_id, principal)
+    batch = get_visible_batch(session, import_id, principal)
+    if background:
+        if any(f.status in PROCESSABLE for f in batch.source_files):
+            import_queue.submit(import_id, batch.case_id, [import_queue.Task(options, mapping, rules)], principal)
+            response.status_code = status.HTTP_202_ACCEPTED
+        answer = ImportBatchResponse.model_validate(batch)
+        answer.background_job = import_queue.state(import_id)
+        return answer
     try:
         result = process_import(session, store, settings, import_id, options, mapping,
                                 principal, rules)

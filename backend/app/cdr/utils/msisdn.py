@@ -5,7 +5,7 @@ Two MSISDN rules exist: `np-msisdn.v1` (legacy Nepal, `phone.py`) and `in-msisdn
 mode D2 reads Developer 1's canonical columns and each row's own ``msisdn_rule_version``.
 This module only normalises what an ANALYST TYPES (search box, focus number, counterparty)
 under the SELECTED rule: the active rule from the settings (``CDR_ACTIVE_MSISDN_RULE``,
-default ``np-msisdn.v1`` so nothing changes until the India deployment sets it) or, for the
+default ``in-msisdn.v1``, India; ``np-msisdn.v1``, Nepal, is legacy and must be set explicitly) or, for the
 search endpoint, an explicit ``msisdn_rule`` request parameter.
 
 Canonical values of the two rules never collide (Nepal ``9779...``, 13 digits; India

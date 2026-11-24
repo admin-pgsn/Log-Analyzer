@@ -17,7 +17,7 @@ export const COLUMNS: RecordColumn[] = [
   { key: 'b_party', label: 'B-party', sort: 'b_party' },
   { key: 'call_type', label: 'Call type', sort: 'call_type', render: (r) => <CallType r={r} /> },
   { key: 'start_timestamp', label: 'Start', sort: 'start_timestamp', render: (r) => fmtDateTime(r.start_timestamp) },
-  { key: 'end_timestamp', label: 'End', render: (r) => (r.end_timestamp ? fmtDateTime(r.end_timestamp) : <span className="muted" title="Not supplied by source">n/a</span>) },
+  { key: 'end_timestamp', label: 'End', render: (r) => (r.end_timestamp ? fmtDateTime(r.end_timestamp) : <span className="muted" title="End = start + duration. Not derivable: the start in UTC or the duration is missing.">n/a</span>) },
   { key: 'duration_seconds', label: 'Duration', sort: 'duration_seconds', render: (r) => fmtDuration(r.duration_seconds), num: true },
   { key: 'imei', label: 'IMEI', sort: 'imei' },
   { key: 'imsi', label: 'IMSI', sort: 'imsi' },

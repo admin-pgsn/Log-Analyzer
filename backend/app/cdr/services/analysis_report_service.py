@@ -23,15 +23,18 @@ from app.cdr.reporting.court_analysis_report import court_pdf
 from app.cdr.reporting.renderers import Sheet, render_xlsx
 from app.cdr.security.analyst_auth import Analyst
 from app.cdr.services import (
+    analysis_custody_service,
     anomalies_service,
     contacts_service,
     devices_service,
     frequency_service,
     label_service,
     links_service,
+    search_service,
 )
 
 AUDIT_LIMIT = 200
+RECORDS_LIMIT = 2000  # records listed with their start and end time (the Excel report); the PDF shows the first of them
 TOP_CONTACTS = 25
 DISCLAIMER = (
     "DEVELOPMENT REPORT - not an official or certified forensic report. The analyst identity is a development identity "
@@ -56,8 +59,13 @@ def build(conn: psycopg.Connection, analyst: Analyst, f: CdrFilters, focus: str 
                                          thresholds=replace(settings.anomaly), day_start=settings.day_start_hour,
                                          night_start=settings.night_start_hour)
     labels = label_service.list_labels(conn, f.case_id)
+    # The records themselves, oldest first, with the call end: start + duration, derived by the data view (never from the local clock).
+    record_filter = replace(f, number=focus) if focus and not f.number else f
+    record_rows, record_total = search_service.export_rows(conn, record_filter, "start_timestamp", "asc", RECORDS_LIMIT)
     with audit_connection(conn) as store:
         events, total = audit_repository.list_events(store, f.case_id, AUDIT_LIMIT, 0)
+        chain = analysis_custody_service.read_chain(store, f.case_id)
+    custody = analysis_custody_service.summary(chain)
     return {
         "meta": {
             "title": (title or "CDR communication analysis report")[:200], "case_id": f.case_id,
@@ -69,6 +77,15 @@ def build(conn: psycopg.Connection, analyst: Analyst, f: CdrFilters, focus: str 
         },
         "frequency": freq, "contacts": contacts, "links": links, "devices": devices, "anomalies": anomalies,
         "labels": labels, "audit": {"events": events, "total": total, "listed": len(events)},
+        "custody": custody,
+        "records": {
+            "total": record_total, "listed": len(record_rows),
+            "rows": [{
+                "record_id": r.get("record_id"), "a_party": r.get("a_party"), "b_party": r.get("b_party"),
+                "start": r.get("start_timestamp"), "end": r.get("end_timestamp"), "duration_seconds": r.get("duration_seconds"),
+                "call_type": r.get("call_type"), "direction": r.get("direction"),
+            } for r in record_rows],
+        },
     }
 
 
@@ -158,6 +175,20 @@ def to_sheets(r: dict[str, Any]) -> list[Sheet]:
                    + [[a["severity"], a["anomaly_type"], a["title"], _t((a.get("entity") or {}).get("value")),
                        a["supporting_record_count"], a["detection_reason"], " ".join(a["supporting_record_ids"])]
                       for a in r["anomalies"]["findings"]]))
+    rec = r.get("records") or {"rows": [], "total": 0, "listed": 0}
+    sheets.append(("Records", [["record_id", "a_party", "b_party", "start_utc", "end_utc", "duration_s", "call_type", "direction"]]
+                   + [[x["record_id"], _t(x["a_party"]), _t(x["b_party"]), _t(x["start"]), _t(x["end"]) or "not derivable",
+                       _t(x["duration_seconds"]), _t(x["call_type"]), _t(x["direction"])] for x in rec["rows"]]
+                   + [["NOTE", "End = start + duration. It is empty when the start time in UTC is unknown (the source time zone was not "
+                       "confirmed at import) or the record has no duration."]]
+                   + ([["NOTE", f"{rec['total'] - rec['listed']} further records are not listed."]] if rec["total"] > rec["listed"] else [])))
+    cu = r.get("custody") or {}
+    sheets.append(("AnalysisCustody", [["Measure", "Value"],
+                                       ["chain_verified", _t(cu.get("verified"))], ["events", _t(cu.get("events"))],
+                                       ["first_event_at", _t(cu.get("first_event_at"))], ["last_event_at", _t(cu.get("last_event_at"))],
+                                       ["head_hash_sha256", _t(cu.get("head_hash"))],
+                                       ["note", "Hash-linked record of the searches, analyses, exports and labels of this case up to the "
+                                        "moment this report was generated. Read it, with each event, at /analytics/custody-chain."]]))
     sheets.append(("Labels", [["number", "label", "note", "set_by", "set_at"]]
                    + [[x["number"], x["label"], _t(x["note"]), x["set_by"], _t(x["set_at"])] for x in r["labels"]]))
     au = r["audit"]

@@ -203,6 +203,7 @@ def step_audit() -> None:
         # As in the reference dump: the reader login (used by D3) may only SELECT the audit events.
         conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO cdr_it_audit_w, cdr_it_audit_r").format(sql.Identifier(schema)))
         conn.execute(sql.SQL("GRANT SELECT ON {}.audit_events TO cdr_it_audit_r").format(sql.Identifier(schema)))
+        conn.execute(sql.SQL("GRANT SELECT ON {}.analysis_custody_events TO cdr_it_audit_r").format(sql.Identifier(schema)))
     status("audit", f"schema {schema}: applied {', '.join(f.name for f in files)}; writer cdr_it_audit_w, reader cdr_it_audit_r")
 
 

@@ -64,8 +64,8 @@ class RowRules:
     date_range_mode: str = "flag"
     required_fields: tuple[str, ...] = ()  # from REQUIRED_CDR_FIELDS
     date_order: str | None = None          # "DMY" | "MDY" for D/M/Y vs M/D/Y timestamps
-    # MSISDN rule for NEW canonical values: np-msisdn.v1 (legacy Nepal, the default so nothing
-    # changes) or in-msisdn.v1 (India). Set from CDR_ACTIVE_MSISDN_RULE by the import route.
+    # MSISDN rule for NEW canonical values: in-msisdn.v1 (India, the default) or
+    # np-msisdn.v1 (legacy Nepal). Set from CDR_ACTIVE_MSISDN_RULE by the import route.
     msisdn_rule_version: str = DEFAULT_RULE_VERSION
 
     def __post_init__(self) -> None:
@@ -186,8 +186,8 @@ def validate_row(row: ParsedRow, mapping: FieldMapping, case_id: str,
     for name in TEXT_FIELDS:
         result.normalized[name] = normalize_text(raw_of(name)[1])
 
-    # Canonical MSISDN under the configured rule (np-msisdn.v1 legacy Nepal by default,
-    # in-msisdn.v1 India): derived only; a_party / b_party stay as given.
+    # Canonical MSISDN under the configured rule (in-msisdn.v1 India by default,
+    # np-msisdn.v1 legacy Nepal): derived only; a_party / b_party stay as given.
     msisdn_rule = rules.msisdn_rule_version
     any_party = False
     for name in ("a_party", "b_party"):

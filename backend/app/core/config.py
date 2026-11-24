@@ -122,7 +122,7 @@ class Settings(BaseSettings):
     # Required, at least 32 characters: the app refuses to start with a missing or weak secret.
     jwt_secret: SecretStr = Field(min_length=32)
     audit_secret: SecretStr = Field(min_length=32)
-    access_token_minutes: int = 60
+    access_token_minutes: int = 30  # a login lasts 30 minutes; the screen shows the countdown and signs out at zero
     # After this many wrong passwords in a row, the account is locked for lockout_minutes.
     max_failed_logins: int = 5
     lockout_minutes: int = 15

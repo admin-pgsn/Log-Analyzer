@@ -21,7 +21,8 @@ class CdrRecord(BaseModel):
         "Developer 1; null when no number was evaluated. Rows of one result may differ.")
     start_timestamp: datetime
     end_timestamp: datetime | None = Field(
-        None, description="Only populated when supplied by the source. Never derived."
+        None, description="Call end: start + duration, derived by the data view from the start time in UTC. Null when the start "
+        "in UTC is unknown (source time zone not confirmed at import) or there is no duration."
     )
     duration_seconds: int | None = None
     call_type: str | None = None

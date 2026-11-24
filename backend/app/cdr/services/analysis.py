@@ -270,7 +270,7 @@ class AnalysisService:
         time_to: datetime,
         params: movement.MovementParams | None = None,
     ) -> dict:
-        params = params or movement.MovementParams()
+        params, defaults_used = (params or movement.MovementParams()).with_defaults()  # proposed defaults for empty limits
         _check_entities(entities, 0, MAX_ENTITIES) if entities else None
         data = self._data(
             ctx, case_id, ProtectedOperation.INDICATOR_RUN, time_from, time_to, entities
@@ -326,6 +326,7 @@ class AnalysisService:
             {
                 "analysis": "anomalies",
                 "movement_parameters": sorted(params.as_dict()),
+                "movement_defaults_used": sorted(defaults_used),
                 "movement_rules": [f["rule_id"] for f in movement_findings],
                 "entity_count": len(entities),
                 "time_from": time_from.isoformat(),
@@ -339,6 +340,7 @@ class AnalysisService:
             "rules_evaluated": {**ANOMALY_RULES, **{r: MOVEMENT_RULES[r] for r in params.active_rules() if entities}},
             "rules_pending": pending,
             "movement_parameters": params.as_dict(),
+            "movement_defaults_used": defaults_used,
             "movement_limitations": movement.LIMITATIONS,
             "records_considered": len(data.records),
             "partial": data.partial,
@@ -352,7 +354,7 @@ class AnalysisService:
         for rule, description in MOVEMENT_RULES.items():
             missing = params.missing(rule)
             if missing:
-                pending[rule] = f"{description}. Not evaluated: supply " + ", ".join(missing) + " (no approved default, DR-18)."
+                pending[rule] = f"{description}. Not evaluated: supply " + ", ".join(missing) + " (its default is switched off)."
         if not entities:
             for rule in params.active_rules():
                 pending[rule] = f"{MOVEMENT_RULES[rule]}. Not evaluated: select at least one identifier."
@@ -381,7 +383,7 @@ class AnalysisService:
                 "rule_id": rule, "rule_version": RULE_VERSION, "category": "movement", "description": MOVEMENT_RULES[rule],
                 "count": slot["count"], "record_ids": ids[:MAX_REFS], "instances": slot["instances"][: movement.MAX_INSTANCES],
                 "instances_truncated": slot["truncated"] or len(slot["instances"]) > movement.MAX_INSTANCES,
-                "explanation": "Movement indicator computed from the thresholds you supplied; it describes the records, not a person, and is not proof.",
+                "explanation": "Movement indicator computed from the limits shown (yours, or the proposed defaults where you left one empty); it describes the records, not a person, and is not proof.",
             })
         return findings, pending
 

@@ -126,17 +126,18 @@ export function uploadFiles(caseId: string, files: File[], options: UploadOption
   return apiRequest<ImportBatch>("/imports", { method: "POST", body: form });
 }
 
-/** POST /imports/{import_id}/process: processes or retries received/failed files. */
+/** POST /imports/{import_id}/process?background=true: queues the processing (or retry) of received/failed files and answers at once;
+ *  the import's `status` and `background_job` show the progress (poll getImport). */
 export function processImport(importId: string, request: ProcessRequest = {}): Promise<ImportBatch> {
   if (IS_DEMO_DATA) return Promise.reject(new Error("Processing needs a configured backend."));
-  return apiRequest<ImportBatch>(`/imports/${encodeURIComponent(importId)}/process`,
+  return apiRequest<ImportBatch>(`/imports/${encodeURIComponent(importId)}/process?background=true`,
                                  { method: "POST", json: request });
 }
 
-/** POST /source-files/{id}/process: process or retry one file with its own options. */
+/** POST /source-files/{id}/process?background=true: queue one file's processing or retry with its own options (answers at once). */
 export function processSourceFile(sourceFileId: string, request: ProcessRequest = {}): Promise<SourceFile> {
   if (IS_DEMO_DATA) return Promise.reject(new Error("Processing needs a configured backend."));
-  return apiRequest<SourceFile>(`/source-files/${encodeURIComponent(sourceFileId)}/process`,
+  return apiRequest<SourceFile>(`/source-files/${encodeURIComponent(sourceFileId)}/process?background=true`,
                                 { method: "POST", json: request });
 }
 

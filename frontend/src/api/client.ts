@@ -4,10 +4,25 @@ const TOKEN_KEY = 'case-search.token'
 
 // sessionStorage, not localStorage: the login lasts for this browser tab only and is gone
 // when the tab is closed, which matters on shared office computers.
+export const SESSION_MINUTES = 30
+const EXPIRY_KEY = 'case-search.session-expires'
+
 export const tokenStore = {
   get: (): string | null => sessionStorage.getItem(TOKEN_KEY),
-  set: (token: string) => sessionStorage.setItem(TOKEN_KEY, token),
-  clear: () => sessionStorage.removeItem(TOKEN_KEY),
+  set: (token: string) => {
+    sessionStorage.setItem(TOKEN_KEY, token)
+    sessionStorage.setItem(EXPIRY_KEY, String(Date.now() + SESSION_MINUTES * 60_000)) // the 30 minutes start at login
+  },
+  clear: () => {
+    sessionStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(EXPIRY_KEY)
+  },
+  /** When this login ends (ms since 1970), or null when nobody is logged in. */
+  expiresAt: (): number | null => {
+    if (!sessionStorage.getItem(TOKEN_KEY)) return null
+    const saved = Number(sessionStorage.getItem(EXPIRY_KEY))
+    return Number.isFinite(saved) && saved > 0 ? saved : null
+  },
 }
 
 export class ApiError extends Error {

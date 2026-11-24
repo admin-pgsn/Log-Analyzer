@@ -105,8 +105,8 @@ class CoLocationRequest(Period):
 
 class AnomalyRequest(Period):
     entities: list[EntityIn] = Field(default_factory=list, max_length=10)
-    # Movement rules LA-01 / LA-02 / LA-03: thresholds are supplied by the analyst (no default, DR-18). A rule whose
-    # thresholds are missing is listed as pending, not run.
+    # Movement rules LA-01 / LA-02 / LA-03: the analyst may give the limits; a limit left empty takes the proposed default
+    # (movement.DEFAULTS, reported in the answer as movement_defaults_used).
     max_speed_kmh: float | None = Field(default=None, gt=0, le=3000)
     min_distance_km: float | None = Field(default=None, ge=0, le=20000)
     rapid_change_window_seconds: int | None = Field(default=None, ge=1, le=86_400)

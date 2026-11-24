@@ -47,6 +47,8 @@ const CDRPage = lazy(() => import('./kh/pages/CDRPage').then((m) => ({ default: 
 const IPDRPage = lazy(() => import('./kh/pages/IPDRPage').then((m) => ({ default: m.IPDRPage })))
 
 const CASE_CREATORS = ['super_admin', 'administrator', 'supervisor', 'investigator']
+// Only supervisors and administrators may register a case.
+const CASE_REGISTRARS = ['super_admin', 'administrator', 'supervisor']
 const ADMIN = ['super_admin']
 const STATION_VIEWERS = ['super_admin', 'administrator', 'supervisor']
 
@@ -98,7 +100,7 @@ export function App() {
           <Route
             path="cases/new"
             element={
-              <RequireOrgRole roles={CASE_CREATORS}>
+              <RequireOrgRole roles={CASE_REGISTRARS}>
                 <RegisterCasePage />
               </RequireOrgRole>
             }

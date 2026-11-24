@@ -3,18 +3,18 @@ import { createTheme, type MantineColorsTuple } from '@mantine/core'
 // Knight Hawk: a dark navy base with restrained cyan accents (spec §21). Colours were chosen for contrast:
 // body text on the navy background is about 14:1 and dimmed text about 6:1 (WCAG AA needs 4.5:1).
 
-/** The accent: the crimson of the Knight Hawk login screen. Shade 7 (#a8173a) is the button colour; 3-5 are used for accent text and marks. */
+/** The accent: the blue of the Knight Hawk login screen's buttons. Shade 7 (#11427c) is the button colour; 3-5 are used for accent text and marks. */
 const hawk: MantineColorsTuple = [
-  '#fdeef1',
-  '#fad9e0',
-  '#f2b0be',
-  '#a8173a',
-  '#a8173a',
-  '#a8173a',
-  '#b3173d',
-  '#a8173a',
-  '#8f1330',
-  '#74102a',
+  '#eaf2fb',
+  '#d2e3f6',
+  '#a6c6ec',
+  '#1763ad',
+  '#1763ad',
+  '#1763ad',
+  '#14529a',
+  '#11427c',
+  '#0e3665',
+  '#0a284d',
 ]
 
 /** The deep royal blue of the shield and the corner stripes. Replaces Mantine's blue. */

@@ -23,7 +23,7 @@ import re
 from dataclasses import dataclass
 
 ENV_TOWER_PROFILE = "D3_TOWER_PROFILE"
-DEFAULT_PROFILE = "nepal"  # code default; the isolated India stack selects "india" explicitly
+DEFAULT_PROFILE = "india"  # code default; "nepal" (legacy) must be selected explicitly
 
 # India: MCC 404 and 405 (ITU-T E.212). Nepal: 429.
 INDIA_MCCS = frozenset({"404", "405"})
@@ -89,7 +89,7 @@ def configure_default_profile(code: str | None) -> None:
 
 
 def get_profile(code: str | None = None) -> TowerProfile:
-    """Profile for ``code``; ``None`` reads ``D3_TOWER_PROFILE``, then the host's default (default ``nepal``).
+    """Profile for ``code``; ``None`` reads ``D3_TOWER_PROFILE``, then the host's default (default ``india``).
 
     Read on every call so a test or a regression run can switch profile without a reload.
     """

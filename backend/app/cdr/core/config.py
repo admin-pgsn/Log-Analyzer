@@ -75,9 +75,9 @@ class Settings(BaseSettings):
     # accepted; there is no shared operator registry yet.
     known_operators: str = ""
     # MSISDN rule used to canonicalise NEW rows (supported-rule registry, India migration
-    # Phase 2A). Default np-msisdn.v1 keeps today's behaviour; set in-msisdn.v1 for the India
-    # deployment. Stored rows keep the rule they were written under and are never rewritten.
-    cdr_active_msisdn_rule: str = "np-msisdn.v1"
+    # Phase 2A). Default in-msisdn.v1 (India). np-msisdn.v1 (Nepal) is legacy and must be chosen
+    # explicitly. Stored rows keep the rule they were written under and are never rewritten.
+    cdr_active_msisdn_rule: str = "in-msisdn.v1"
     # Source time zone PROPOSED (preselected, never applied unconfirmed) in the import wizard.
     # Empty = the default of the active rule (Asia/Kolkata for in-msisdn.v1, Asia/Kathmandu for
     # np-msisdn.v1). The server still applies no zone without the analyst's confirmation.
@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     # Concurrency: processing is serialized per case (advisory lock) so duplicate
     # detection sees every earlier file. Waiting longer than this returns CASE_BUSY.
     processing_lock_timeout_seconds: int = Field(default=30, ge=1, le=3600)
+    # Background imports (`?background=true` on the process routes): how many run at once. Jobs of one case still run one at a time.
+    import_workers: int = Field(default=2, ge=1, le=8)
 
     # Authentication (#3). Bearer JWTs from an external identity provider are verified
     # here; token issuance is outside Developer 1's scope. Claim names are configurable

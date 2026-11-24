@@ -1,8 +1,8 @@
 """Movement indicators for one identifier (D3-08, rules LA-01 / LA-02 / LA-03).
 
-Pure functions over located events. NOTHING is decided here: every threshold is supplied by the analyst (DR-18: no
-approved default exists), a rule without its thresholds is not evaluated, and the result is an indicator for review,
-never proof. Positions are serving-tower sites, which are approximate; a tower is not the device's position.
+Pure functions over located events. Every threshold can be supplied by the analyst. A threshold the analyst leaves empty
+takes a PROPOSED default (DEFAULTS below; DR-18 has no approved value, so the defaults are listed with each result and can
+be changed in the environment). The result is an indicator for review, never proof. Positions are serving-tower sites, which are approximate; a tower is not the device's position.
 
 * LA-01 impossible travel: two consecutive located events at different sites whose implied speed (distance / time)
   is above ``max_speed_kmh`` and whose distance is at least ``min_distance_km`` (short hops between neighbouring
@@ -14,7 +14,8 @@ never proof. Positions are serving-tower sites, which are approximate; a tower i
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from app.cdr.domain.geo import haversine_m
@@ -35,8 +36,40 @@ LIMITATIONS = [
     "Positions are the serving towers' approximate sites, not the device's position; sector coverage can be wide.",
     "A fast or simultaneous change can also come from a data error, a wrong tower location, a clock offset between "
     "systems, roaming or a second SIM / handset of the same subscriber. It is an indicator for analyst review, not proof.",
-    "Thresholds are supplied by the analyst; no approved default exists (DR-18 PENDING). No severity or confidence is calculated.",
+    "A limit left empty uses a proposed default (listed with the result), not an approved standard (DR-18). "
+    "No severity or confidence is calculated.",
 ]
+
+# Proposed defaults, used only for a threshold the analyst did not give. Override with the environment variables below.
+#  - 900 km/h: above the average ground speed of a commercial flight, so only travel no passenger vehicle or flight explains.
+#  - 50 km: ignores hops between neighbouring sites (tower changes while still, or on a short trip).
+#  - 60 s: a serving-site change within a minute / two places at once within a minute.
+DEFAULTS: dict[str, float | int] = {
+    "max_speed_kmh": 900.0,
+    "min_distance_km": 50.0,
+    "rapid_change_window_seconds": 60,
+    "concurrent_window_seconds": 60,
+}
+_ENV_NAMES = {name: "D3_MOVEMENT_" + name.upper() for name in DEFAULTS}
+
+
+def default_values() -> dict[str, float | int]:
+    """DEFAULTS, with any valid override from the environment (e.g. D3_MOVEMENT_MAX_SPEED_KMH=600)."""
+    out = dict(DEFAULTS)
+    for name, env in _ENV_NAMES.items():
+        raw = os.environ.get(env, "").strip()
+        if not raw:
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        if value <= 0 and name in ("max_speed_kmh", "rapid_change_window_seconds"):
+            continue
+        if value < 0:
+            continue
+        out[name] = value if isinstance(DEFAULTS[name], float) else int(value)
+    return out
 
 
 @dataclass(frozen=True)
@@ -64,6 +97,12 @@ class MovementParams:
 
     def as_dict(self) -> dict:
         return {k: v for k, v in self.__dict__.items() if v is not None}
+
+    def with_defaults(self) -> tuple["MovementParams", dict]:
+        """The same parameters with a proposed default for every threshold left empty, and which defaults were used."""
+        defaults = default_values()
+        used = {name: value for name, value in defaults.items() if getattr(self, name) is None}
+        return replace(self, **used), used
 
 
 def distance_km(a: Event, b: Event) -> float:

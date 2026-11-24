@@ -55,8 +55,8 @@ def search_filters(
     record_ids: list[str] | None = Query(None, description="Comma-separated or repeated record ids (max 1000)"),
     msisdn_rule: str | None = Query(
         None, max_length=30,
-        description="MSISDN rule for `number` / `counterparty`: np-msisdn.v1 (Nepal, legacy) or "
-                    "in-msisdn.v1 (India). Default: the deployment's active rule."),
+        description="MSISDN rule for `number` / `counterparty`: in-msisdn.v1 (India, the default) or "
+                    "np-msisdn.v1 (Nepal, legacy). Default: the deployment's active rule."),
 ) -> CdrFilters:
     rule = resolve_rule(msisdn_rule)  # ValueError -> HTTP 422 for an unknown rule
     ids = parse_number_list(record_ids)

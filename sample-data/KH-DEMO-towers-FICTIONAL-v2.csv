@@ -1,0 +1,6 @@
+generation,mcc,mnc,area_code,cell_identity,cell_id_kind,latitude,longitude,azimuth_deg,site_name,address,district,province,cell_attribution
+2G,404,10,77,9200,ci16,28.632800,77.219500,0,DEMO Site A (fictional),Fictional demo location - not a real tower,New Delhi,Delhi,a_party
+2G,404,10,77,9201,ci16,28.613900,77.209000,120,DEMO Site B (fictional),Fictional demo location - not a real tower,New Delhi,Delhi,a_party
+2G,404,10,78,9202,ci16,28.553500,77.258800,240,DEMO Site C (fictional),Fictional demo location - not a real tower,South East Delhi,Delhi,a_party
+2G,404,10,78,9203,ci16,28.567200,77.210000,60,DEMO Site D (fictional),Fictional demo location - not a real tower,South Delhi,Delhi,a_party
+2G,404,10,79,9204,ci16,28.704100,77.102500,180,DEMO Site E (fictional),Fictional demo location - not a real tower,North West Delhi,Delhi,a_party

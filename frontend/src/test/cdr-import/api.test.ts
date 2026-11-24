@@ -52,7 +52,7 @@ describe("API mode", () => {
 
     await service.processImport("i-1", { csv_delimiter: ";", field_mapping: { a_party: "Caller" } });
     const [url, init] = fetchMock.mock.calls[1];
-    expect(url).toBe("http://api.test/api/v1/imports/i-1/process");
+    expect(url).toBe("http://api.test/api/v1/imports/i-1/process?background=true");
     expect(JSON.parse(init.body)).toEqual({ csv_delimiter: ";", field_mapping: { a_party: "Caller" } });
     expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
   });
@@ -121,7 +121,7 @@ describe("API mode", () => {
     expect(form.getAll("file_operators")).toEqual(["Op A", ""]);
     fetchMock.mockResolvedValueOnce(json({ source_file_id: "f-1", status: "completed" }));
     await service.processSourceFile("f-1", { field_mapping: { a_party: "Caller" } });
-    expect(fetchMock.mock.calls[1][0]).toBe("http://api.test/api/v1/source-files/f-1/process");
+    expect(fetchMock.mock.calls[1][0]).toBe("http://api.test/api/v1/source-files/f-1/process?background=true");
   });
 
   it("downloads the server-side error export with auth", async () => {

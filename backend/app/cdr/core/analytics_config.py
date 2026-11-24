@@ -76,8 +76,9 @@ def _cdr_source() -> str:
     return name
 
 
-NEPAL_DISPLAY_TIMEZONE = "Asia/Kathmandu"  # legacy default (np-msisdn.v1)
-DEFAULT_MSISDN_RULE = "np-msisdn.v1"  # unchanged behaviour until the India deployment sets it
+NEPAL_DISPLAY_TIMEZONE = "Asia/Kathmandu"  # legacy zone (np-msisdn.v1), only when that rule is chosen
+INDIA_DISPLAY_TIMEZONE = "Asia/Kolkata"
+DEFAULT_MSISDN_RULE = "in-msisdn.v1"  # India; np-msisdn.v1 (Nepal) is legacy and must be set explicitly
 IMPLEMENTED_MSISDN_RULES = ("in-msisdn.v1", "np-msisdn.v1")
 
 
@@ -112,7 +113,7 @@ def _display_timezone(msisdn_rule: str = DEFAULT_MSISDN_RULE) -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    timezone_name: str = NEPAL_DISPLAY_TIMEZONE  # display only; stored instants are UTC
+    timezone_name: str = INDIA_DISPLAY_TIMEZONE  # display only; stored instants are UTC
     msisdn_rule_version: str = DEFAULT_MSISDN_RULE  # rule for what the analyst types
     cdr_source: str = "legacy_table"  # or "c01_view" (S5-B); see CDR_SOURCES
     cors_origins: list[str] = field(default_factory=list)

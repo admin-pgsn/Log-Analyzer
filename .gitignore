@@ -53,3 +53,6 @@ backups/
 /.env.*
 !/.env.example
 *.bak
+
+# The built Azure zip (700+ MB): made by deploy/azure-zip/build-zip.ps1, never committed
+/deploy/azure-zip/out/

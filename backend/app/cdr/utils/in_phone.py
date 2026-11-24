@@ -4,10 +4,9 @@ Identical to Developer 1's `app/services/in_msisdn_rule.py`.
 Spec: `d3-location-investigation/integration/IN_MSISDN_V1_SPEC.md`. Shared test cases:
 `tests_unit/data/in_msisdn_v1_cases.json` (identical copies in D1, D2 and D3).
 
-PHASE 1: this module is NOT wired into search, analytics or the database yet (no SQL function
-`in_msisdn_v1`, no generated columns). The Nepal rule `np-msisdn.v1` (`app/utils/phone.py`
-and SQL function `np_msisdn_v1`) is unchanged and remains the only rule applied until the
-next phase.
+This is the DEFAULT rule. It is applied through `msisdn_dispatch` to new imports and to the numbers typed in
+search and analytics (`CdrFilters.msisdn_rule`, else the active rule). The Nepal rule `np-msisdn.v1` is legacy: it
+applies only when chosen explicitly, and rows stored under it keep it.
 
 The original value is never changed. This module only DERIVES a canonical value:
 

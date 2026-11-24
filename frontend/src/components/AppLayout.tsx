@@ -10,7 +10,9 @@ import {
   Divider,
   Group,
   Indicator,
+  Button,
   Menu,
+  Modal,
   NavLink,
   ScrollArea,
   Text,
@@ -23,6 +25,7 @@ import { useDisclosure } from '@mantine/hooks'
 import {
   IconActivity,
   IconBell,
+  IconClockHour4,
   IconBriefcase,
   IconFileUpload,
   IconFingerprint,
@@ -45,12 +48,13 @@ import {
   IconUsers,
   IconUserStar,
 } from '@tabler/icons-react'
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../kh/Brand'
 import { UserAvatar } from './UserAvatar'
 import { roleLabel } from '../kh/labels'
+import { tokenStore } from '../api/client'
 import { useLiveNotices, watchFor } from '../kh/live'
 
 interface Item {
@@ -90,12 +94,42 @@ function Section({ title, items, onNavigate }: { title: string; items: Item[]; o
 }
 
 const CREATORS = ['super_admin', 'administrator', 'supervisor', 'investigator']
+// Only supervisors and administrators may register a case.
+const CASE_REGISTRARS = ['super_admin', 'administrator', 'supervisor']
+
+/** Counts the login's 30 minutes down to 0:00, and signs out by itself when it gets there (no question asked). */
+function SessionTimer({ onExpired }: { onExpired: () => void }) {
+  const [left, setLeft] = useState(() => Math.max(0, (tokenStore.expiresAt() ?? 0) - Date.now()))
+  useEffect(() => {
+    const tick = () => {
+      const remaining = Math.max(0, (tokenStore.expiresAt() ?? 0) - Date.now())
+      setLeft(remaining)
+      if (remaining <= 0) onExpired()
+    }
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [onExpired])
+  const total = Math.ceil(left / 1000)
+  const text = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+  const low = total <= 300
+  return (
+    <Tooltip label="Time left in this login. You are signed out automatically at 0:00.">
+      <Group gap={5} wrap="nowrap" px={8} aria-label={`Session time left ${text}`} role="timer"
+        style={{ color: low ? 'var(--mantine-color-red-6)' : undefined, fontVariantNumeric: 'tabular-nums' }}>
+        <IconClockHour4 size={17} stroke={1.6} />
+        <Text size="sm" fw={600} style={{ color: 'inherit' }}>{text}</Text>
+      </Group>
+    </Tooltip>
+  )
+}
 
 export function AppLayout() {
   const { user, logout, hasRole } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [opened, { toggle, close }] = useDisclosure()
+  const [confirmingLogout, { open: askLogout, close: cancelLogout }] = useDisclosure(false)
   const { setColorScheme } = useMantineColorScheme()
   const scheme = useComputedColorScheme('light')
   const isAdmin = user?.org_role === 'super_admin'
@@ -108,7 +142,6 @@ export function AppLayout() {
   const investigation: Item[] = [
     { to: '/kh', label: 'Dashboard', icon: icon(<IconLayoutDashboard size={16} />), exact: true },
     { to: '/kh/cases', label: 'My cases', icon: icon(<IconBriefcase size={16} />) },
-    { to: '/kh/notifications', label: 'Notifications', icon: icon(<IconBell size={16} />), badge: live.unread },
     { to: '/kh/contributions', label: 'My contributions', icon: icon(<IconUserStar size={16} />) },
     { to: '/kh/verify-report', label: 'Check a report file', icon: icon(<IconFileCertificate size={16} />) },
     ...(user && CREATORS.includes(user.org_role) ? [{ to: '/kh/people', label: 'People & stations', icon: icon(<IconUsers size={16} />) }] : []),
@@ -142,6 +175,12 @@ export function AppLayout() {
             </UnstyledButton>
           </Group>
           <Group gap={6} wrap="nowrap">
+            <SessionTimer
+              onExpired={() => {
+                logout()
+                navigate('/login', { replace: true })
+              }}
+            />
             <Tooltip label={live.status === 'live' ? 'Notices update live' : 'Reconnecting to live notices…'}>
               <Indicator color="red" size={16} label={live.unread || undefined} disabled={!live.unread} offset={4}>
                 <ActionIcon variant="subtle" size="lg" component={Link} to="/kh/notifications" aria-label="Notifications">
@@ -189,10 +228,7 @@ export function AppLayout() {
                 <Menu.Divider />
                 <Menu.Item
                   leftSection={<IconLogout size={16} />}
-                  onClick={() => {
-                    logout()
-                    navigate('/login')
-                  }}
+                  onClick={askLogout}
                 >
                   Log out
                 </Menu.Item>
@@ -204,7 +240,7 @@ export function AppLayout() {
 
       <AppShell.Navbar p="xs" className="no-print">
         <AppShell.Section grow component={ScrollArea}>
-          {user && CREATORS.includes(user.org_role) && (
+          {user && CASE_REGISTRARS.includes(user.org_role) && (
             <NavLink
               component={Link}
               to="/kh/cases/new"
@@ -228,6 +264,23 @@ export function AppLayout() {
           </Text>
         </AppShell.Section>
       </AppShell.Navbar>
+
+      <Modal opened={confirmingLogout} onClose={cancelLogout} title="Log out?" centered size="sm">
+        <Text size="sm" mb="lg">Are you sure you want to log out of Knight Hawk?</Text>
+        <Group justify="flex-end" gap="sm">
+          <Button variant="default" onClick={cancelLogout}>Cancel</Button>
+          <Button
+            color="red"
+            onClick={() => {
+              cancelLogout()
+              logout()
+              navigate('/login')
+            }}
+          >
+            Yes, log out
+          </Button>
+        </Group>
+      </Modal>
 
       <AppShell.Main>
         <Container size={inKnightHawk ? 1360 : 'lg'} pb="xl" px={0}>

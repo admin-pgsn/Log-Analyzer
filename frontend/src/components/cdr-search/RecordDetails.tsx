@@ -19,7 +19,7 @@ const FIELDS: Array<[string, FieldSource]> = [
   ['Call type', 'call_type'], ['Direction (rel. A-party)', (r) => directionLabel(r.direction)],
   ['Category', 'comm_category'], ['Originator', 'originator'], ['Recipient', 'recipient'],
   ['Start', (r) => fmtDateTime(r.start_timestamp)],
-  ['End', (r) => (r.end_timestamp ? fmtDateTime(r.end_timestamp) : 'Not supplied by source')],
+  ['End', (r) => (r.end_timestamp ? fmtDateTime(r.end_timestamp) : 'Not derivable (start in UTC or duration missing)')],
   ['Duration', (r) => fmtDuration(r.duration_seconds)],
   ['IMEI', 'imei'], ['IMSI', 'imsi'], ['Cell ID', 'cell_id'], ['LAC', 'lac'],
   ['Network', 'network_type'], ['Operator', 'source_operator'], ['Source file', 'source_file'],

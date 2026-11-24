@@ -58,7 +58,9 @@ class CdrProvisioner:
     def _env(self) -> dict[str, str]:
         env = {**os.environ, **provisioning_env(self.settings), "PYTHONUNBUFFERED": "1"}
         # The provisioning step reads its own variables only: nothing of this application's search path or virtualenv may leak in.
-        for key in ("PYTHONPATH", "VIRTUAL_ENV"):
+        # Exception: KEEP_PYTHONPATH=1, for a deployment whose packages are found only through PYTHONPATH (a zip deployment to
+        # Azure App Service, deploy/azure-zip): there PYTHONPATH holds the installed packages, not this application's own path.
+        for key in ("VIRTUAL_ENV",) if os.environ.get("KEEP_PYTHONPATH") == "1" else ("PYTHONPATH", "VIRTUAL_ENV"):
             env.pop(key, None)
         return env
 

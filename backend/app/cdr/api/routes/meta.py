@@ -42,9 +42,9 @@ class ImportOptionsResponse(BaseModel):
     required_fields: list[str] = []  # REQUIRED_CDR_FIELDS (shared contract)
     # Deployment profile (India migration): the rule used for NEW canonical numbers and the source
     # time zone PROPOSED in the wizard. Preselection only: it is never applied unconfirmed.
-    msisdn_rule: str = "np-msisdn.v1"
+    msisdn_rule: str = "in-msisdn.v1"
     supported_msisdn_rules: list[str] = []
-    default_source_timezone: str = "Asia/Kathmandu"
+    default_source_timezone: str = "Asia/Kolkata"
 
 
 @router.get("/auth/me", response_model=MeResponse, summary="The authenticated caller")
