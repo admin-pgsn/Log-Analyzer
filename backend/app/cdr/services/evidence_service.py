@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 from app.cdr.core.config import get_settings
+from app.cdr.services import evidence_blob_mirror
 from app.cdr.security.hashing import CHUNK_SIZE, sha256_file
 
 HEAD_BYTES = 8192  # kept for content-type detection
@@ -83,16 +84,27 @@ class LocalEvidenceStore:
         os.chmod(path, stat.S_IREAD)
         return StoredFile(storage_key, size, digest.hexdigest(), head)
 
+    def _present(self, storage_key: str) -> Path:
+        """The file's path, after bringing it back from the database copy when this instance's disk does not have it."""
+        path = self._path(storage_key)
+        if not path.exists():
+            evidence_blob_mirror.restore(path, storage_key)
+        return path
+
+    def mirror_to_database(self, storage_key: str, expected_sha256: str) -> bool:
+        """Keep a copy in the shared database (call after the upload is committed). Never raises."""
+        return evidence_blob_mirror.mirror(self._path(storage_key), storage_key, expected_sha256)
+
     def sha256_of(self, storage_key: str) -> str:
         """Re-read the stored file and hash it (independent integrity check)."""
-        return sha256_file(self._path(storage_key))
+        return sha256_file(self._present(storage_key))
 
     def path_for(self, storage_key: str) -> Path:
         """Validated path of a stored file, for read-only use by parsers."""
-        return self._path(storage_key)
+        return self._present(storage_key)
 
     def open_read(self, storage_key: str) -> BinaryIO:
-        return self._path(storage_key).open("rb")
+        return self._present(storage_key).open("rb")
 
     def discard(self, storage_key: str) -> None:
         """Remove a file that was never committed as evidence (failed upload only)."""

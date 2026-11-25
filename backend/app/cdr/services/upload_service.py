@@ -180,6 +180,7 @@ def intake_files(
     session.add(batch)
 
     stored_keys: list[str] = []
+    to_mirror: list[tuple[str, str]] = []
     try:
         for file, extension, file_operator in zip(files, extensions, per_file_operators, strict=True):
             source_file, events = _preserve_file(
@@ -190,6 +191,7 @@ def intake_files(
             )
             batch.source_files.append(source_file)
             session.add_all(events)
+            to_mirror.append((source_file.storage_key, source_file.sha256))
         session.commit()
     except BaseException:
         session.rollback()
@@ -200,6 +202,8 @@ def intake_files(
                 logger.exception("Could not remove uncommitted evidence file %s", key)
         raise
 
+    for key, sha in to_mirror:  # after the commit: a copy in the shared database, so every instance sees the file
+        store.mirror_to_database(key, sha)
     logger.info("Import batch %s: %d file(s) received for case", batch_id, len(files))
     return batch
 
