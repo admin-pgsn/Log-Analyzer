@@ -9,12 +9,12 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-import type { FetchLike } from "../../api/cdr-location/client";
+import { d1Api, type FetchLike } from "../../api/cdr-location/client";
 import { casePrefix, query } from "../../api/cdr-location/request";
 import { useApiCall } from "../../api/cdr-location/useApiCall";
 import { CallStatus, EmptyState } from "../../components/cdr-location/ApiStatus";
 import { asArray, isRef, isUuid, text, shortWhen } from "../../components/cdr-location/format";
-import { type CheckResult, type IntegrityTarget, type Verification, importedFileTarget, reportTarget, useIntegrity } from "../../components/cdr-location/integrity";
+import { asEnvelope, type CheckResult, type IntegrityTarget, type Verification, importedFileTarget, reportTarget, useIntegrity } from "../../components/cdr-location/integrity";
 import { ScreenFrame } from "./common";
 
 export type { Verification };
@@ -194,8 +194,9 @@ export function IntegrityCell({ target, label }: { target: IntegrityTarget; labe
   );
 }
 
-function EvidenceRow({ item, runAll, fetchImpl, onStatus }: {
+function EvidenceRow({ item, runAll, fetchImpl, onStatus, onDelete }: {
   item: EvidenceItem; runAll: number; fetchImpl?: FetchLike; onStatus: (key: string, status: RowStatus, at?: string) => void;
+  onDelete?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const { history, verify, past, result, latest, run, busy } = useIntegrity(targetOf(item, fetchImpl));
@@ -221,6 +222,7 @@ function EvidenceRow({ item, runAll, fetchImpl, onStatus }: {
         <td className="row-actions">
           <button type="button" onClick={() => void verifyOne()} disabled={busy} aria-label={`Verify ${item.title} ${item.id.slice(0, 8)}`}>{busy ? "Verifying…" : "Verify"}</button>
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Details of ${item.title} ${item.id.slice(0, 8)}`}>{open ? "Hide" : "Details"}</button>
+          {onDelete && <button type="button" onClick={onDelete} aria-label={`Delete ${item.title} ${item.id.slice(0, 8)}`}>Delete</button>}
         </td>
       </tr>
       {open && (
@@ -276,11 +278,38 @@ function EvidenceList({ caseId, fetchImpl }: { caseId: string; fetchImpl?: Fetch
   const [runAll, setRunAll] = useState(0);
   const [statuses, setStatuses] = useState<Record<string, { status: RowStatus; at?: string }>>({});
   const [showAll, setShowAll] = useState(false);
+  // Imported files withdrawn as "not required" (kept as a record, left out of the list and of Verify all).
+  const withdrawnCall = useApiCall<{ source_file_id?: string }[]>(asEnvelope(fetchImpl));
+  const withdrawCall = useApiCall<unknown>(asEnvelope(fetchImpl));
+  const { run: runWithdrawn } = withdrawnCall;
+  const { run: runWithdraw } = withdrawCall;
 
   useEffect(() => {
     void runReports({ method: "GET", path: `${casePrefix(caseId)}/reports` });
     void runCustody({ method: "GET", path: `${casePrefix(caseId)}/custody${query({ limit: 200 })}` });
   }, [caseId, runReports, runCustody]);
+
+  const allSourceIds = custody.state.status === "success"
+    ? sourceItems(asArray<CustodyEvent>(custody.state.envelope.data)).map((i) => i.id) : [];
+  const allSourceKey = allSourceIds.join(",");
+  useEffect(() => {
+    if (allSourceKey) void runWithdrawn({ method: "GET", path: d1Api(`/api/source-files/withdrawn/list?ids=${encodeURIComponent(allSourceKey)}`) });
+  }, [allSourceKey, runWithdrawn]);
+  const withdrawnIds = new Set(withdrawnCall.state.status === "success"
+    ? asArray<{ source_file_id?: string }>(withdrawnCall.state.envelope.data).map((w) => w.source_file_id) : []);
+
+  const deleteItem = useCallback(async (item: EvidenceItem) => {
+    const reason = window.prompt(
+      `Delete "${item.title}" ${item.id.slice(0, 8)} from the evidence checks of this case?\n\n` +
+      "It will no longer be listed or verified. The original record and its history stay in the audit trail.\n\n" +
+      "Reason (required, at least 5 characters):");
+    if (reason === null) return;
+    if (reason.trim().length < 5) { window.alert("A reason of at least 5 characters is required."); return; }
+    const call = await runWithdraw({ method: "POST", path: d1Api(`/api/source-files/${encodeURIComponent(item.id)}/withdraw`), body: { reason: reason.trim() } });
+    if (call.status !== "success") { window.alert("The item could not be deleted. Please try again."); return; }
+    setStatuses((s) => { const { [item.key]: _gone, ...rest } = s; return rest; });
+    void runWithdrawn({ method: "GET", path: d1Api(`/api/source-files/withdrawn/list?ids=${encodeURIComponent(allSourceKey)}`) });
+  }, [runWithdraw, runWithdrawn, allSourceKey]);
 
   const onStatus = useCallback(
     (key: string, status: RowStatus, at?: string) =>
@@ -289,9 +318,11 @@ function EvidenceList({ caseId, fetchImpl }: { caseId: string; fetchImpl?: Fetch
   );
 
   const reportList = reports.state.status === "success" ? reportItems(asArray<ReportItem>(reports.state.envelope.data)) : [];
-  const sourceList = custody.state.status === "success" ? sourceItems(asArray<CustodyEvent>(custody.state.envelope.data)) : [];
+  const sourceList = custody.state.status === "success"
+    ? sourceItems(asArray<CustodyEvent>(custody.state.envelope.data)).filter((i) => !withdrawnIds.has(i.id)) : [];
   const items = [...sourceList, ...reportList].slice(0, MAX_ITEMS);
-  const listsLoading = reports.state.status === "loading" || custody.state.status === "loading" || reports.state.status === "idle" || custody.state.status === "idle";
+  const withdrawnPending = allSourceIds.length > 0 && (withdrawnCall.state.status === "idle" || withdrawnCall.state.status === "loading") && withdrawnIds.size === 0;
+  const listsLoading = reports.state.status === "loading" || custody.state.status === "loading" || reports.state.status === "idle" || custody.state.status === "idle" || withdrawnPending;
   const listsFailed = reports.state.status === "error" || custody.state.status === "error";
   const checkTimes = items.map((i) => statuses[i.key]?.at).filter((t): t is string => Boolean(t)).sort();
   const summary = summarise(items.map((i) => statuses[i.key]?.status ?? "loading"), checkTimes[0] ?? null);
@@ -331,7 +362,8 @@ function EvidenceList({ caseId, fetchImpl }: { caseId: string; fetchImpl?: Fetch
               <thead><tr><th>Item</th><th>Id</th><th>Last verification</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody>
                 {items.map((item) => (
-                  <EvidenceRow key={item.key} item={item} runAll={runAll} fetchImpl={fetchImpl} onStatus={onStatus} />
+                  <EvidenceRow key={item.key} item={item} runAll={runAll} fetchImpl={fetchImpl} onStatus={onStatus}
+                               onDelete={item.kind === "source" ? () => void deleteItem(item) : undefined} />
                 ))}
               </tbody>
             </table>

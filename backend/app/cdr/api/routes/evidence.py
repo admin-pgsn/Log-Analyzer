@@ -27,7 +27,7 @@ from app.cdr.schemas.imports import (
 from app.cdr.security.auth import CurrentPrincipal, Principal, ensure_visible
 from app.cdr.services.custody_service import verify_chain
 from app.cdr.services.evidence_service import LocalEvidenceStore, get_evidence_store
-from app.cdr.services import import_queue
+from app.cdr.services import evidence_withdrawal, import_queue
 from app.cdr.services.import_service import PROCESSABLE, ImportNotFound, ProcessingConflict, process_source_file
 from app.cdr.services.integrity_service import verify_source_file
 from app.cdr.services.preview_service import preview_stored_file
@@ -43,6 +43,36 @@ def _get_source_file(session: Session, source_file_id: uuid.UUID,
         raise HTTPException(404, detail={"code": "NOT_FOUND", "message": "Source file not found."})
     ensure_visible(principal, source_file.case_id, "Source file")
     return source_file
+
+
+@router.get("/withdrawn/list", summary="Which of the given source files have been withdrawn (not required)")
+def list_withdrawn(
+    principal: CurrentPrincipal,
+    session: Annotated[Session, Depends(get_db)],
+    ids: Annotated[str, Query(description="Comma-separated source file ids")] = "",
+) -> list[dict]:
+    wanted: list[uuid.UUID] = []
+    for part in ids.split(",")[:200]:
+        try:
+            wanted.append(uuid.UUID(part.strip()))
+        except ValueError:
+            continue
+    return [w for w in evidence_withdrawal.withdrawn_among(wanted) if principal.can_access(w["case_id"])]
+
+
+@router.post("/{source_file_id}/withdraw", summary="Withdraw an imported item that is not required (kept as a record, left out of checks)")
+def withdraw_source_file(
+    source_file_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    session: Annotated[Session, Depends(get_db)],
+    body: Annotated[dict, Body()],
+) -> dict:
+    source_file = _get_source_file(session, source_file_id, principal)
+    reason = str(body.get("reason") or "").strip()
+    if len(reason) < 5:
+        raise HTTPException(422, detail={"code": "REASON_REQUIRED", "message": "Give a reason of at least 5 characters."})
+    evidence_withdrawal.withdraw(source_file_id, str(source_file.case_id), reason[:500], principal.subject)
+    return {"source_file_id": str(source_file_id), "withdrawn": True}
 
 
 @router.get("/{source_file_id}", response_model=SourceFileResponse,
