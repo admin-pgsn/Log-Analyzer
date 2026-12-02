@@ -86,7 +86,7 @@ None of these is technical, and the system can't make them. Each has a place in 
 | Web interface (React, Mantine, TanStack Query, Vite) | MIT |
 | Caddy web server | Apache-2.0 |
 
-The sample case `samples/CASE-1042-fictional.txt` and `samples/police-records-FICTIONAL/` are invented and labelled as such.
+The sample case `backend/samples/CASE-1042-fictional.txt` and `backend/samples/police-records-FICTIONAL/` are invented and labelled as such.
 
 ## 7. Where things are
 
@@ -97,9 +97,9 @@ docs/HANDOVER.md           this document
 docs/DEVELOPMENT_PLAN.md   the roadmap, every step marked done
 docs/steps/                one guide per step: what, why, files, commands, code, tests, expected output, errors
 docs/DATASET.md            the Supreme Court data: fields, decisions, licence
-backend/                   API, connectors, search, AI, scripts, tests
+backend/                   API, connectors, search, AI, scripts, tests; also its data/ (runtime data, judgments corpus),
+                           models/ (the search model) and samples/ (fictional test material)
 frontend/                  web interface
 deploy/                    web server configuration, backup and restore scripts, certificate folder
-samples/                   fictional test material
 docker-compose.yml         database; the whole application (--profile app); backups (--profile backup)
 ```

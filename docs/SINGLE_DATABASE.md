@@ -14,7 +14,7 @@ All applications now share the database `casesdb` (`POSTGRES_DB`). Each has its 
 
 The applications' SQL names no schema. Each login finds its tables through a per-role `search_path`
 (`ALTER ROLE ... IN DATABASE casesdb SET search_path`), which is set at every start by
-`backend/scripts/db_schemas.py` (IPDR) and `backend/cdr/runner/provision.py` (CDR). Extensions live in `public`:
+`backend/scripts/db_schemas.py` (IPDR) and `backend/app/cdr/provisioning/provision.py` (CDR). Extensions live in `public`:
 `vector`, `postgis` (D3), `pg_trgm` and `btree_gist` (IPDR indexes).
 
 ## Moving an existing installation (separate `ipdr`, `cdr_d1`, `cdr_audit`, `cdr_d3` databases)
@@ -42,20 +42,20 @@ New installations need none of this: the first start creates everything in `case
 
 ## What changed in the code
 
-* `backend/cdr/runner/provision.py`, `common.py`: one database, one schema per service, per-role search paths; never
+* `backend/app/cdr/provisioning/provision.py`, `common.py`: one database, one schema per service, per-role search paths; never
   creates a database or revokes `PUBLIC`'s `CONNECT` (that would lock the other applications out).
 * `backend/scripts/db_schemas.py` (new, run before IPDR's migrations in the Docker start-up): IPDR's schema, logins, extensions.
 * IPDR migrations 0004, 0020, 0024: the functions that pin `search_path = public` now name the schema the migration runs in.
 * D1 view migrations: table schema from `D1_DB_SCHEMA` (default `public`); `cdr_contract` is created only if missing.
-* D2 `audit_store.py`: see the next section.
+* The audit store check (now `backend/app/cdr/db/audit_store.py`; D2 became part of the main backend): see the next section.
 * `deploy/backup.sh`, `restore.sh`: one `database.dump` with every schema; row counts per `schema.table`;
   separate dumps only for databases listed in `EXTRA_DATABASES`.
 
 ## Two trade-offs to know
 
-* **Audit store.** D2 refuses to start if its audit store is the database that holds the CDR view. In one database the
-  rule is now: the audit schema must differ from the CDR data schema (`AUDIT_DB_SCHEMA` and `DB_SCHEMA` must both be
-  set and differ), otherwise it still fails closed. The protection is the schema plus its own INSERT-only login (the
+* **Audit store.** The search & analytics part refuses to work if its audit store is the database that holds the CDR view. In one
+  database the rule is now: the audit schema must differ from the CDR data schema (`AUDIT_DB_SCHEMA` and `DB_SCHEMA`, which the
+  application sets from `cdr_audit` and `cdr_d1`, must both be set and differ), otherwise it still fails closed (answers 503). The protection is the schema plus its own INSERT-only login (the
   schema is closed to `PUBLIC`, triggers reject UPDATE/DELETE/TRUNCATE), not a separate database. A restore of the
   database replaces the audit trail together with everything else. If a policy needs the audit log in a database of
   its own, that needs a change to the provisioning (not done or tested here): keep `cdr_audit` as a separate database.

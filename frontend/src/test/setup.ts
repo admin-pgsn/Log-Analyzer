@@ -24,6 +24,14 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver
 
+// jsdom has no document.fonts; Mantine's auto-sizing text box listens to it.
+if (!('fonts' in document)) {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: { addEventListener() {}, removeEventListener() {}, ready: Promise.resolve() },
+  })
+}
+
 afterEach(() => {
   cleanup()
   sessionStorage.clear()

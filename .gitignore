@@ -34,5 +34,16 @@ caddy-root.crt
 # Step 14.3: backups contain all application data
 backups/
 
+# Runtime data of the backend (evidence copies, upload spool, keys, the CDR location part's key ring and encrypted store): never committed.
+# backend/data/raw (the judgments corpus) is the only tracked part of backend/data.
+/backend/data/cdr/
+/backend/data/keys/
+/backend/data/uploads/
+/backend/data/evidence/
+/backend/data/intake/
+/backend/data/exports/
+/backend/data/checkpoints/
+/backend/data/police_raw/
+
 # The search model (128 MB, over GitHub's 100 MB file limit): copied to the server by hand, see docs/DEPLOY_PROXMOX.md
-/models/
+/backend/models/

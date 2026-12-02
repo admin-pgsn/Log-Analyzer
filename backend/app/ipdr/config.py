@@ -14,8 +14,10 @@ from pydantic import Field, SecretStr, ValidationError, field_validator, model_v
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-# Merged into backend/app/ipdr/ — 3 levels up reaches the project root (/srv/case-search in Docker)
+# Merged into backend/app/ipdr/ — 3 levels up reaches the project root (/srv/case-search in Docker), 2 levels up the backend folder
+# (/srv/case-search/backend), which holds the data/ folder (intake, exports, keys, checkpoints).
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
 # PostgreSQL role names are interpolated (quoted) into GRANT statements by migrations, so they
@@ -47,7 +49,7 @@ class Settings(BaseSettings):
     DB_CONNECT_TIMEOUT_S: int = Field(default=3, ge=1, le=60)
 
     # Evidence copies of ingested files (SEC-04); git-ignored. One read-only copy per batch.
-    INTAKE_DIR: Path = PROJECT_ROOT / "data" / "intake"
+    INTAKE_DIR: Path = BACKEND_DIR / "data" / "intake"
     # File upload through the web UI (SEC-21): largest accepted file. The upload is staged under
     # INTAKE_DIR/.staging, received under custody like a CLI intake, then the staged copy is deleted.
     INGEST_MAX_UPLOAD_MB: int = Field(default=512, ge=1, le=10_240)
@@ -75,8 +77,8 @@ class Settings(BaseSettings):
 
     # Exports (SEC-13). Packages are written read-only under EXPORT_DIR (git-ignored); the Ed25519 signing
     # key is created on first use at EXPORT_SIGNING_KEY (git-ignored ``keys/``). Prototype key handling.
-    EXPORT_DIR: Path = PROJECT_ROOT / "data" / "exports"
-    EXPORT_SIGNING_KEY: Path = PROJECT_ROOT / "data" / "keys" / "export_signing_ed25519.pem"
+    EXPORT_DIR: Path = BACKEND_DIR / "data" / "exports"
+    EXPORT_SIGNING_KEY: Path = BACKEND_DIR / "data" / "keys" / "export_signing_ed25519.pem"
     EXPORT_MAX_ROWS: int = Field(default=50_000, ge=100, le=1_000_000)
     EXPORT_PDF_MAX_ROWS: int = Field(default=2_000, ge=10, le=20_000)
     EXPORT_TIMEOUT_S: int = Field(default=120, ge=5, le=1800)
@@ -88,16 +90,16 @@ class Settings(BaseSettings):
     # start-demo.ps1 -MfaRoles sets it for the demo server only. TLS: serve HTTPS when both files are set (``python -m app.tls keygen``). Audit
     # checkpoints: signed ledger positions written outside the database (``python -m app.admin checkpoint``).
     MFA_REQUIRED_ROLES: str = "none"
-    MFA_KEY: Path = PROJECT_ROOT / "data" / "keys" / "mfa_secrets.key"
+    MFA_KEY: Path = BACKEND_DIR / "data" / "keys" / "mfa_secrets.key"
     MFA_ISSUER: str = "IPDR Analysis (local)"
     TLS_CERT: Path | None = None
     TLS_KEY: Path | None = None
-    CHECKPOINT_DIR: Path = PROJECT_ROOT / "data" / "checkpoints"
-    CHECKPOINT_KEY: Path = PROJECT_ROOT / "data" / "keys" / "audit_checkpoint_ed25519.pem"
+    CHECKPOINT_DIR: Path = BACKEND_DIR / "data" / "checkpoints"
+    CHECKPOINT_KEY: Path = BACKEND_DIR / "data" / "keys" / "audit_checkpoint_ed25519.pem"
 
     # Web UI (SEC-14): the API serves the built frontend from the same origin (no CORS) when this folder
     # exists (``cd frontend; npm run build``). Development uses the Vite dev server with an /api proxy.
-    FRONTEND_DIST: Path = PROJECT_ROOT / "frontend" / "dist"
+    FRONTEND_DIST: Path = PROJECT_ROOT / "frontend" / "ipdr-dist"  # the built IPDR screens
 
     # Integration (E22): comma-separated origins allowed to embed IPDR in an iframe (e.g. "http://localhost:8443").
     # Empty by default (no framing). Set in .env when integrating with the main application.

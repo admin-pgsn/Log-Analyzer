@@ -13,7 +13,7 @@ from app.connectors.police_records.export_format import ExportFormat, FormatErro
 from app.connectors.police_records.fields import RAW_DIR
 from app.connectors.police_records.inspect import inspect_export
 
-SAMPLE = Path(__file__).resolve().parents[2] / "samples" / "police-records-FICTIONAL"
+SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "police-records-FICTIONAL"
 # How a real export might differ from the template: other column names, file name and date style.
 RENAMED = {
     "fir_number": "FIR No", "fir_year": "Year", "police_station_code": "PS Code", "police_station_name": "Police Station",

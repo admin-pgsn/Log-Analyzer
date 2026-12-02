@@ -8,6 +8,11 @@ import os
 
 # Must run before anything imports `app`: settings are read once and cached.
 os.environ["POSTGRES_DB"] = "casesdb_test"
+# CDR Analysis keeps files (evidence, spool, the location part's key ring and store) in its data folder: tests get a throwaway one,
+# never the project's own data/cdr.
+import tempfile  # noqa: E402
+
+os.environ["CDR_DATA_DIR"] = tempfile.mkdtemp(prefix="cdr-tests-")
 os.environ["PRELOAD_MODELS"] = "false"  # tests use FakeEmbedder; don't load PyTorch in the background
 os.environ["JWT_SECRET"] = "test-only-jwt-secret-0123456789abcdefghijklmnop"
 os.environ["AUDIT_SECRET"] = "test-only-audit-secret-0123456789abcdefghijklm"

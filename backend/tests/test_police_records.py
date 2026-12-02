@@ -1,4 +1,4 @@
-"""Step 14.4: the police-records connector TEMPLATE, with the FICTIONAL sample export (samples/)."""
+"""Step 14.4: the police-records connector TEMPLATE, with the FICTIONAL sample export (backend/samples/)."""
 
 import datetime as dt
 import shutil
@@ -14,7 +14,7 @@ from app.core.config import get_settings
 from app.documents.processing import process_documents
 from app.ingestion.pipeline import run_import
 
-SAMPLE = Path(__file__).resolve().parents[2] / "samples" / "police-records-FICTIONAL"
+SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "police-records-FICTIONAL"
 EXPORT = ExportInfo(folder="police_raw/test", file_name="records.csv", sha256="0" * 64,
                     retrieved_at=dt.datetime(2026, 11, 1, tzinfo=dt.UTC))
 ROW = {

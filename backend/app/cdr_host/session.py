@@ -1,7 +1,7 @@
 """The CDR session: a signed cookie, one per user and case, that the proxy turns into each sidecar's own credential.
 
 The browser never holds a credential for a sidecar. The cookie says who the user is and which case is open; the sidecars see only
-what the proxy puts on the request (app/api/cdr_proxy.py), so a case cannot be switched by editing a request.
+what the session guard puts on the request (app/cdr/api/session_guard.py), so a case cannot be switched by editing a request.
 """
 
 import datetime as dt

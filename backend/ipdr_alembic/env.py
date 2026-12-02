@@ -43,14 +43,23 @@ def run_migrations_online() -> None:
         return
     engine = create_engine(settings.owner_database_url(), poolclass=pool.NullPool)
     try:
+        # The migrations' tables land in the first schema of the login's search_path (IPDR's own schema "ipdr"), so the version table is
+        # kept there too. Looked up through the whole search_path, a new installation would find the MAIN application's
+        # public.alembic_version (same database, another owner: "permission denied") before IPDR's own table exists.
+        # Read on a connection of its own: a query on the migration's connection would begin a transaction that Alembic then leaves to
+        # its owner, and nothing would be committed.
+        with engine.connect() as probe:
+            version_schema = probe.exec_driver_sql("select current_schema()").scalar()
         with engine.connect() as conn:
-            _run(conn)
+            _run(conn, version_schema)
     finally:
         engine.dispose()
 
 
-def _run(connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, include_object=include_object)
+def _run(connection, version_schema: str | None = None) -> None:
+    # version_schema None: the default (a connection handed in by a test belongs to its caller, whose scratch database uses public).
+    context.configure(connection=connection, target_metadata=target_metadata, include_object=include_object,
+                      version_table_schema=version_schema)
     with context.begin_transaction():
         context.run_migrations()
 

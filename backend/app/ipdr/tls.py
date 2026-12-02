@@ -24,9 +24,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
-from app.ipdr.config import PROJECT_ROOT
+from app.ipdr.config import BACKEND_DIR
 
-DEFAULT_DIR = PROJECT_ROOT / "data" / "keys" / "tls"
+DEFAULT_DIR = BACKEND_DIR / "data" / "keys" / "tls"
 CERT_NAME, KEY_NAME = "localhost.crt", "localhost.key"
 
 

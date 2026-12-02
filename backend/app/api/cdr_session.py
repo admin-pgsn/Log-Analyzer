@@ -2,13 +2,14 @@
 
 The Knight Hawk page "CDR Analysis" calls GET /api/cdr/session?case_id=... with the user's normal login. This endpoint checks that the
 user may see that case, then sets the HttpOnly cookie `cdr_session` (one user, one case). The CDR screens (served under /cdr-ui) run
-inside that session; the proxy (cdr_proxy.py) turns it into each CDR service's own credential. No credential is ever sent to the browser.
+inside that session; the CDR session guard (app/cdr/api/session_guard.py) turns it into the analyst of each request. No credential is ever sent to the browser.
 """
 
 import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,8 +19,10 @@ from app.cases.queries import get_visible_case
 from app.casemgmt.access import case_condition
 from app.casemgmt.enums import WorkflowStatus
 from app.casemgmt.models import CaseFamily
+from app.cdr.api.routes import analytics_info
+from app.cdr.api.session_guard import clean_path, forbidden
 from app.cdr_host.session import CASE_COOKIE_NAME, COOKIE_NAME, make_session, read_session
-from app.cdr_host.supervisor import SERVICES, is_listening, port_of
+from app.cdr_host.provisioner import PARTS
 from app.core.config import Settings, get_settings
 from app.db.models import User
 from app.db.session import get_db
@@ -102,9 +105,22 @@ def shell_logout(response: Response) -> dict:
 
 @router.get("/status")
 def cdr_status(request: Request, _user: CurrentUser, settings: Annotated[Settings, Depends(get_settings)]) -> dict:
-    """Are the CDR services up? (The CDR page shows a start-up message instead of an error while they are not.)"""
-    supervisor = getattr(request.app.state, "cdr_supervisor", None)
-    if supervisor is None:  # started by hand (development): just look at the ports
-        services = {name: is_listening(port_of(settings, name)) for name in SERVICES}
-        return {"managed": False, "provisioned": all(services.values()), "error": None, "services": services}
-    return {"managed": True, **supervisor.status()}
+    """Is CDR Analysis ready? (The CDR page shows a start-up message instead of an error while it is not.)"""
+    provisioner = getattr(request.app.state, "cdr_provisioner", None)
+    if provisioner is None:  # not managed here (development, tests): nothing is prepared by this application
+        return {"managed": False, "provisioned": True, "error": None, "services": {name: True for name in PARTS}}
+    return {"managed": True, **provisioner.status()}
+
+
+# --- search & analytics: its health and country profile. Answered here, behind the CDR session (they were forwarded to the service).
+_D2_ROOT_ALLOWED = {"health", "api/profile"}
+
+
+@router.api_route("/proxy/d2-root/{path:path}", methods=["GET", "HEAD"])
+async def search_info(path: str, request: Request, settings: Annotated[Settings, Depends(get_settings)]):
+    if read_session(settings, request.cookies.get(COOKIE_NAME)) is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="CDR session expired. Open CDR Analysis again.")
+    path = clean_path(path)
+    if path not in _D2_ROOT_ALLOWED:
+        raise forbidden("Not available")
+    return await run_in_threadpool(analytics_info.health_check if path == "health" else analytics_info.country_profile)

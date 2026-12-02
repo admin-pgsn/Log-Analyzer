@@ -126,7 +126,7 @@ class TestSettingsFromTheApplication:
         assert d1.cdr_active_msisdn_rule == ("in-msisdn.v1" if app_settings.cdr_profile == "india" else "np-msisdn.v1")
 
     def test_the_login_password_is_the_one_the_provisioning_sets(self):
-        """Provisioning (backend/cdr/runner/common.py role_password) and the application derive the same password."""
+        """Provisioning (app/cdr/provisioning/common.py role_password) and the application derive the same password."""
         import hashlib
         import hmac
 

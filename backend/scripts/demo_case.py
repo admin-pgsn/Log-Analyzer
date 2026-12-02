@@ -31,8 +31,11 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from scripts.demo import files as demo
-from scripts.demo import story
+try:
+    from scripts.demo import files as demo
+    from scripts.demo import story
+except ModuleNotFoundError:  # the demonstration material (scripts/demo) is not installed: it is needed only to CREATE the demonstration
+    demo = story = None
 
 PROJECT = Path(__file__).resolve().parents[2]
 CREDENTIALS = PROJECT / ".dev-credentials.txt"
@@ -59,6 +62,8 @@ def find_demo(session: Session):
     """The demonstration case, if it was seeded already (its title and its FICTIONAL description)."""
     from app.casemgmt.models import CaseFamily
 
+    if story is None:  # no demonstration material, so none was ever seeded by this tool
+        return None
     return session.scalar(select(CaseFamily).where(CaseFamily.title == story.TITLE,
                                                    CaseFamily.description.startswith("FICTIONAL DEMONSTRATION CASE")))
 
@@ -159,7 +164,7 @@ def _client(api: str, ca: Path | None, headers: dict | None = None) -> httpx.Cli
     return httpx.Client(base_url=api, verify=verify, timeout=180, headers=headers or {})
 
 
-def log_in(api: str, ca: Path | None, accounts: dict[str, tuple[str, str]]) -> story.Team:
+def log_in(api: str, ca: Path | None, accounts: dict[str, tuple[str, str]]) -> "story.Team":
     clients, ids = {}, {}
     for key, (username, password) in accounts.items():
         with _client(api, ca) as anonymous:
@@ -205,6 +210,9 @@ def main() -> None:
     parser.add_argument("--write-files", type=Path, metavar="FOLDER", help="write the six fictional evidence files there")
     args = parser.parse_args()
 
+    if (args.write_files or not args.show) and story is None:
+        sys.exit("The demonstration material (backend/scripts/demo: files.py and story.py) is not installed in this copy of the project, "
+                 "so the demonstration case cannot be created. --show still works.")
     if args.write_files:
         args.write_files.mkdir(parents=True, exist_ok=True)
         for f in demo.evidence().values():

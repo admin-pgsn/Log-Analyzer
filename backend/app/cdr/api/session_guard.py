@@ -102,8 +102,14 @@ def session_claims(scope: Scope) -> dict:
 
 
 class CdrSessionMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
+    """`read_only`: a viewer may not change anything (False for the location part, whose own token carries the role: some of its
+    POSTs only read). `on_session(scope, claims)`: called once the generic checks pass, may raise HTTPException and may change the
+    scope (the location part checks its URLs and puts its own credential in the request)."""
+
+    def __init__(self, app: ASGIApp, *, read_only: bool = True, on_session=None) -> None:
         self.app = app
+        self.read_only = read_only
+        self.on_session = on_session
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -114,9 +120,14 @@ class CdrSessionMiddleware:
         try:
             claims = session_claims(scope)
             path = clean_path(route_path(scope))
-            read_only_guard(request, claims, path)
+            if self.read_only:
+                read_only_guard(request, claims, path)
             query_case_guard(request, claims)
             body = await json_case_guard(request, claims)
+            if self.on_session is not None:
+                result = self.on_session(scope, claims)
+                if hasattr(result, "__await__"):
+                    await result
         except HTTPException as exc:
             await JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)(scope, receive, send)
             return

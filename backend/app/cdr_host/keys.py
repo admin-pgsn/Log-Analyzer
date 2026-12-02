@@ -1,11 +1,11 @@
-"""Keys and passwords of the CDR sidecars, all derived from one master secret (backend/cdr/runner/common.py does the same)."""
+"""Keys and passwords of the CDR sidecars, all derived from one master secret (app/cdr/provisioning/common.py does the same)."""
 
 import hashlib
 import hmac
 
 from app.core.config import Settings
 
-# The labels are part of the contract with backend/cdr/runner: change them there too.
+# The labels are part of the contract with app/cdr/provisioning: change them there too.
 LABEL_D1_JWT = "d1-jwt"
 LABEL_INTERNAL = "internal"
 

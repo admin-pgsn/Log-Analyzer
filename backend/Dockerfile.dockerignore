@@ -1,0 +1,20 @@
+# Used with backend/Dockerfile (docker looks for <Dockerfile>.dockerignore first). The build context is the PROJECT ROOT, which
+# also holds backups and node_modules: send only what the image copies.
+*
+!backend
+!frontend/cdr-dist
+!frontend/ipdr-dist
+
+# backend/data (keys, uploads, evidence, the judgments corpus) and backend/models (the search model, 129 MB) are volumes at run time:
+# never part of an image (they hold private keys and case data).
+backend/data
+backend/models
+
+# Nothing here is needed inside the image (and some of it is large or machine specific).
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/node_modules

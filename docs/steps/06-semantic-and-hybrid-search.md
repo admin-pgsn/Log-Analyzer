@@ -40,7 +40,7 @@ backend/tests/
 ├─ test_embeddings_indexing.py    4 tests
 ├─ test_embeddings_real_model.py  3 tests with the real model (skipped if not downloaded)
 └─ test_api_search.py             now pins mode "keyword"; +1 validation case
-models/                           (git-ignored) the downloaded model, ~130 MB
+backend/models/                   (git-ignored) the downloaded model, ~130 MB
 ```
 
 ## 4. Packages
@@ -60,7 +60,7 @@ The install took about 6.5 minutes (PyTorch is large).
 ```powershell
 cd backend
 uv add sentence-transformers                 # (done) installs PyTorch
-uv run python -m scripts.embed_chunks        # first run downloads the model to models/, then embeds
+uv run python -m scripts.embed_chunks        # first run downloads the model to backend/models/, then embeds
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
@@ -81,7 +81,7 @@ After importing more documents, run `process_documents` and then `embed_chunks` 
 - The model runs **locally on the CPU**. No case text is sent to an outside service, which matters for police data later.
 - **Short queries** are prefixed with BGE's retrieval instruction ("Represent this sentence for searching relevant passages: "). Passages are not. Step 8 (a whole document as the query) embeds its chunks like passages.
 - Vectors are **normalised**, so similarity = cosine, between −1 and 1.
-- The API loads the model **only from `models/`**; it never downloads during a request. If the model is missing, search **falls back to keyword search** and says so in `notices`.
+- The API loads the model **only from `backend/models/`**; it never downloads during a request. If the model is missing, search **falls back to keyword search** and says so in `notices`.
 - At startup the model loads in a background thread (~10 s), so the API answers keyword searches right away and the first semantic search isn't slow.
 
 ### Indexing (`embeddings/indexing.py`)
@@ -171,7 +171,7 @@ The same query with `"mode": "keyword"` finds 0 cases. Searches take about 100�
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `notices`: "Meaning-based search is unavailable…" | Model not in `models/` (never downloaded, or folder moved) | `uv run python -m scripts.embed_chunks` |
+| `notices`: "Meaning-based search is unavailable…" | Model not in `backend/models/` (never downloaded, or folder moved) | `uv run python -m scripts.embed_chunks` |
 | Semantic search finds nothing, keyword works | Chunks not embedded yet, or embedded with another model | `uv run python -m scripts.embed_chunks` |
 | `RuntimeError: ... produces N-dimensional vectors, but the database stores 384` | `EMBEDDING_MODEL` changed to a model of a different size | Use a 384-dimension model, or change `EMBEDDING_DIM` with a migration and re-embed everything |
 | First search after starting takes ~10 s | The model was still loading | Wait a few seconds after startup; keyword search works meanwhile |

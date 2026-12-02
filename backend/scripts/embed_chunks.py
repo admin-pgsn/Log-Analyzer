@@ -2,7 +2,7 @@
 
 Run from the backend folder (after scripts.process_documents):
     uv run python -m scripts.embed_chunks
-The first run downloads the model (~130 MB) into the project's models/ folder.
+The first run downloads the model (~130 MB) into the backend's models/ folder (backend/models).
 """
 
 import argparse

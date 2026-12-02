@@ -7,8 +7,10 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-# backend/app/core/config.py -> parents[3] is the project root (where .env lives).
+# backend/app/core/config.py -> parents[3] is the project root (where .env lives, next to backend/, frontend/ and docs/);
+# parents[2] is the backend folder, which holds everything the backend reads and writes: data/ and models/.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -30,7 +32,7 @@ class Settings(BaseSettings):
     postgres_port: int = 5433
 
     # Downloaded source files, extracted text and uploads (git-ignored).
-    data_dir: Path = PROJECT_ROOT / "data"
+    data_dir: Path = BACKEND_DIR / "data"
     # Uploaded "new case" files: stored under data/uploads/, never served back directly.
     max_upload_mb: int = 20
     # Retention (Step 14.3, scripts/retention.py): uploads are deleted after this many days. Audit entries
@@ -85,10 +87,10 @@ class Settings(BaseSettings):
     def evidence_root(self) -> Path:
         return self.evidence_dir or self.data_dir / "evidence"
 
-    # Sentence-embedding model (MIT licence, 384 dimensions, runs on CPU), stored in models/
+    # Sentence-embedding model (MIT licence, 384 dimensions, runs on CPU), stored in backend/models/
     # so a server without internet access can be prepared in advance.
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    model_cache_dir: Path = PROJECT_ROOT / "models"
+    model_cache_dir: Path = BACKEND_DIR / "models"
     # Passages less similar than this to a query count as unrelated. Measured for
     # bge-small-en-v1.5 on the Supreme Court subset: relevant queries' best matches 0.69-0.81,
     # unrelated queries ("chocolate cake recipe", "football score") at most 0.46-0.56.
@@ -141,17 +143,15 @@ class Settings(BaseSettings):
     # URL that the browser will use to load the IPDR iframe.
     ipdr_embed_url: str = "http://localhost:9000/ipdr-ui"
 
-    # --- CDR Analysis integration (backend/cdr: three internal sidecar APIs behind /api/cdr/*, UI at /cdr-ui) ---
-    # The sidecars (D1 import, D2 search & analytics, D3 location & reports) listen on 127.0.0.1 only; the browser reaches
-    # them through this application's proxy (app/api/cdr_proxy.py), which checks the login and the case on every call.
-    # Start them from this process (Docker sets CDR_AUTOSTART=true). Off by default so tests never spawn processes.
+    # --- CDR Analysis integration (backend/app/cdr: import, search & analytics, location & reports, behind /api/cdr/*, UI at /cdr-ui) ---
+    # The three parts run inside this application, each behind the CDR session checks (app/cdr/api/session_guard.py). CDR_AUTOSTART
+    # makes this process prepare their database roles, schemas and migrations at start (Docker sets it to true). Off by default so
+    # tests never run the provisioning.
     cdr_autostart: bool = False
     # Master secret for the CDR database passwords and keys. Not set: derived from JWT_SECRET.
     cdr_secret: SecretStr | None = Field(default=None, min_length=32)
-    # Python that has backend/cdr/requirements.txt installed (the Docker image: /opt/cdr-venv/bin/python). Not set: this process's own.
-    cdr_python: str | None = None
-    cdr_dir: Path = PROJECT_ROOT / "backend" / "cdr"
-    cdr_ui_dist: Path = PROJECT_ROOT / "backend" / "frontend" / "cdr-dist"
+    backend_dir: Path = BACKEND_DIR  # where `python -m app.cdr.provisioning` runs
+    cdr_ui_dist: Path = PROJECT_ROOT / "frontend" / "cdr-dist"  # the built CDR screens (sources: the cdr-* folders of frontend/src)
     # The database server of the CDR services. Not set: the one above (POSTGRES_*); its login must be allowed to create roles and
     # databases, and the server needs PostGIS (the Docker image has it, db/Dockerfile).
     cdr_db_host: str | None = None
@@ -161,13 +161,10 @@ class Settings(BaseSettings):
     cdr_data_dir: Path | None = None  # default: data_dir/cdr (evidence copies, upload spool, report store; the backups include it)
     # "india" (in-msisdn.v1, Asia/Kolkata) or "nepal" (np-msisdn.v1, Asia/Kathmandu).
     cdr_profile: str = Field(default="india", pattern=r"^(india|nepal)$")
-    cdr_d2_port: int = Field(default=18102, ge=1024, le=65535)
-    cdr_d3_port: int = Field(default=18103, ge=1024, le=65535)
-    cdr_d3_token_port: int = Field(default=18104, ge=1024, le=65535)
     # Hours a CDR session (cookie cdr_session) stays valid. It is per case: switching case opens a new one.
     cdr_session_hours: int = Field(default=8, ge=1, le=24)
 
-    @field_validator("cdr_secret", "cdr_python", "cdr_data_dir", "cdr_db_host", "cdr_db_port", "cdr_db_admin_user", "cdr_db_admin_password",
+    @field_validator("cdr_secret", "cdr_data_dir", "cdr_db_host", "cdr_db_port", "cdr_db_admin_user", "cdr_db_admin_password",
                      mode="before")
     @classmethod
     def _cdr_empty_means_not_set(cls, value: object) -> object:

@@ -5,12 +5,11 @@ Two ways to get them:
   `settings_from_application`), with exactly the values the CDR launcher used to give the import service. Nothing is read from
   the environment, so no variable of the main process can change them.
 * `Settings()`: read from `CDR_D1_*` environment variables. Used by the migration run (backend/cdr_alembic/import/env.py),
-  which the provisioning step starts with those variables set (backend/cdr/runner/common.py `d1_env`).
+  which the provisioning step starts with those variables set (app/cdr/provisioning/common.py `d1_env`).
 
 Credentials are never hardcoded: `DB_PASSWORD` has no default; the login's password is derived from the CDR master secret.
 """
 
-import os
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -329,31 +328,24 @@ class Settings(BaseSettings):
         )
 
 
-# The profiles of backend/cdr/runner/common.py PROFILES (the launcher for D2 and D3 still lives there): keep them equal.
-_PROFILES = {
-    "india": {"msisdn_rule": "in-msisdn.v1", "source_tz": "Asia/Kolkata"},
-    "nepal": {"msisdn_rule": "np-msisdn.v1", "source_tz": "Asia/Kathmandu"},
-}
 DB_LOGIN = "cdr_it_migrator"  # owns the import schema; the service's runtime login and the migration login at once
 
 
 def settings_from_application(app_settings: "ApplicationSettings") -> Settings:
     """The import service's settings, from the main application's. Same values the CDR launcher set for the old sidecar
-    (backend/cdr/runner/common.py d1_env): the shared database, the login whose password derives from the master secret, the
+    (app/cdr/provisioning/common.py d1_env): the shared database, the login whose password derives from the master secret, the
     evidence and spool folders under the CDR data folder, and the active country profile."""
-    from app.cdr_host.keys import derive  # local import: keys imports the main settings
+    from app.cdr.core import deployment
 
-    profile = _PROFILES[app_settings.cdr_profile]
+    profile = deployment.profile(app_settings)
     data = app_settings.cdr_root_data
-    database = (os.environ.get("CDR_DB_NAME_D1", "").strip() or os.environ.get("CDR_DB_NAME", "").strip()
-                or app_settings.postgres_db)
     return Settings(
-        db_host=app_settings.cdr_db_host or app_settings.postgres_host,
-        db_port=app_settings.cdr_db_port or app_settings.postgres_port,
-        db_name=database,
+        db_host=deployment.host(app_settings),
+        db_port=deployment.port(app_settings),
+        db_name=deployment.database(app_settings, "import"),
         db_user=DB_LOGIN,
-        db_password=derive(app_settings, f"pw:{DB_LOGIN}"),
-        db_sslmode=os.environ.get("CDR_DB_SSLMODE", "").strip() or "prefer",
+        db_password=deployment.login_password(app_settings, DB_LOGIN),
+        db_sslmode=deployment.sslmode(),
         auth_mode="session",
         evidence_storage_dir=data / "d1-evidence",
         upload_temp_dir=data / "d1-spool",

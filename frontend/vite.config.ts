@@ -13,11 +13,17 @@ export default defineConfig({
     // (the browser walk-through runs one on its own throwaway database).
     proxy: { '/api': process.env.API_PROXY ?? 'http://127.0.0.1:8000' },
   },
+  build: {
+    // Fonts are always written as files, never inlined into the CSS as data: addresses: the page's security policy allows fonts from this
+    // site only (font-src 'self', deploy/Caddyfile), and the browser logged a refusal for every inlined one.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf|eot)$/i.test(file) ? false : undefined),
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    // frontend/cdr holds the three CDR apps: separate apps with their own tests and config (frontend/cdr/README.md).
-    exclude: [...configDefaults.exclude, 'cdr/**'],
+    // The CDR screens (every folder named cdr-* under src) and scripts/ (their build tooling) are the "cdr" test project of vitest.config.ts,
+    // with their own setup.
+    exclude: [...configDefaults.exclude, 'src/**/cdr-*/**', 'scripts/**'],
     // Screens with many Mantine parts take more than the default 5 s to draw when several test files run at once.
     testTimeout: 20_000,
   },

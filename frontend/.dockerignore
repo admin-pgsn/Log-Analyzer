@@ -1,3 +1,8 @@
 node_modules
 dist
-cdr
+dist-cdr
+cdr-dist
+ipdr-dist
+cdr.html
+src/**/cdr-*
+scripts

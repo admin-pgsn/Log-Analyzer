@@ -12,23 +12,24 @@ the Proxmox VM itself and access from other computers on your network have not b
 
 ## 2. The code (git) and the search model (by hand)
 
-The search model is not in git (`models/` is in `.gitignore`: its main file is 128 MB, and GitHub refuses files over 100 MB).
+The search model is not in git (`backend/models/` is in `.gitignore`: its main file is 128 MB, and GitHub refuses files over 100 MB).
 
 ```bash
 git clone <your repository address> case-search
 cd case-search
 ```
 
-From the Windows computer that has the project (PowerShell, from the project folder), copy the model folder to the VM:
+From the Windows computer that has the project (PowerShell, from the project folder), copy the model folder to the VM. It belongs inside
+the backend folder (`backend/models`):
 
 ```powershell
-scp -r models <user>@<vm address>:~/case-search/
+scp -r backend/models <user>@<vm address>:~/case-search/backend/
 ```
 
 Check on the VM that the model is really there (about 128 MB, not a few bytes):
 
 ```bash
-ls -lh ~/case-search/models/models--BAAI--bge-small-en-v1.5/snapshots/*/model.safetensors
+ls -lh ~/case-search/backend/models/models--BAAI--bge-small-en-v1.5/snapshots/*/model.safetensors
 ```
 
 Without it the application starts, but "Similar case search" and the search by meaning fail.
@@ -42,7 +43,7 @@ leaves out what the server must not receive (run it in the folder that CONTAINS 
 tar -a -c -f case-search.zip --exclude=.git --exclude=node_modules --exclude=.venv --exclude=__pycache__ --exclude=.env --exclude=backups --exclude=.dev-credentials.txt --exclude=dist Project_Log_Analyzer-main
 ```
 
-(`--exclude=dist` skips only folders named exactly `dist`; the built screens `ipdr-dist` and `cdr-dist` stay in.) `models/` is inside the zip, so no extra copy is needed.
+(`--exclude=dist` skips only folders named exactly `dist`; the built screens `frontend/ipdr-dist` and `frontend/cdr-dist` stay in.) `backend/models/` is inside the zip, so no extra copy is needed.
 Do not make the zip with Windows PowerShell's `Compress-Archive` (version 5.1): it stores `\` in file names and Linux then creates
 files named like `backendpp\main.py`. Then:
 

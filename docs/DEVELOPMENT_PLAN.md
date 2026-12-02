@@ -39,7 +39,7 @@ NEPAL_PRJ/
 ├─ docker-compose.yml          database (later also backend + frontend)
 ├─ .env / .env.example         settings and secrets (.env is never committed)
 ├─ db/init/                    SQL that runs when the database is first created
-├─ data/                       git-ignored: raw downloads, processed text, uploads
+├─ (data/ and models/ are inside backend/: git-ignored raw downloads, processed text, uploads; the search model)
 ├─ docs/                       this plan, dataset notes, step guides
 ├─ backend/
 │  ├─ app/

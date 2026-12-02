@@ -38,7 +38,7 @@ backend/
    ├─ test_sc_download_and_connector.py  10 tests with a fake in-memory bucket
    └─ test_import_pipeline.py        5 tests
 
-data/raw/sc_judgments/               (git-ignored)
+backend/data/raw/sc_judgments/       (inside the backend folder)
 ├─ manifest.json
 ├─ metadata/parquet/year=2022/metadata.parquet
 ├─ metadata/parquet/year=2023/metadata.parquet
@@ -63,7 +63,7 @@ uv run python -m scripts.sc_import                                    # ~1.5 s
 Options:
 - `--per-year 200`: a bigger sample. It **adds to** the current one (the same seed always picks the same files first).
 - `--years 2019 2020`: add more years.
-- `--seed 7`: a different sample. Delete `data/raw/sc_judgments/manifest.json` first.
+- `--seed 7`: a different sample. Delete `backend/data/raw/sc_judgments/manifest.json` first.
 - `sc_import --years 2023`: import only one year.
 
 Look at the data:
@@ -149,7 +149,7 @@ A second `sc_import` gives `created 0 | updated 100`. In the database: 100 cases
 | `manifest.json not found. Run: uv run python -m scripts.sc_download` | Import before download | Run the download first |
 | `PDFs: ... N failed` with `Network error: ConnectError` | No internet, proxy or firewall | Check the connection and re-run; only failures are retried |
 | `failed: ...: HTTP 403/404` | File not in the bucket (rare) | That case is still imported, with a warning, and without a document |
-| `Existing subset used seed 42; delete ... to start a new one` | Changed `--seed` | Delete `data/raw/sc_judgments/manifest.json` (and the PDFs if you want) |
+| `Existing subset used seed 42; delete ... to start a new one` | Changed `--seed` | Delete `backend/data/raw/sc_judgments/manifest.json` (and the PDFs if you want) |
 | Import shows `failed` with `Same source record appeared twice` | The source has the same CNR twice | Expected protection: the first is kept. Check the source rows. |
 | Import shows `Database rejected the record (UniqueViolation)` | Two records produced the same `display_id` | Check the connector's ID rule |
 | `UnicodeEncodeError` printing titles in the terminal | Windows console encoding | Set `$env:PYTHONIOENCODING = "utf-8"` first |

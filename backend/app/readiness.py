@@ -51,7 +51,7 @@ def technical_checks(project: Path, env: dict[str, str], *, labels: dict, connec
                      audit_retention_days: int | None, dev_accounts_in_use: list[str], now: dt.datetime,
                      evidence_root: Path | None = None, worker_last_run: dt.datetime | None = None,
                      demo_case: str | None = None, demo_accounts_active: list[str] | None = None) -> list[Check]:
-    evidence_root = evidence_root or project / "data" / "evidence"
+    evidence_root = evidence_root or project / "backend" / "data" / "evidence"
     checks = [
         Check("Project folder not in a cloud-synced folder (D12)", not is_synced(project), str(project)),
         # Write-once protection itself can't be checked from here: it is part of decision D14.

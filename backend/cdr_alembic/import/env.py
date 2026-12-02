@@ -1,7 +1,7 @@
 """Alembic migration environment.
 
 Connection details come from `CDR_D1_*` environment variables (the provisioning step sets them,
-backend/cdr/runner/common.py `d1_env`), so credentials are never written to alembic.ini or to migration
+app/cdr/provisioning/common.py `d1_env`), so credentials are never written to alembic.ini or to migration
 files. This is the migration chain of the CDR import schema.
 """
 
