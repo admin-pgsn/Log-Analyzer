@@ -57,3 +57,8 @@ backups/
 
 # The built Azure zip (700+ MB): made by deploy/azure-zip/build-zip.ps1, never committed
 /deploy/azure-zip/out/
+
+# Local env backups and build output (secrets / over GitHub 100 MB limit)
+.env.bak*
+.env.*.bak*
+deploy/azure-zip/out/
