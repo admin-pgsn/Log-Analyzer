@@ -81,7 +81,7 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .kh-login { min-height: 100vh; display: grid; grid-template-columns: 5fr 7fr; background: #f6f5f2; }
 .kh-login-hero { position: relative; overflow: hidden; color: #fff; padding: clamp(36px, 5.5vh, 62px) 62px clamp(24px, 3.5vh, 40px); display: flex; flex-direction: column; min-height: 100vh; background: radial-gradient(70% 34% at 44% 38%, rgba(48, 54, 140, 0.34) 0%, rgba(48, 54, 140, 0) 100%), #0f1014; }
 .kh-login-brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
-.kh-login-logo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #4f5fe3 0%, #6b63ee 100%); }
+.kh-login-logo { width: 52px; height: 52px; display: grid; place-items: center; background: none; }
 .kh-login-brand-name { font-weight: 700; font-size: 20px; color: #fff; }
 .kh-login-brand-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
 .kh-login-graph { position: relative; z-index: 0; flex: 1 1 0; min-height: 200px; width: calc(100% + 32px); align-self: center; margin: 28px 0 26px; pointer-events: none; }

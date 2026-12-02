@@ -33,9 +33,11 @@ def test_a_new_case_gets_its_folders_a_lead_a_summary_and_a_first_history_entry(
     assert event.target_id == created["display_id"] and event.outcome == "success"
 
 
-def test_case_numbers_follow_on_and_an_investigator_leads_their_own_case(cm_client):
+def test_case_numbers_follow_on_and_an_investigator_leads_their_assigned_case(cm_client):
+    supervisor = cm_client("sup.two", "supervisor")
     investigator = cm_client("inv.one")
-    first, second = create_case(investigator), create_case(investigator)
+    lead = {"lead_investigator_id": str(investigator.user.id), "supervisor_id": str(supervisor.user.id)}
+    first, second = create_case(supervisor, **lead), create_case(supervisor, **lead)
     assert int(second["display_id"][-4:]) == int(first["display_id"][-4:]) + 1
     assert case(investigator, first["case_id"])["my_role"] == "lead"
     assert investigator.get("/api/v1/cases").json()["total"] == 2
@@ -51,7 +53,7 @@ def test_viewers_and_analysts_cannot_create_cases(cm_client, db_session):
 
 
 def test_every_case_type_is_accepted(cm_client):
-    client = cm_client("inv.types")
+    client = cm_client("sup.types", "supervisor")
     types = client.get("/api/v1/case-types").json()
     assert {"cyber_fraud", "murder", "missing_person", "narcotics", "civil_dispute", "other"} <= {t["code"] for t in types}
     # A type that isn't in the list is accepted too, with the general folder template.

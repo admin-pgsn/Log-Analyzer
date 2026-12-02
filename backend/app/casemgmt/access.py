@@ -193,6 +193,12 @@ def is_super_admin(user: User) -> bool:
     return user.org_role == OrgRole.SUPER_ADMIN and user.organization_id is not None
 
 
+def require_super_admin(user: User, what: str) -> None:
+    """Refuse anyone who is not a platform administrator, with ``what`` as the message."""
+    if not is_super_admin(user):
+        raise Forbidden(what)
+
+
 def sees_family(user: User, family: CaseFamily) -> bool:
     """The case is in the user's organisation and within their clearance (the start of every access decision)."""
     return (user.organization_id is not None and family.organization_id == user.organization_id

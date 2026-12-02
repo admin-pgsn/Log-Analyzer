@@ -9,6 +9,7 @@ transaction. Error responses never include stack traces or database messages.
 """
 from __future__ import annotations
 
+import hmac
 import uuid
 from datetime import datetime
 from typing import Literal
@@ -126,7 +127,7 @@ def embed_token(body: EmbedTokenRequest, request: Request) -> TokenResponse:
     """
     s = request.app.state.settings
     configured = s.embed_secret()
-    if not configured or body.secret != configured:
+    if not configured or not hmac.compare_digest(body.secret.encode(), configured.encode()):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "invalid embed secret")
     with request.app.state.engine.connect() as conn:
         u = conn.execute(text(
@@ -136,7 +137,7 @@ def embed_token(body: EmbedTokenRequest, request: Request) -> TokenResponse:
             "LEFT JOIN user_role ur ON ur.user_id = u.id "
             "LEFT JOIN app_role r ON r.id = ur.role_id "
             "WHERE u.is_active = TRUE "
-            "GROUP BY u.id ORDER BY u.id LIMIT 1"
+            "GROUP BY u.id ORDER BY (u.username = 'kh.embed') DESC, u.id LIMIT 1"
         )).first()
         if u is None:
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "no active user available for embed")

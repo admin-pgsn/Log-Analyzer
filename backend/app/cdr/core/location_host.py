@@ -118,7 +118,9 @@ class LocationHost:
             data.mkdir(parents=True, exist_ok=True)
 
             key_provider = provider_from_keyring(load_or_create_keyring(data))
-            sessions = sessionmaker(bind=create_engine(_url(app_settings, "d3_app", "location", "postgresql+psycopg")),
+            # pre_ping/recycle: a pooled connection the (Azure) server has closed while idle is replaced, not reused (a map 500).
+            sessions = sessionmaker(bind=create_engine(_url(app_settings, "d3_app", "location", "postgresql+psycopg"),
+                                                       pool_pre_ping=True, pool_recycle=1800),
                                     expire_on_commit=False)
             store_dir = data / "d3-store"
             store_dir.mkdir(parents=True, exist_ok=True)

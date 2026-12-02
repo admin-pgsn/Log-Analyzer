@@ -3,6 +3,7 @@ exports. Audit writing is fail-closed: if the event cannot be stored the
 request fails and no analytical result is returned."""
 
 import logging
+from datetime import date, datetime
 from typing import Any
 
 import psycopg
@@ -38,8 +39,19 @@ class AuditActions:
     LABEL_VIEW = "label.view"
 
 
+def _plain(value: Any) -> Any:
+    """Dates and times become ISO 8601 text, so the parameters can be stored and hashed as JSON."""
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return value
+
+
 def _clean(params: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in params.items() if v not in (None, "", [], {})}
+    return {k: _plain(v) for k, v in params.items() if v not in (None, "", [], {})}
 
 
 def record(

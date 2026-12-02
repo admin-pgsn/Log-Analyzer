@@ -23,7 +23,7 @@ from app.audit.log import AuditLog, fingerprint, get_audit_log
 from app.auth.dependencies import CurrentUser
 from app.casemgmt import engine, files, history, members, queries
 from app.casemgmt import schemas as s
-from app.casemgmt.access import get_family, is_super_admin
+from app.casemgmt.access import get_family, require_super_admin
 from app.casemgmt.case_types import CASE_TYPES, EVIDENCE_TYPES
 from app.casemgmt.errors import CaseManagementError, Conflict, Forbidden, Invalid, NotVisible
 from app.casemgmt.idempotency import Once
@@ -112,8 +112,7 @@ def _next(offset: int, limit: int, total: int) -> str | None:
 
 
 def _require_admin(user: User) -> None:
-    if not is_super_admin(user):
-        raise Forbidden("Only platform administrators can use the administration views")
+    require_super_admin(user, "Only platform administrators can use the administration views")
 
 
 # ---------------------------------------------------------------- case registry

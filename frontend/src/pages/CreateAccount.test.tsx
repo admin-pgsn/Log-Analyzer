@@ -106,21 +106,20 @@ describe('LoginPage', () => {
   it('offers to create your own login when that is switched on, and never when it is off', async () => {
     vi.mocked(endpoints.registrationStatus).mockResolvedValue({ enabled: true })
     const first = renderWithProviders(withAuth(<LoginPage />), '/login')
-    expect(await screen.findByRole('link', { name: 'Create your own login' })).toHaveAttribute('href', '/create-account')
+    expect(await screen.findByRole('link', { name: 'Create your account' })).toHaveAttribute('href', '/create-account')
     first.unmount()
     vi.mocked(endpoints.registrationStatus).mockResolvedValue({ enabled: false })
     renderWithProviders(withAuth(<LoginPage />), '/login')
-    await screen.findByText('Log in', { selector: 'h1' })
+    await screen.findByText('Welcome back', { selector: 'h1' })
     await waitFor(() => expect(endpoints.registrationStatus).toHaveBeenCalledTimes(2))
-    expect(screen.queryByRole('link', { name: 'Create your own login' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Create your account' })).toBeNull()
   })
 
   it('no longer talks about repositories, clones, branches or merges', async () => {
     vi.mocked(endpoints.registrationStatus).mockResolvedValue({ enabled: true })
     renderWithProviders(withAuth(<LoginPage />), '/login')
-    await screen.findByText('Log in', { selector: 'h1' })
+    await screen.findByText('Welcome back', { selector: 'h1' })
     expect(document.body.textContent).not.toMatch(/repositor|clone|branch|merge|commit/i)
-    expect(screen.getByText('History is never rewritten')).toBeInTheDocument()
   })
 })
 

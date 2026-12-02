@@ -34,9 +34,12 @@ from app.casemgmt.models import (
 )
 from app.db.models import AuditEvent, User
 from app.documents.extract import extract
-from scripts import demo_case
-from scripts.demo import files as demo
-from scripts.demo import story
+import pytest
+
+pytest.importorskip("scripts.demo", reason="the optional demo package is not installed")
+from scripts import demo_case  # noqa: E402
+from scripts.demo import files as demo  # noqa: E402
+from scripts.demo import story  # noqa: E402
 
 
 def demo_team(cm_client) -> story.Team:

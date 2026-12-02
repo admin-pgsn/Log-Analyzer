@@ -27,6 +27,9 @@ class ApiResponseHeaders:
                     headers["Cache-Control"] = "no-store"
                 # The browser must not guess a different content type (e.g. treat JSON as a page).
                 headers["X-Content-Type-Options"] = "nosniff"
+                # Browsers keep using HTTPS once they have seen it (only when the request really came in over TLS).
+                if scope.get("scheme") == "https":
+                    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
             await send(message)
 
         await self.app(scope, receive, send_with_headers)

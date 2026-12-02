@@ -131,7 +131,7 @@ describe("EvidenceScreen: one summary of the case", () => {
     ]);
     const { container } = render(<EvidenceScreen caseId="SAMPLE-CASE-001" fetchImpl={api.fetchImpl} />);
     await screen.findByText("Imported file (CSV)");
-    fireEvent.click(screen.getByRole("button", { name: "Verify all" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Verify all" }));
     await waitFor(() => expect(container.querySelector("[data-level='ok']")).not.toBeNull());
     expect((await summary()).textContent).toContain("All 2 items of this case are intact");
     expect(api.calls.filter((c) => c.method === "POST")).toHaveLength(2);

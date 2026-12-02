@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app.auth.access import sensitivities_up_to
 from app.auth.mfa import require_strong_auth
 from app.casemgmt import queries
-from app.casemgmt.access import is_super_admin
+from app.casemgmt.access import require_super_admin
 from app.casemgmt.enums import ImportItemType, SourceEventType, SourceKind, SourceStatus
 from app.casemgmt.errors import Forbidden, Invalid, NotVisible
 from app.casemgmt.integrations import contract
@@ -64,8 +64,7 @@ def new_key() -> tuple[str, str, str]:
 
 
 def _require_admin(user: User, change: str | None = None) -> None:
-    if not is_super_admin(user):
-        raise Forbidden("Only platform administrators manage integration sources")
+    require_super_admin(user, "Only platform administrators manage integration sources")
     if change:
         require_strong_auth(user, change)
 

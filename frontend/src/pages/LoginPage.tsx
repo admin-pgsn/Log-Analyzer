@@ -49,14 +49,11 @@ export function LoginPage() {
       <aside className="kh-login-hero">
         <div className="kh-login-brand">
           <span className="kh-login-logo">
-            <svg width="32" height="32" viewBox="0 0 26 26" aria-hidden>
-              <path d="M13 3.5 16.2 8H9.8Z" fill="#f0647d" />
-              <path d="M5 11.5 13 20l8-8.5-2.6 0L13 16.6 7.6 11.5Z" fill="#fff" />
-            </svg>
+            <img src="/Nepal%20logo.png" alt="Nepal Police" width="52" height="52" style={{ objectFit: 'contain' }} />
           </span>
           <div>
-            <div className="kh-login-brand-name">Knight Hawk</div>
-            <div className="kh-login-brand-sub">Nepal Police &middot; Cyber Bureau</div>
+            <div className="kh-login-brand-name">KNIGHT HAWK</div>
+            <div className="kh-login-brand-sub">Nepal Police-Cyber Bureau</div>
           </div>
         </div>
 
@@ -113,7 +110,7 @@ export function LoginPage() {
             <br />
             kept on the record.
           </h2>
-          <p className="kh-login-lede">Logs, CDR, IPDR and OSINT in one place, with every step signed for court.</p>
+          <p className="kh-login-lede">Case Management, CDR, IPDR and Logs are  in one place, with every step signed for court.</p>
 
           <ul className="kh-login-points">
             <li>
@@ -151,7 +148,7 @@ export function LoginPage() {
                 <Title order={1} className="kh-login-title">
                   Welcome back
                 </Title>
-                <Text className="kh-login-sub">Use your assigned credentials to access your secure casework workspace.</Text>
+                <Text className="kh-login-sub">Use your assigned credentials to access your secure case workspace.</Text>
               </div>
               {ticket ? (
                 <Stack gap={6}>

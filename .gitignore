@@ -12,6 +12,7 @@ __pycache__/
 # Node / frontend
 node_modules/
 dist/
+dist-cdr/
 
 
 # Editors / OS

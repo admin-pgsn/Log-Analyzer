@@ -16,9 +16,9 @@ from sqlalchemy import func, select
 from app.auth.dependencies import CurrentUser
 from app.casemgmt import queries
 from app.casemgmt import schemas as s
-from app.casemgmt.access import get_family, is_super_admin
+from app.casemgmt.access import get_family, require_super_admin
 from app.casemgmt.api import Audit, Audited, DbSession, IdempotencyKeyHeader
-from app.casemgmt.errors import Forbidden, NotVisible
+from app.casemgmt.errors import NotVisible
 from app.casemgmt.governance import audit_chain, holds, jobs, reports, retention
 from app.casemgmt.idempotency import Once
 from app.casemgmt.models import AuditCheckpoint
@@ -31,8 +31,7 @@ Store = Annotated[EvidenceStore, Depends(get_evidence_store)]
 
 
 def _require_admin(user: User) -> None:
-    if not is_super_admin(user):
-        raise Forbidden("Only platform administrators can use the governance views")
+    require_super_admin(user, "Only platform administrators can use the governance views")
 
 
 # ---------------------------------------------------------------- signed PDF reports
