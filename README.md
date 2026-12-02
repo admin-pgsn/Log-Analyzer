@@ -15,16 +15,16 @@ xmlns="http://www.w3.org/TR/REC-html40">
   <o:Author>Pemmasani .</o:Author>
   <o:Template>Normal</o:Template>
   <o:LastAuthor>Pemmasani .</o:LastAuthor>
-  <o:Revision>2</o:Revision>
-  <o:TotalTime>0</o:TotalTime>
+  <o:Revision>3</o:Revision>
+  <o:TotalTime>8</o:TotalTime>
   <o:Created>2026-12-02T07:06:00Z</o:Created>
-  <o:LastSaved>2026-12-02T07:06:00Z</o:LastSaved>
+  <o:LastSaved>2026-12-02T07:14:00Z</o:LastSaved>
   <o:Pages>2</o:Pages>
-  <o:Words>961</o:Words>
-  <o:Characters>5480</o:Characters>
+  <o:Words>958</o:Words>
+  <o:Characters>5462</o:Characters>
   <o:Lines>45</o:Lines>
   <o:Paragraphs>12</o:Paragraphs>
-  <o:CharactersWithSpaces>6429</o:CharactersWithSpaces>
+  <o:CharactersWithSpaces>6408</o:CharactersWithSpaces>
   <o:Version>16.00</o:Version>
  </o:DocumentProperties>
  <o:OfficeDocumentSettings>
@@ -37,6 +37,7 @@ xmlns="http://www.w3.org/TR/REC-html40">
  <w:WordDocument>
   <w:View>Print</w:View>
   <w:SpellingState>Clean</w:SpellingState>
+  <w:GrammarState>Clean</w:GrammarState>
   <w:TrackMoves>false</w:TrackMoves>
   <w:TrackFormatting/>
   <w:ValidateAgainstSchemas/>
@@ -680,6 +681,9 @@ p.msonormal0, li.msonormal0, div.msonormal0
 span.SpellE
 	{mso-style-name:"";
 	mso-spl-e:yes;}
+span.GramE
+	{mso-style-name:"";
+	mso-gram-e:yes;}
 .MsoChpDefault
 	{mso-style-type:export-only;
 	mso-default-props:yes;
@@ -726,16 +730,15 @@ div.WordSection1
 
 <div class=WordSection1>
 
-<p class=MsoNormal><span style='mso-fareast-font-family:"Times New Roman"'>HEAD
-# Log-Analyzer ======= # Similar Case Search An AI-assisted tool that takes a
-new case document, searches a database of historical cases, and shows the most
-similar cases as cards. Each card opens a structured details page that explains
-why the case matched. Similarity scores show **relevance for review**. They do
-not mean two cases are legally equivalent. - Development data: [Indian Supreme
-Court Judgments](https://registry.opendata.aws/indian-supreme-court-judgments/)
-(CC-BY-4.0, <span class=SpellE>Dattam</span> Labs). See
-[docs/DATASET.md](docs/DATASET.md). - Roadmap:
-[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md): all steps (0b&#19;14)
+<p class=MsoNormal><span style='mso-fareast-font-family:"Times New Roman"'><span
+style='mso-spacerun:yes'>&nbsp;</span># Log-Analyzer ======= # Similar Case
+Search An AI-assisted tool that takes a new case document, searches a database
+of historical cases, and shows the most similar cases as cards. Each card opens
+a structured details page that explains why the case matched. Similarity scores
+show **relevance for review**. They do not mean two cases are legally
+equivalent. - Development data: [Indian Supreme Court <span class=GramE>Judgments](</span>https://registry.opendata.aws/indian-supreme-court-judgments/)
+(CC-BY-4.0, <span class=SpellE>Dattam</span> Labs). See [<span class=GramE>docs/DATASET.md](</span>docs/DATASET.md).
+- Roadmap: [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md): all steps (0b&#19;14)
 done - Step guides: [docs/steps/](docs/steps/) - **Installing and running it**
 (IT): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) - **Handover** (status,
 verification, decisions needed before real police records, limitations):
@@ -791,36 +794,37 @@ assistant). The database must already contain cases, e.g. from the steps above:
 --build # first build takes several minutes # open https://localhost:8443 (or
 https://127.0.0.1:8443); http://localhost:8080 redirects there ``` The browser
 warns about the certificate until it trusts Caddy's own certificate authority;
-see
-[docs/steps/14-2-https-and-hardening.md](docs/steps/14-2-https-and-hardening.md).
+see [<span class=GramE>docs/steps/14-2-https-and-hardening.md](</span>docs/steps/14-2-https-and-hardening.md).
 Check that it works (the password is read from the keyboard, not shown): ```<span
 class=SpellE>powershell</span> docker compose --profile app cp web:/data/caddy/<span
 class=SpellE>pki</span>/authorities/local/root.crt caddy-root.crt cd backend <span
-class=SpellE>uv</span> run python -m <span class=SpellE>scripts.smoke_test</span>
+class=SpellE>uv</span> run python -m <span class=SpellE><span class=GramE>scripts.smoke</span>_test</span>
 --<span class=SpellE>url</span> https://localhost:8443 --ca-file
 ..\caddy-root.crt --username analyst ``` **The web interface for development**
 (Step 11). In a second terminal: ```<span class=SpellE>powershell</span> cd
 frontend <span class=SpellE>npm</span> install # first time only <span
 class=SpellE>npm</span> run dev # then open http://localhost:5173 (or
 http://127.0.0.1:5173); the backend must be running too ``` Screenshots of
-every page: [docs/images/](docs/images/). **The case assistant** (Step 13). On
-any case's details page, **Ask the case assistant** answers questions using
-only that case's records, citing them as [S1], [S2]b&amp; It needs Ollama
-running with the model installed once (about 2.5 GB): ```<span class=SpellE>powershell</span>
-<span class=SpellE>ollama</span> pull qwen3:4b-instruct-2507-q4_K_M ```
-Everything runs on this computer. Without a graphics card an answer takes about
-2b&#19;4 minutes. If Ollama isn't running, the assistant says so; everything
-else keeps working. **Logging in.** Every data endpoint needs a login (Step
-10). Create a user: ```<span class=SpellE>powershell</span> <span class=SpellE>uv</span>
-run python -m <span class=SpellE>scripts.create_user</span> <span class=SpellE>alice</span>
---role analyst --clearance restricted ``` Development accounts `admin`,
-`analyst` and `viewer` already exist on this machine; their passwords are in
-`.dev-credentials.txt` (git-ignored). In the API docs, click **Authorize** and
-log in. Try the API in the browser at http://127.0.0.1:8000/docs: - `GET /<span
-class=SpellE>api</span>/cases`: list cases (filters: `<span class=SpellE>year_from</span>`,
-`<span class=SpellE>year_to</span>`, `outcome`, `<span class=SpellE>source_system</span>`)
-- `GET /<span class=SpellE>api</span>/cases/{<span class=SpellE>display_id</span>}`:
-full case details, including cited provisions - `POST /<span class=SpellE>api</span>/cases/{<span
+every page: [docs/images<span class=GramE>/](</span>docs/images/). **The case
+assistant** (Step 13). On any case's details page, **Ask the case assistant**
+answers questions using only that case's records, citing them as [S1], [S<span
+class=GramE>2]b</span>&amp; It needs Ollama running with the model installed
+once (about 2.5 GB): ```<span class=SpellE>powershell</span> <span
+class=SpellE>ollama</span> pull qwen3:4b-instruct-2507-q4_K_M ``` Everything
+runs on this computer. Without a graphics card an answer takes about 2b&#19;4
+minutes. If Ollama isn't running, the assistant says so; everything else keeps
+working. **Logging in.** Every data endpoint needs a login (Step 10). Create a
+user: ```<span class=SpellE>powershell</span> <span class=SpellE>uv</span> run
+python -m <span class=SpellE><span class=GramE>scripts.create</span>_user</span>
+<span class=SpellE>alice</span> --role analyst --clearance restricted ``` Development
+accounts `admin`, `analyst` and `viewer` already exist on this machine; their
+passwords are in <span class=GramE>`.dev-credentials.txt</span>` (git-ignored).
+In the API docs, click **Authorize** and log in. Try the API in the browser at
+http://127.0.0.1:8000/docs: - `GET /<span class=SpellE>api</span>/cases`: list
+cases (filters: `<span class=SpellE>year_from</span>`, `<span class=SpellE>year_to</span>`,
+`outcome`, `<span class=SpellE>source_system</span>`) - `GET /<span
+class=SpellE>api</span>/cases/{<span class=SpellE>display_id</span>}`: full
+case details, including cited provisions - `POST /<span class=SpellE>api</span>/cases/{<span
 class=SpellE>display_id</span>}/explain`: why a case matched a search
 (`{&quot;query&quot;: &quot;...&quot;}`) - `POST /<span class=SpellE>api</span>/cases/{<span
 class=SpellE>display_id</span>}/chat`: ask the case assistant
@@ -832,10 +836,10 @@ with matched passage pairs and differences - `GET /<span class=SpellE>api</span>
 class=SpellE>display_id</span>}/similar`: cases similar to an existing case -
 `DELETE /<span class=SpellE>api</span>/uploads/{id}`: remove an upload and
 everything derived from it - `POST /<span class=SpellE>api</span>/search`:
-hybrid keyword + meaning-based search, e.g. `{&quot;query&quot;: &quot;illegal
-building ordered to be pulled down&quot;}` (add `&quot;mode&quot;:
-&quot;keyword&quot;` or `&quot;semantic&quot;` to compare) <span
-style='mso-spacerun:yes'>&nbsp;</span>75472c0 (final) <o:p></o:p></span></p>
+hybrid keyword + meaning-based search, e.g. <span class=GramE>`{</span>&quot;query&quot;:
+&quot;illegal building ordered to be pulled down<span class=GramE>&quot;}`</span>
+(add `&quot;mode&quot;: &quot;keyword&quot;` or `&quot;semantic&quot;` to
+compare) <o:p></o:p></span></p>
 
 </div>
 
