@@ -30,7 +30,7 @@ def build_engine(settings: Settings, *, pooled: bool = True, url: URL | None = N
         "application_name": APPLICATION_NAME,
         # timestamptz values come back in UTC regardless of the server's TimeZone setting,
         # so API timestamps are consistent (e.g. timestamp_utc is rendered with "Z").
-        "options": "-c TimeZone=UTC",
+        "options": "-c TimeZone=UTC" + (f" {settings.db_options}" if settings.db_options else ""),
     }
     if not pooled:
         return create_engine(

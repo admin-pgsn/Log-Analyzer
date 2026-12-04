@@ -51,14 +51,15 @@ def validate_configuration() -> None:
     if (host, port, env.require("AUDIT_DB_NAME")) == (
         env.getenv("DB_HOST", "localhost"), env.getenv("DB_PORT", "5433"), env.getenv("DB_NAME", "cdr_investigation")
     ):
-        # Same database. Allowed only when the host names the two schemas and they differ (single-database deployment:
-        # the audit store is the schema AUDIT_DB_SCHEMA, written by its own INSERT-only login, closed to every other login;
-        # the CDR data is the schema DB_SCHEMA). Without both names, or with equal ones, it still fails closed.
+        # Same database. Allowed only when the host names the schema of each (single-database deployment). They may be the
+        # one CDR schema ("cdr"): the audit store is then its own tables of that schema (audit_events, analysis_custody_events,
+        # number_label_events), which hold no CDR data and which no login may update or delete from; the login that reads the
+        # CDR data cannot rewrite them. Without both names it still fails closed.
         audit_schema, data_schema = env.getenv("AUDIT_DB_SCHEMA", "").strip(), env.getenv("DB_SCHEMA", "").strip()
-        if not audit_schema or not data_schema or audit_schema == data_schema:
+        if not audit_schema or not data_schema:
             raise ConfigurationError(
-                "The audit store must not be the database that holds the CDR view, nor (in a shared database) its schema: "
-                "set AUDIT_DB_SCHEMA and DB_SCHEMA to two different schemas."
+                "The audit store must not be the database that holds the CDR view unless the host names the schema of each: "
+                "set AUDIT_DB_SCHEMA and DB_SCHEMA."
             )
 
 
@@ -71,6 +72,7 @@ def _connect_once() -> psycopg.Connection:
         password=env.require("AUDIT_DB_PASSWORD"),
         connect_timeout=int(env.getenv("AUDIT_DB_CONNECT_TIMEOUT", str(DEFAULT_CONNECT_TIMEOUT))),
         sslmode=env.getenv("DB_SSLMODE", "prefer"),
+        options=env.getenv("AUDIT_DB_OPTIONS") or None,
     )
 
 
@@ -114,6 +116,7 @@ def _audit_kwargs() -> dict:
         password=env.require("AUDIT_DB_PASSWORD"),
         connect_timeout=int(env.getenv("AUDIT_DB_CONNECT_TIMEOUT", str(DEFAULT_CONNECT_TIMEOUT))),
         sslmode=env.getenv("DB_SSLMODE", "prefer"),
+        options=env.getenv("AUDIT_DB_OPTIONS") or None,
     )
 
 

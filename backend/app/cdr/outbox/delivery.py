@@ -165,7 +165,7 @@ class Claim:
             occurred_at=str(self.payload.get("occurred_at", "")),
             payload=self.payload,
             payload_sha256=self.payload_sha256,
-            source_ref=f"cdr_d3.d3_event_outbox/{self.outbox_id}",
+            source_ref=f"cdr.d3_event_outbox/{self.outbox_id}",
         )
 
 
@@ -188,12 +188,12 @@ def escape_like(prefix: str) -> str:
 
 _CANDIDATES_SQL = """
 SELECT o.outbox_id, o.status, o.attempts, o.attempts_at_replay
-FROM cdr_d3.d3_event_outbox o
+FROM cdr.d3_event_outbox o
 WHERE ((o.status IN ('pending', 'retrying') AND o.next_attempt_at <= now())
        OR (o.status = 'processing' AND o.lease_expires_at < now()))
   AND (CAST(:prefix AS text) IS NULL OR o.aggregate_key LIKE CAST(:prefix AS text) ESCAPE '\\')
   AND NOT EXISTS (
-      SELECT 1 FROM cdr_d3.d3_event_outbox p
+      SELECT 1 FROM cdr.d3_event_outbox p
       WHERE p.aggregate_key = o.aggregate_key AND p.event_kind = o.event_kind
         AND p.sequence_no < o.sequence_no AND p.status <> 'delivered')
 ORDER BY o.next_attempt_at, o.outbox_id
@@ -202,7 +202,7 @@ FOR UPDATE OF o SKIP LOCKED
 """
 
 _CLAIM_SQL = """
-UPDATE cdr_d3.d3_event_outbox
+UPDATE cdr.d3_event_outbox
 SET status = 'processing', lease_owner = :worker, lease_token = :token,
     lease_expires_at = now() + make_interval(secs => :lease),
     attempts = attempts + 1, last_attempt_at = now()
@@ -213,28 +213,28 @@ RETURNING outbox_id, event_id, event_kind, aggregate_key, sequence_no, payload,
 
 # Completion statements are fenced: they only match while we still hold the lease.
 _DELIVERED_SQL = (
-    "UPDATE cdr_d3.d3_event_outbox SET status = 'delivered', receipt_id = :rid,"
+    "UPDATE cdr.d3_event_outbox SET status = 'delivered', receipt_id = :rid,"
     " delivered_at = now(), lease_owner = NULL, lease_token = NULL, lease_expires_at = NULL"
     " WHERE outbox_id = :id AND status = 'processing' AND lease_token = :token"
 )
 _DEAD_LETTER_SQL = (
-    "UPDATE cdr_d3.d3_event_outbox SET status = 'dead_letter', lease_owner = NULL,"
+    "UPDATE cdr.d3_event_outbox SET status = 'dead_letter', lease_owner = NULL,"
     " lease_token = NULL, lease_expires_at = NULL, last_error = :detail, last_error_code = :code"
     " WHERE outbox_id = :id AND status = 'processing' AND lease_token = :token"
 )
 _RETRY_SQL = (
-    "UPDATE cdr_d3.d3_event_outbox SET status = 'retrying', lease_owner = NULL,"
+    "UPDATE cdr.d3_event_outbox SET status = 'retrying', lease_owner = NULL,"
     " lease_token = NULL, lease_expires_at = NULL, last_error = :detail, last_error_code = :code,"
     " next_attempt_at = now() + make_interval(secs => :delay)"
     " WHERE outbox_id = :id AND status = 'processing' AND lease_token = :token"
 )
 _EXPIRED_DEAD_LETTER_SQL = (
-    "UPDATE cdr_d3.d3_event_outbox SET status = 'dead_letter', lease_owner = NULL,"
+    "UPDATE cdr.d3_event_outbox SET status = 'dead_letter', lease_owner = NULL,"
     " lease_token = NULL, lease_expires_at = NULL, last_error_code = :code, last_error = :detail"
     " WHERE outbox_id = :id AND status = 'processing' RETURNING event_id, attempts"
 )
 _REPLAY_SQL = (
-    "UPDATE cdr_d3.d3_event_outbox SET status = 'pending', attempts_at_replay = attempts,"
+    "UPDATE cdr.d3_event_outbox SET status = 'pending', attempts_at_replay = attempts,"
     " next_attempt_at = now() WHERE outbox_id = :id AND status = 'dead_letter'"
 )
 

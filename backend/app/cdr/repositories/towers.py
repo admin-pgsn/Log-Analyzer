@@ -240,6 +240,6 @@ def batch_errors(session: Session, batch_id: uuid.UUID) -> list[TowerImportError
 
 def versions_of_batch(session: Session, batch_id: uuid.UUID) -> int:
     return session.scalar(
-        text("SELECT count(*) FROM cdr_d3.cell_tower_version WHERE batch_id = :b"),
+        text("SELECT count(*) FROM cdr.cell_tower_version WHERE batch_id = :b"),
         {"b": batch_id},
     )

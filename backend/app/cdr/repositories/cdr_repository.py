@@ -25,7 +25,7 @@ original display values. Times: ``event_timestamp`` (UTC instant) is authoritati
 
 Record source (S5-B): ``CDR_SOURCE=legacy_table`` (default; Developer 2's own ``cdr_records``
 table, legacy / development-only) or ``CDR_SOURCE=c01_view`` (Developer 1's read-only
-``cdr_contract.cdr_records_v1`` view, contract ``c01.v1``). In view mode the view is wrapped in
+``cdr.cdr_records_v1`` view, contract ``c01.v1``). In view mode the view is wrapped in
 a subquery aliased ``r`` that exposes Developer 2's column names, so the queries below are
 unchanged; see :data:`VIEW_RELATION_SQL` for the field mapping. Rows with a NULL UTC start or
 ``date_range_status = 'out_of_range'`` are excluded (never guessed) and can be counted with
@@ -48,7 +48,7 @@ SOURCE_LEGACY = "legacy_table"
 SOURCE_VIEW = "c01_view"
 SOURCES = (SOURCE_LEGACY, SOURCE_VIEW)
 CONTRACT_VERSION = "c01.v1"
-VIEW_NAME = "cdr_contract.cdr_records_v1"  # Developer 1 owns it; Developer 2 only SELECTs
+VIEW_NAME = "cdr.cdr_records_v1"  # Developer 1 owns it; Developer 2 only SELECTs
 
 # c01.v1 view -> Developer 2 record columns (CONTRACT_MATRIX section 3). No placeholders: all
 # user input is bound as parameters by the callers. record_id and the UUID ids are cast to text.

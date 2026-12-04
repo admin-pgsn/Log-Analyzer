@@ -89,7 +89,7 @@ class TowerImportBatch(Base):
     __tablename__ = "tower_import_batch"
 
     batch_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
-    file_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cdr_d3.d3_file_object.file_id"))
+    file_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cdr.d3_file_object.file_id"))
     source_type: Mapped[str] = mapped_column(String(24))
     source_reference: Mapped[str | None] = mapped_column(String(255))
     operator_code: Mapped[str | None] = mapped_column(String(16))
@@ -99,7 +99,7 @@ class TowerImportBatch(Base):
         String(24), server_default=TowerBatchStatus.AWAITING_RELEASE.value
     )
     duplicate_of_batch_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("cdr_d3.tower_import_batch.batch_id")
+        Uuid, ForeignKey("cdr.tower_import_batch.batch_id")
     )
     count_total: Mapped[int] = mapped_column(Integer, server_default="0")
     count_accepted: Mapped[int] = mapped_column(Integer, server_default="0")
@@ -124,7 +124,7 @@ class TowerImportError(Base):
 
     error_id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     batch_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("cdr_d3.tower_import_batch.batch_id")
+        Uuid, ForeignKey("cdr.tower_import_batch.batch_id")
     )
     row_number: Mapped[int] = mapped_column(Integer)
     field_name: Mapped[str] = mapped_column(String(64))
@@ -180,7 +180,7 @@ class CellTowerVersion(Base):
     batch_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     source_row_number: Mapped[int | None] = mapped_column(Integer)
     source_file_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("cdr_d3.d3_file_object.file_id")
+        Uuid, ForeignKey("cdr.d3_file_object.file_id")
     )
     cell_attribution: Mapped[str] = mapped_column(String(8), server_default="unknown")
     verification_status: Mapped[str] = mapped_column(
@@ -206,11 +206,11 @@ class CellTowerVersion(Base):
         # version; batch_id/source_file_id both NULL or a batch and exactly its file.
         ForeignKeyConstraint(
             ["supersedes_version_id", "logical_key"],
-            ["cdr_d3.cell_tower_version.tower_version_id", "cdr_d3.cell_tower_version.logical_key"],
+            ["cdr.cell_tower_version.tower_version_id", "cdr.cell_tower_version.logical_key"],
         ),
         ForeignKeyConstraint(
             ["batch_id", "source_file_id"],
-            ["cdr_d3.tower_import_batch.batch_id", "cdr_d3.tower_import_batch.file_id"],
+            ["cdr.tower_import_batch.batch_id", "cdr.tower_import_batch.file_id"],
             match="FULL",
         ),
         Index("ix_cell_tower_version_location", "location", postgresql_using="gist"),
@@ -233,7 +233,7 @@ class CellTowerVerificationLog(Base):
 
     log_id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     tower_version_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("cdr_d3.cell_tower_version.tower_version_id")
+        Uuid, ForeignKey("cdr.cell_tower_version.tower_version_id")
     )
     old_status: Mapped[str] = mapped_column(String(16))
     new_status: Mapped[str] = mapped_column(String(16))

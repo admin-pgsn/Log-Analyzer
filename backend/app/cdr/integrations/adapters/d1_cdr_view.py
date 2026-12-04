@@ -60,9 +60,9 @@ ENTITY_SCHEMA_VERSION = "c01.v1"
 FILTERS = frozenset({"time_range", "entities", "event_types", "include_unknown_attribution"})
 
 # PROPOSED view name and query (CONTRACT_MATRIX section 2). NOT executed in IB-1.
-VIEW_NAME = "cdr_contract.cdr_records_v1"
+VIEW_NAME = "cdr.cdr_records_v1"
 VIEW_QUERY_SQL = (
-    "SELECT * FROM cdr_contract.cdr_records_v1 "
+    "SELECT * FROM cdr.cdr_records_v1 "
     "WHERE case_id = %(case_id)s "
     "ORDER BY event_start_utc NULLS FIRST, record_id"
 )

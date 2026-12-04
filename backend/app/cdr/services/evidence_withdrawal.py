@@ -57,9 +57,11 @@ def ensure_tables() -> None:
         if _ready:
             return
         with _engine().begin() as conn:
-            conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('evidence_withdrawal_ddl'))"))
-            for statement in _DDL:
-                conn.execute(text(statement))
+            # A table that already exists needs no DDL (a login that does not own the schema may not run it).
+            if not conn.execute(text("SELECT to_regclass('evidence_withdrawal') IS NOT NULL")).scalar():
+                conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('evidence_withdrawal_ddl'))"))
+                for statement in _DDL:
+                    conn.execute(text(statement))
         _ready = True
 
 

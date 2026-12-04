@@ -73,9 +73,9 @@ SUPPORTED_MAJORS: dict[str, frozenset[int]] = {
     # CDR records (C-01): v0 = legacy D3-only SAMPLE format; v1 = shared contract agreed for
     # IB-1 (Developer 1 view). The dev1_db_view adapter itself accepts v1 only.
     "c01": frozenset({0, 1}),
-    "c04": frozenset({0, 1}),  # evidence (C-04); v1 = D1 view cdr_contract.source_files_v1 (C-06)
+    "c04": frozenset({0, 1}),  # evidence (C-04); v1 = D1 view cdr.source_files_v1 (C-06)
     "c05": frozenset({0}),  # audit query (C-05)
-    "c06": frozenset({0, 1}),  # custody query (C-06); v1 = D1 view cdr_contract.custody_events_v1
+    "c06": frozenset({0, 1}),  # custody query (C-06); v1 = D1 view cdr.custody_events_v1
     "c07": frozenset({0}),  # findings (C-07)
 }
 MAX_JSON_FIELD_BYTES = 256 * 1024

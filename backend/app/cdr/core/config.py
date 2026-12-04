@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     db_user: str = "cdr_app"
     db_password: SecretStr
     db_sslmode: SslMode = "prefer"
+    db_options: str | None = None  # libpq options, e.g. "-c search_path=cdr" (one login for the whole application)
     db_connect_timeout: int = Field(default=5, ge=1, description="Seconds")
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=10, ge=0)
@@ -341,12 +342,14 @@ def settings_from_application(app_settings: "ApplicationSettings") -> Settings:
 
     profile = deployment.profile(app_settings)
     data = app_settings.cdr_root_data
+    db_user, db_password = deployment.login(app_settings, DB_LOGIN)
     return Settings(
         db_host=deployment.host(app_settings),
         db_port=deployment.port(app_settings),
         db_name=deployment.database(app_settings, "import"),
-        db_user=DB_LOGIN,
-        db_password=deployment.login_password(app_settings, DB_LOGIN),
+        db_user=db_user,
+        db_password=db_password,
+        db_options=deployment.pg_options(DB_LOGIN),
         db_sslmode=deployment.sslmode(),
         auth_mode="session",
         evidence_storage_dir=data / "d1-evidence",

@@ -155,7 +155,13 @@ class Settings(BaseSettings):
         )
 
     def database_url(self) -> URL:
-        """Runtime (least-privilege) application connection."""
+        """Runtime (least-privilege) application connection. With one login for the whole application (KH_DB_USER and
+        KH_DB_PASSWORD set) that login is used, with the search_path IPDR's own login has (see app/ipdr/db.py)."""
+        import os
+
+        user, password = os.environ.get("KH_DB_USER", "").strip(), os.environ.get("KH_DB_PASSWORD", "")
+        if user and password:
+            return self._url(user, password)
         return self._url(self.DB_APP_USER, self.DB_APP_PASSWORD.get_secret_value())
 
     def jwt_secret(self) -> str:

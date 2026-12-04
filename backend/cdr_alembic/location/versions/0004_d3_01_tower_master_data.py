@@ -5,7 +5,7 @@ Plan section 5.4. Owner decisions 2026-11-08:
 * DR-09 APPROVED: no overlapping validity per logical tower, enforced by
   ``EXCLUDE USING gist (logical_key WITH =, validity WITH &&)``. ``btree_gist`` is a trusted
   extension; it is created by the migration role ``d3_owner`` (no superuser) in schema
-  ``cdr_d3`` (``d3_owner`` has no CREATE on ``public``).
+  ``cdr`` (``d3_owner`` has no CREATE on ``public``).
 * DR-02 APPROVED: ``location`` is raw SQL ``geography(Point,4326)`` (PostGIS in ``public``);
   no GeoAlchemy2.
 
@@ -58,7 +58,7 @@ BATCH_TERMINAL = (
 BATCH_STATUSES = "'awaiting_release', 'validating', 'processing', " + BATCH_TERMINAL
 
 CREATE_TABLES_SQL = f"""
-CREATE TABLE cdr_d3.tower_import_batch (
+CREATE TABLE cdr.tower_import_batch (
     batch_id uuid NOT NULL,
     file_id uuid NOT NULL,
     source_type varchar(24) NOT NULL,
@@ -81,9 +81,9 @@ CREATE TABLE cdr_d3.tower_import_batch (
     completed_at timestamptz,
     CONSTRAINT pk_tower_import_batch PRIMARY KEY (batch_id),
     CONSTRAINT fk_tower_import_batch_file_id_d3_file_object
-        FOREIGN KEY (file_id) REFERENCES cdr_d3.d3_file_object (file_id),
+        FOREIGN KEY (file_id) REFERENCES cdr.d3_file_object (file_id),
     CONSTRAINT fk_tower_import_batch_duplicate_of_batch_id_tower_import_batch
-        FOREIGN KEY (duplicate_of_batch_id) REFERENCES cdr_d3.tower_import_batch (batch_id),
+        FOREIGN KEY (duplicate_of_batch_id) REFERENCES cdr.tower_import_batch (batch_id),
     CONSTRAINT ck_tower_import_batch_source_type_valid
         CHECK (source_type IN ('operator_list', 'regulator', 'field_survey', 'manual')),
     CONSTRAINT ck_tower_import_batch_status_valid CHECK (status IN ({BATCH_STATUSES})),
@@ -101,9 +101,9 @@ CREATE TABLE cdr_d3.tower_import_batch (
         CHECK (duplicate_of_batch_id IS DISTINCT FROM batch_id),
     CONSTRAINT uq_tower_import_batch_batch_id_file_id UNIQUE (batch_id, file_id)
 );
-CREATE INDEX ix_tower_import_batch_file_id ON cdr_d3.tower_import_batch (file_id);
+CREATE INDEX ix_tower_import_batch_file_id ON cdr.tower_import_batch (file_id);
 
-CREATE TABLE cdr_d3.tower_import_error (
+CREATE TABLE cdr.tower_import_error (
     error_id bigint GENERATED ALWAYS AS IDENTITY,
     batch_id uuid NOT NULL,
     row_number integer NOT NULL,
@@ -115,14 +115,14 @@ CREATE TABLE cdr_d3.tower_import_error (
     recorded_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT pk_tower_import_error PRIMARY KEY (error_id),
     CONSTRAINT fk_tower_import_error_batch_id_tower_import_batch
-        FOREIGN KEY (batch_id) REFERENCES cdr_d3.tower_import_batch (batch_id),
+        FOREIGN KEY (batch_id) REFERENCES cdr.tower_import_batch (batch_id),
     CONSTRAINT ck_tower_import_error_severity_valid CHECK (severity IN ('error', 'warning')),
     CONSTRAINT ck_tower_import_error_row_number_positive CHECK (row_number >= 1)
 );
 CREATE INDEX ix_tower_import_error_batch_id_row_number
-    ON cdr_d3.tower_import_error (batch_id, row_number);
+    ON cdr.tower_import_error (batch_id, row_number);
 
-CREATE TABLE cdr_d3.cell_tower_version (
+CREATE TABLE cdr.cell_tower_version (
     tower_version_id uuid NOT NULL,
     logical_key varchar(96) NOT NULL,
     network_generation varchar(2) NOT NULL,
@@ -177,13 +177,13 @@ CREATE TABLE cdr_d3.cell_tower_version (
     -- batch_id and source_file_id: both NULL, or a batch and exactly that batch's file.
     CONSTRAINT fk_cell_tower_version_batch_id_tower_import_batch
         FOREIGN KEY (batch_id, source_file_id)
-        REFERENCES cdr_d3.tower_import_batch (batch_id, file_id) MATCH FULL,
+        REFERENCES cdr.tower_import_batch (batch_id, file_id) MATCH FULL,
     CONSTRAINT fk_cell_tower_version_source_file_id_d3_file_object
-        FOREIGN KEY (source_file_id) REFERENCES cdr_d3.d3_file_object (file_id),
+        FOREIGN KEY (source_file_id) REFERENCES cdr.d3_file_object (file_id),
     -- A superseded version belongs to the same logical tower.
     CONSTRAINT fk_cell_tower_version_supersedes_version_id_cell_tower_version
         FOREIGN KEY (supersedes_version_id, logical_key)
-        REFERENCES cdr_d3.cell_tower_version (tower_version_id, logical_key),
+        REFERENCES cdr.cell_tower_version (tower_version_id, logical_key),
     -- DR-09: no overlapping validity for one logical tower.
     CONSTRAINT xc_cell_tower_version_no_overlap
         EXCLUDE USING gist (logical_key WITH =, validity WITH &&),
@@ -252,17 +252,17 @@ CREATE TABLE cdr_d3.cell_tower_version (
         CHECK (source_row_number IS NULL OR source_row_number >= 1)
 );
 CREATE INDEX ix_cell_tower_version_location
-    ON cdr_d3.cell_tower_version USING gist (location);
+    ON cdr.cell_tower_version USING gist (location);
 CREATE INDEX ix_cell_tower_version_mcc_mnc_network_generation_cell_identity
-    ON cdr_d3.cell_tower_version (mcc, mnc, network_generation, cell_identity);
+    ON cdr.cell_tower_version (mcc, mnc, network_generation, cell_identity);
 CREATE INDEX ix_cell_tower_version_operator_code_site_id
-    ON cdr_d3.cell_tower_version (operator_code, site_id);
-CREATE INDEX ix_cell_tower_version_district ON cdr_d3.cell_tower_version (district);
+    ON cdr.cell_tower_version (operator_code, site_id);
+CREATE INDEX ix_cell_tower_version_district ON cdr.cell_tower_version (district);
 CREATE INDEX ix_cell_tower_version_verification_status
-    ON cdr_d3.cell_tower_version (verification_status);
-CREATE INDEX ix_cell_tower_version_batch_id ON cdr_d3.cell_tower_version (batch_id);
+    ON cdr.cell_tower_version (verification_status);
+CREATE INDEX ix_cell_tower_version_batch_id ON cdr.cell_tower_version (batch_id);
 
-CREATE TABLE cdr_d3.cell_tower_verification_log (
+CREATE TABLE cdr.cell_tower_verification_log (
     log_id bigint GENERATED ALWAYS AS IDENTITY,
     tower_version_id uuid NOT NULL,
     old_status varchar(16) NOT NULL,
@@ -272,18 +272,18 @@ CREATE TABLE cdr_d3.cell_tower_verification_log (
     recorded_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT pk_cell_tower_verification_log PRIMARY KEY (log_id),
     CONSTRAINT fk_cell_tower_verification_log_tower_version_id_cell_tower_version
-        FOREIGN KEY (tower_version_id) REFERENCES cdr_d3.cell_tower_version (tower_version_id),
+        FOREIGN KEY (tower_version_id) REFERENCES cdr.cell_tower_version (tower_version_id),
     CONSTRAINT ck_cell_tower_verification_log_status_valid CHECK (
         old_status IN ('unverified', 'verified', 'disputed', 'retired')
         AND new_status IN ('unverified', 'verified', 'disputed', 'retired'))
 );
 CREATE INDEX ix_cell_tower_verification_log_tower_version_id
-    ON cdr_d3.cell_tower_verification_log (tower_version_id);
+    ON cdr.cell_tower_verification_log (tower_version_id);
 """
 
 # Only module constants are interpolated (no external input).
 GUARDS_SQL = f"""
-CREATE FUNCTION cdr_d3.tower_import_batch_guard() RETURNS trigger
+CREATE FUNCTION cdr.tower_import_batch_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
@@ -324,7 +324,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.tower_append_only_guard() RETURNS trigger
+CREATE FUNCTION cdr.tower_append_only_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'D3_IMMUTABLE: %.% is append-only (% not allowed)',
@@ -332,7 +332,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.cell_tower_version_guard() RETURNS trigger
+CREATE FUNCTION cdr.cell_tower_version_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
     mutable text[] := ARRAY['valid_to', 'validity', 'verification_status', 'verified_by',
@@ -371,13 +371,13 @@ END;
 $$;
 
 -- Runs with the owner's rights so d3_app never needs (and has no) INSERT on the log.
-CREATE FUNCTION cdr_d3.cell_tower_verification_log_writer() RETURNS trigger
+CREATE FUNCTION cdr.cell_tower_verification_log_writer() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
     IF NEW.verification_status IS DISTINCT FROM OLD.verification_status
        OR NEW.verified_by IS DISTINCT FROM OLD.verified_by
        OR NEW.verification_note IS DISTINCT FROM OLD.verification_note THEN
-        INSERT INTO cdr_d3.cell_tower_verification_log
+        INSERT INTO cdr.cell_tower_verification_log
             (tower_version_id, old_status, new_status, note, actor)
         VALUES (NEW.tower_version_id, OLD.verification_status, NEW.verification_status,
                 NEW.verification_note, NEW.verified_by);
@@ -385,21 +385,21 @@ BEGIN
     RETURN NULL;
 END;
 $$;
-REVOKE ALL ON FUNCTION cdr_d3.cell_tower_verification_log_writer() FROM PUBLIC;
+REVOKE ALL ON FUNCTION cdr.cell_tower_verification_log_writer() FROM PUBLIC;
 
 CREATE TRIGGER trg_tower_import_batch_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.tower_import_batch FOR EACH ROW EXECUTE FUNCTION cdr_d3.tower_import_batch_guard();
+    ON cdr.tower_import_batch FOR EACH ROW EXECUTE FUNCTION cdr.tower_import_batch_guard();
 CREATE TRIGGER trg_tower_import_error_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.tower_import_error FOR EACH ROW EXECUTE FUNCTION cdr_d3.tower_append_only_guard();
+    ON cdr.tower_import_error FOR EACH ROW EXECUTE FUNCTION cdr.tower_append_only_guard();
 CREATE TRIGGER trg_cell_tower_version_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.cell_tower_version FOR EACH ROW EXECUTE FUNCTION cdr_d3.cell_tower_version_guard();
+    ON cdr.cell_tower_version FOR EACH ROW EXECUTE FUNCTION cdr.cell_tower_version_guard();
 CREATE TRIGGER trg_cell_tower_version_verification_log AFTER UPDATE
-    ON cdr_d3.cell_tower_version FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.cell_tower_verification_log_writer();
+    ON cdr.cell_tower_version FOR EACH ROW
+    EXECUTE FUNCTION cdr.cell_tower_verification_log_writer();
 CREATE TRIGGER trg_cell_tower_verification_log_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.cell_tower_verification_log FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.tower_append_only_guard();
-CREATE FUNCTION cdr_d3.tower_import_batch_insert_guard() RETURNS trigger
+    ON cdr.cell_tower_verification_log FOR EACH ROW
+    EXECUTE FUNCTION cdr.tower_append_only_guard();
+CREATE FUNCTION cdr.tower_import_batch_insert_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.status IS DISTINCT FROM 'awaiting_release'
@@ -410,7 +410,7 @@ BEGIN
        OR NEW.count_closed_versions <> 0 OR NEW.count_unchanged <> 0 THEN
         RAISE EXCEPTION 'D3_INVALID_INSERT: a tower import batch must start as awaiting_release';
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM cdr_d3.d3_file_object f
+    IF NOT EXISTS (SELECT 1 FROM cdr.d3_file_object f
                    WHERE f.file_id = NEW.file_id AND f.purpose = 'tower_source') THEN
         RAISE EXCEPTION 'D3_INVALID_INSERT: a tower import batch needs a tower_source file';
     END IF;
@@ -419,7 +419,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.cell_tower_version_insert_guard() RETURNS trigger
+CREATE FUNCTION cdr.cell_tower_version_insert_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.verification_status IS DISTINCT FROM 'unverified'
@@ -433,7 +433,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.tower_set_recorded_at() RETURNS trigger
+CREATE FUNCTION cdr.tower_set_recorded_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW.recorded_at := now();
@@ -442,16 +442,16 @@ END;
 $$;
 
 CREATE TRIGGER trg_tower_import_batch_insert_guard BEFORE INSERT
-    ON cdr_d3.tower_import_batch FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.tower_import_batch_insert_guard();
+    ON cdr.tower_import_batch FOR EACH ROW
+    EXECUTE FUNCTION cdr.tower_import_batch_insert_guard();
 CREATE TRIGGER trg_cell_tower_version_insert_guard BEFORE INSERT
-    ON cdr_d3.cell_tower_version FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.cell_tower_version_insert_guard();
+    ON cdr.cell_tower_version FOR EACH ROW
+    EXECUTE FUNCTION cdr.cell_tower_version_insert_guard();
 CREATE TRIGGER trg_tower_import_error_recorded_at BEFORE INSERT
-    ON cdr_d3.tower_import_error FOR EACH ROW EXECUTE FUNCTION cdr_d3.tower_set_recorded_at();
+    ON cdr.tower_import_error FOR EACH ROW EXECUTE FUNCTION cdr.tower_set_recorded_at();
 CREATE TRIGGER trg_cell_tower_verification_log_recorded_at BEFORE INSERT
-    ON cdr_d3.cell_tower_verification_log FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.tower_set_recorded_at();
+    ON cdr.cell_tower_verification_log FOR EACH ROW
+    EXECUTE FUNCTION cdr.tower_set_recorded_at();
 """  # noqa: S608
 
 TABLES = (
@@ -462,34 +462,34 @@ TABLES = (
 )
 
 GRANTS_SQL = f"""
-REVOKE ALL ON cdr_d3.tower_import_batch, cdr_d3.tower_import_error, cdr_d3.cell_tower_version,
-    cdr_d3.cell_tower_verification_log FROM PUBLIC, {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.tower_import_batch TO {APP_ROLE};
+REVOKE ALL ON cdr.tower_import_batch, cdr.tower_import_error, cdr.cell_tower_version,
+    cdr.cell_tower_verification_log FROM PUBLIC, {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.tower_import_batch TO {APP_ROLE};
 GRANT UPDATE (status, duplicate_of_batch_id, count_total, count_accepted, count_rejected,
     count_warnings, count_new_versions, count_closed_versions, count_unchanged, failure_reason)
-    ON cdr_d3.tower_import_batch TO {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.tower_import_error TO {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.cell_tower_version TO {APP_ROLE};
+    ON cdr.tower_import_batch TO {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.tower_import_error TO {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.cell_tower_version TO {APP_ROLE};
 GRANT UPDATE (valid_to, verification_status, verified_by, verification_note)
-    ON cdr_d3.cell_tower_version TO {APP_ROLE};
-GRANT SELECT ON cdr_d3.cell_tower_verification_log TO {APP_ROLE};
+    ON cdr.cell_tower_version TO {APP_ROLE};
+GRANT SELECT ON cdr.cell_tower_verification_log TO {APP_ROLE};
 """
 
 DATA_SQL = (
-    "SELECT (SELECT count(*) FROM cdr_d3.tower_import_batch)"
-    " + (SELECT count(*) FROM cdr_d3.cell_tower_version)"
+    "SELECT (SELECT count(*) FROM cdr.tower_import_batch)"
+    " + (SELECT count(*) FROM cdr.cell_tower_version)"
 )
 
 
 def upgrade() -> None:
     # DR-09: trusted extension, created by d3_owner (no superuser) in the D3 schema.
-    op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA cdr_d3")
+    op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA cdr")
     op.execute(CREATE_TABLES_SQL)
     op.execute(GUARDS_SQL)
     for table in TABLES:
         op.execute(
-            f"CREATE TRIGGER trg_{table}_no_truncate BEFORE TRUNCATE ON cdr_d3.{table}"
-            " FOR EACH STATEMENT EXECUTE FUNCTION cdr_d3.d3_forbid_truncate()"
+            f"CREATE TRIGGER trg_{table}_no_truncate BEFORE TRUNCATE ON cdr.{table}"
+            " FOR EACH STATEMENT EXECUTE FUNCTION cdr.d3_forbid_truncate()"
         )
     op.execute(GRANTS_SQL)
 
@@ -514,7 +514,7 @@ def downgrade() -> None:
             "authorised."
         )
     for table in reversed(TABLES):
-        op.execute(f"DROP TABLE cdr_d3.{table}")
+        op.execute(f"DROP TABLE cdr.{table}")
     for function in (
         "tower_set_recorded_at",
         "cell_tower_version_insert_guard",
@@ -524,10 +524,10 @@ def downgrade() -> None:
         "tower_append_only_guard",
         "tower_import_batch_guard",
     ):
-        op.execute(f"DROP FUNCTION IF EXISTS cdr_d3.{function}()")
-    # Drop btree_gist only when this migration's placement (schema cdr_d3) is the one present.
+        op.execute(f"DROP FUNCTION IF EXISTS cdr.{function}()")
+    # Drop btree_gist only when this migration's placement (schema cdr) is the one present.
     op.execute(
         "DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'btree_gist'"
-        " AND extnamespace = 'cdr_d3'::regnamespace) THEN DROP EXTENSION btree_gist; END IF;"
+        " AND extnamespace = 'cdr'::regnamespace) THEN DROP EXTENSION btree_gist; END IF;"
         " END $$"
     )

@@ -1,7 +1,7 @@
 """msisdn rule registry: allow np-msisdn.v1 and in-msisdn.v1 (India migration Phase 2A)
 
 Widens three CHECK constraints on cdr_records. No column is added or changed, no row is
-rewritten, and the c01.v1 view (cdr_contract.cdr_records_v1) is not touched:
+rewritten, and the c01.v1 view (cdr.cdr_records_v1) is not touched:
 
 - msisdn_rule_version: IN ('np-msisdn.v1')  ->  IN ('np-msisdn.v1', 'in-msisdn.v1')
 - a_party_canonical / b_party_canonical: the canonical pattern now depends on the row's own

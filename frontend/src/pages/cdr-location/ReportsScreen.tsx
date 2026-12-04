@@ -73,7 +73,7 @@ function DownloadButton({ caseId, report, fetchImpl }: { caseId: string; report:
       return;
     }
     const extension = report.format === "xlsx" ? "xlsx" : "pdf";
-    setState({ status: saveBlob(result.blob, `${report.report_id}.${extension}`) ? "saved" : "not-saved" });
+    setState({ status: saveBlob(result.blob, result.filename ?? `${report.report_id}.${extension}`) ? "saved" : "not-saved" });
   };
   return (
     <span className="download" data-download={state.status}>
@@ -125,7 +125,7 @@ function ExportForm({ caseId, report, fetchImpl }: { caseId: string; report: Rep
       setState({ status: "error", failure: result.failure });
       return;
     }
-    setState({ status: saveBlob(result.blob, `${report.report_id}.${format}`) ? "saved" : "not-saved" });
+    setState({ status: saveBlob(result.blob, result.filename ?? `${report.report_id}.${format}`) ? "saved" : "not-saved" });
   };
 
   return (

@@ -28,7 +28,7 @@ down_revision: str | Sequence[str] | None = "0002_phase0"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-SCHEMA = "cdr_d3"
+SCHEMA = "cdr"
 TABLE = "d3_event_outbox"
 LOG = "d3_outbox_delivery_log"
 APP_ROLE = "d3_app"
@@ -46,7 +46,7 @@ NEW_COLUMNS = (
 )
 
 OUTBOX_GUARD_V3 = """
-CREATE OR REPLACE FUNCTION cdr_d3.d3_event_outbox_guard() RETURNS trigger
+CREATE OR REPLACE FUNCTION cdr.d3_event_outbox_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
@@ -124,7 +124,7 @@ $$;
 """
 
 LOG_GUARD_SQL = """
-CREATE FUNCTION cdr_d3.d3_outbox_delivery_log_guard() RETURNS trigger
+CREATE FUNCTION cdr.d3_outbox_delivery_log_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'D3_IMMUTABLE: the outbox delivery log is append-only';
@@ -133,9 +133,9 @@ $$;
 """
 
 STEP6_DATA_SQL = (
-    "SELECT (SELECT count(*) FROM cdr_d3.d3_event_outbox WHERE status = 'processing'"
+    "SELECT (SELECT count(*) FROM cdr.d3_event_outbox WHERE status = 'processing'"
     " OR last_error_code IS NOT NULL OR attempts_at_replay <> 0 OR last_attempt_at IS NOT NULL)"
-    " + (SELECT count(*) FROM cdr_d3.d3_outbox_delivery_log)"
+    " + (SELECT count(*) FROM cdr.d3_outbox_delivery_log)"
 )
 
 
@@ -209,7 +209,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("log_id", name=op.f("pk_d3_outbox_delivery_log")),
         sa.ForeignKeyConstraint(
             ["outbox_id"],
-            ["cdr_d3.d3_event_outbox.outbox_id"],
+            ["cdr.d3_event_outbox.outbox_id"],
             name=op.f("fk_d3_outbox_delivery_log_outbox_id_d3_event_outbox"),
         ),
         sa.CheckConstraint(
@@ -231,22 +231,22 @@ def upgrade() -> None:
     op.execute(LOG_GUARD_SQL)
     op.execute(
         "CREATE TRIGGER trg_d3_outbox_delivery_log_guard BEFORE UPDATE OR DELETE"
-        " ON cdr_d3.d3_outbox_delivery_log FOR EACH ROW"
-        " EXECUTE FUNCTION cdr_d3.d3_outbox_delivery_log_guard()"
+        " ON cdr.d3_outbox_delivery_log FOR EACH ROW"
+        " EXECUTE FUNCTION cdr.d3_outbox_delivery_log_guard()"
     )
     op.execute(
         "CREATE TRIGGER trg_d3_outbox_delivery_log_no_truncate BEFORE TRUNCATE"
-        " ON cdr_d3.d3_outbox_delivery_log FOR EACH STATEMENT"
-        " EXECUTE FUNCTION cdr_d3.d3_forbid_truncate()"
+        " ON cdr.d3_outbox_delivery_log FOR EACH STATEMENT"
+        " EXECUTE FUNCTION cdr.d3_forbid_truncate()"
     )
 
     op.execute(
         "GRANT UPDATE (lease_owner, lease_token, lease_expires_at, last_attempt_at,"
-        f" last_error_code, attempts_at_replay) ON cdr_d3.d3_event_outbox TO {APP_ROLE}"
+        f" last_error_code, attempts_at_replay) ON cdr.d3_event_outbox TO {APP_ROLE}"
     )
-    op.execute(f"REVOKE ALL ON cdr_d3.d3_outbox_delivery_log FROM PUBLIC, {APP_ROLE}")
-    op.execute(f"GRANT SELECT, INSERT ON cdr_d3.d3_outbox_delivery_log TO {APP_ROLE}")
-    op.execute(f"GRANT USAGE ON SEQUENCE cdr_d3.d3_outbox_delivery_log_log_id_seq TO {APP_ROLE}")
+    op.execute(f"REVOKE ALL ON cdr.d3_outbox_delivery_log FROM PUBLIC, {APP_ROLE}")
+    op.execute(f"GRANT SELECT, INSERT ON cdr.d3_outbox_delivery_log TO {APP_ROLE}")
+    op.execute(f"GRANT USAGE ON SEQUENCE cdr.d3_outbox_delivery_log_log_id_seq TO {APP_ROLE}")
 
 
 def _guard_v1_sql() -> str:
@@ -281,13 +281,13 @@ def downgrade() -> None:
             "only if this loss is authorised."
         )
     op.drop_table(LOG, schema=SCHEMA)
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_outbox_delivery_log_guard()")
-    op.execute("DROP TRIGGER IF EXISTS trg_d3_event_outbox_guard ON cdr_d3.d3_event_outbox")
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_event_outbox_guard()")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_outbox_delivery_log_guard()")
+    op.execute("DROP TRIGGER IF EXISTS trg_d3_event_outbox_guard ON cdr.d3_event_outbox")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_event_outbox_guard()")
     op.execute(_guard_v1_sql())
     op.execute(
         "CREATE TRIGGER trg_d3_event_outbox_guard BEFORE UPDATE OR DELETE"
-        " ON cdr_d3.d3_event_outbox FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_event_outbox_guard()"
+        " ON cdr.d3_event_outbox FOR EACH ROW EXECUTE FUNCTION cdr.d3_event_outbox_guard()"
     )
     op.drop_index("ix_d3_event_outbox_order", TABLE, schema=SCHEMA)
     op.drop_index("ix_d3_event_outbox_lease_expires_at", TABLE, schema=SCHEMA)
@@ -302,7 +302,7 @@ def downgrade() -> None:
     # 'processing'; they are not rewritten. Every processing row has last_attempt_at set, so
     # STEP6_DATA_SQL above already refuses that case unless allow_data_loss is given.
     op.execute(
-        "ALTER TABLE cdr_d3.d3_event_outbox ADD CONSTRAINT ck_d3_event_outbox_status_valid"
+        "ALTER TABLE cdr.d3_event_outbox ADD CONSTRAINT ck_d3_event_outbox_status_valid"
         f" CHECK (status IN ({STATUS_V1})) NOT VALID"
     )
     for column in reversed(NEW_COLUMNS):

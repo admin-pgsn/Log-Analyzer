@@ -32,7 +32,7 @@ APP_ROLE = "d3_app"
 CASE_PATTERN = "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
 
 TABLES_SQL = f"""
-CREATE TABLE cdr_d3.location_finding (
+CREATE TABLE cdr.location_finding (
     finding_id uuid NOT NULL,
     case_id varchar(64) NOT NULL,
     analysis_type varchar(32) NOT NULL,
@@ -62,9 +62,9 @@ CREATE TABLE cdr_d3.location_finding (
         CHECK (reviewed_by IS NULL OR reviewed_by <> created_by)
 );
 CREATE INDEX ix_location_finding_case_id_created_at
-    ON cdr_d3.location_finding (case_id, created_at);
+    ON cdr.location_finding (case_id, created_at);
 
-CREATE TABLE cdr_d3.analyst_note (
+CREATE TABLE cdr.analyst_note (
     note_id uuid NOT NULL,
     case_id varchar(64) NOT NULL,
     finding_id uuid,
@@ -74,15 +74,15 @@ CREATE TABLE cdr_d3.analyst_note (
     CONSTRAINT pk_analyst_note PRIMARY KEY (note_id),
     CONSTRAINT fk_analyst_note_finding_id_location_finding
         FOREIGN KEY (finding_id, case_id)
-        REFERENCES cdr_d3.location_finding (finding_id, case_id),
+        REFERENCES cdr.location_finding (finding_id, case_id),
     CONSTRAINT ck_analyst_note_case_id_format CHECK (case_id ~ '{CASE_PATTERN}'),
     CONSTRAINT ck_analyst_note_text_length CHECK (char_length(text) BETWEEN 1 AND 4000)
 );
-CREATE INDEX ix_analyst_note_case_id_created_at ON cdr_d3.analyst_note (case_id, created_at);
+CREATE INDEX ix_analyst_note_case_id_created_at ON cdr.analyst_note (case_id, created_at);
 """
 
 GUARDS_SQL = """
-CREATE FUNCTION cdr_d3.location_finding_insert_guard() RETURNS trigger
+CREATE FUNCTION cdr.location_finding_insert_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.review_status IS DISTINCT FROM 'pending_review'
@@ -95,7 +95,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.location_finding_guard() RETURNS trigger
+CREATE FUNCTION cdr.location_finding_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
     review_columns text[] := ARRAY['review_status', 'reviewed_by', 'reviewed_at', 'review_note'];
@@ -125,7 +125,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.analyst_note_insert_guard() RETURNS trigger
+CREATE FUNCTION cdr.analyst_note_insert_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW.created_at := now();
@@ -133,7 +133,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cdr_d3.d3_append_only_guard() RETURNS trigger
+CREATE FUNCTION cdr.d3_append_only_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'D3_IMMUTABLE: %.% is append-only (% not allowed)',
@@ -142,30 +142,30 @@ END;
 $$;
 
 CREATE TRIGGER trg_location_finding_insert_guard BEFORE INSERT
-    ON cdr_d3.location_finding FOR EACH ROW
-    EXECUTE FUNCTION cdr_d3.location_finding_insert_guard();
+    ON cdr.location_finding FOR EACH ROW
+    EXECUTE FUNCTION cdr.location_finding_insert_guard();
 CREATE TRIGGER trg_location_finding_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.location_finding FOR EACH ROW EXECUTE FUNCTION cdr_d3.location_finding_guard();
+    ON cdr.location_finding FOR EACH ROW EXECUTE FUNCTION cdr.location_finding_guard();
 CREATE TRIGGER trg_analyst_note_insert_guard BEFORE INSERT
-    ON cdr_d3.analyst_note FOR EACH ROW EXECUTE FUNCTION cdr_d3.analyst_note_insert_guard();
+    ON cdr.analyst_note FOR EACH ROW EXECUTE FUNCTION cdr.analyst_note_insert_guard();
 CREATE TRIGGER trg_analyst_note_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.analyst_note FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_append_only_guard();
+    ON cdr.analyst_note FOR EACH ROW EXECUTE FUNCTION cdr.d3_append_only_guard();
 CREATE TRIGGER trg_location_finding_no_truncate BEFORE TRUNCATE
-    ON cdr_d3.location_finding FOR EACH STATEMENT EXECUTE FUNCTION cdr_d3.d3_forbid_truncate();
+    ON cdr.location_finding FOR EACH STATEMENT EXECUTE FUNCTION cdr.d3_forbid_truncate();
 CREATE TRIGGER trg_analyst_note_no_truncate BEFORE TRUNCATE
-    ON cdr_d3.analyst_note FOR EACH STATEMENT EXECUTE FUNCTION cdr_d3.d3_forbid_truncate();
+    ON cdr.analyst_note FOR EACH STATEMENT EXECUTE FUNCTION cdr.d3_forbid_truncate();
 """
 
 GRANTS_SQL = f"""
-REVOKE ALL ON cdr_d3.location_finding, cdr_d3.analyst_note FROM PUBLIC, {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.location_finding TO {APP_ROLE};
-GRANT UPDATE (review_status, reviewed_by, review_note) ON cdr_d3.location_finding TO {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.analyst_note TO {APP_ROLE};
+REVOKE ALL ON cdr.location_finding, cdr.analyst_note FROM PUBLIC, {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.location_finding TO {APP_ROLE};
+GRANT UPDATE (review_status, reviewed_by, review_note) ON cdr.location_finding TO {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.analyst_note TO {APP_ROLE};
 """
 
 DATA_SQL = (
-    "SELECT (SELECT count(*) FROM cdr_d3.location_finding)"
-    " + (SELECT count(*) FROM cdr_d3.analyst_note)"
+    "SELECT (SELECT count(*) FROM cdr.location_finding)"
+    " + (SELECT count(*) FROM cdr.analyst_note)"
 )
 
 
@@ -192,12 +192,12 @@ def downgrade() -> None:
             f"Refusing to downgrade 0005_d3_findings: {rows} finding(s)/note(s) would be "
             "discarded. Re-run with -x allow_data_loss=true only if this loss is authorised."
         )
-    op.execute("DROP TABLE cdr_d3.analyst_note")
-    op.execute("DROP TABLE cdr_d3.location_finding")
+    op.execute("DROP TABLE cdr.analyst_note")
+    op.execute("DROP TABLE cdr.location_finding")
     for function in (
         "d3_append_only_guard",
         "analyst_note_insert_guard",
         "location_finding_guard",
         "location_finding_insert_guard",
     ):
-        op.execute(f"DROP FUNCTION IF EXISTS cdr_d3.{function}()")
+        op.execute(f"DROP FUNCTION IF EXISTS cdr.{function}()")

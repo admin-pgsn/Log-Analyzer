@@ -30,6 +30,7 @@ from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import psycopg
 from pydantic import SecretStr
@@ -208,14 +209,19 @@ class SharedAuditStoreQuery:
         millis = max(1, int(timeout_seconds * 1000))
         conn = None
         try:
+            url = self._url.get_secret_value()
+            # Options carried in the URL (the search_path of the one login of the whole application, which names the audit
+            # schema) are kept: an `options` argument replaces the URL's, it does not add to it.
+            url_options = parse_qs(urlsplit(url).query).get("options", [""])[0].strip()
             conn = self._connect(
-                self._url.get_secret_value(),
+                url,
                 connect_timeout=max(1, int(timeout_seconds)),
                 application_name="d3-c05-audit-reader",
                 options=(
                     "-c default_transaction_read_only=on "
                     f"-c statement_timeout={millis} "
                     f"-c idle_in_transaction_session_timeout={millis}"
+                    + (f" {url_options}" if url_options else "")
                 ),
             )
             conn.read_only = True

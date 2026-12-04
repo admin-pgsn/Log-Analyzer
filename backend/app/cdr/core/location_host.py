@@ -52,9 +52,15 @@ ROOTS = ("d3", "towers", "evidence")
 
 
 def _url(app_settings, role: str, part: str, driver: str = "postgresql") -> str:
-    """URL of one of the derived-password logins (passwords are hex, so no quoting is needed): app/cdr/provisioning/common.py pg_url."""
-    return (f"{driver}://{role}:{deployment.login_password(app_settings, role)}@{deployment.host(app_settings)}:"
-            f"{deployment.port(app_settings)}/{deployment.database(app_settings, part)}?sslmode={deployment.sslmode()}")
+    """URL of one of the part's logins (passwords are hex, so no quoting is needed): app/cdr/provisioning/common.py pg_url. With one
+    login for the whole application (KH_DB_USER) that login is used, with the search_path the part's own login has."""
+    from urllib.parse import quote
+
+    user, password = deployment.login(app_settings, role)
+    options = deployment.pg_options(role)
+    return (f"{driver}://{quote(user, safe='')}:{quote(password, safe='')}@{deployment.host(app_settings)}:"
+            f"{deployment.port(app_settings)}/{deployment.database(app_settings, part)}?sslmode={deployment.sslmode()}"
+            + (f"&options={quote(options, safe='')}" if options else ""))
 
 
 def build_settings(app_settings) -> Settings:

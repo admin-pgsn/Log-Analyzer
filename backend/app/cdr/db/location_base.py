@@ -1,11 +1,11 @@
-"""Declarative base for Developer 3-owned tables (schema ``cdr_d3`` only)."""
+"""Declarative base for Developer 3-owned tables (schema ``cdr`` only)."""
 
 from __future__ import annotations
 
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
-D3_SCHEMA = "cdr_d3"
+D3_SCHEMA = "cdr"
 
 NAMING_CONVENTION = {
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",

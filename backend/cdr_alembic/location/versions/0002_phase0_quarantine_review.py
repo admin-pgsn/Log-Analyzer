@@ -28,14 +28,14 @@ down_revision: str | Sequence[str] | None = "0001_phase0"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-SCHEMA = "cdr_d3"
+SCHEMA = "cdr"
 TABLE = "d3_file_object"
 
 SCAN_V1 = "'not_required', 'pending', 'clean', 'detected', 'error'"
 SCAN_V2 = SCAN_V1 + ", 'unavailable', 'timeout', 'inconclusive'"
 
 GUARD_V2 = """
-CREATE OR REPLACE FUNCTION cdr_d3.d3_file_object_guard() RETURNS trigger
+CREATE OR REPLACE FUNCTION cdr.d3_file_object_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
@@ -174,7 +174,7 @@ def upgrade() -> None:
         schema=SCHEMA,
     )
     op.execute(GUARD_V2)
-    op.execute(f"GRANT UPDATE ({', '.join(NEW_COLUMNS)}) ON cdr_d3.d3_file_object TO d3_app")
+    op.execute(f"GRANT UPDATE ({', '.join(NEW_COLUMNS)}) ON cdr.d3_file_object TO d3_app")
 
 
 def _guard_v1_sql() -> str:
@@ -190,7 +190,7 @@ def _guard_v1_sql() -> str:
 
 
 STEP5_DATA_SQL = (
-    "SELECT count(*) FROM cdr_d3.d3_file_object WHERE review_status IS NOT NULL"
+    "SELECT count(*) FROM cdr.d3_file_object WHERE review_status IS NOT NULL"
     " OR reviewed_by IS NOT NULL OR quarantine_reason IS NOT NULL"
     " OR validation_report IS NOT NULL OR scan_status IN ('unavailable', 'timeout', 'inconclusive')"
 )
@@ -216,19 +216,19 @@ def downgrade() -> None:
             "data that would be discarded. Re-run with -x allow_data_loss=true only if this "
             "loss is authorised."
         )
-    op.execute("DROP TRIGGER IF EXISTS trg_d3_file_object_guard ON cdr_d3.d3_file_object")
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_file_object_guard()")
+    op.execute("DROP TRIGGER IF EXISTS trg_d3_file_object_guard ON cdr.d3_file_object")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_file_object_guard()")
     op.execute(_guard_v1_sql())
     op.execute(
-        "CREATE TRIGGER trg_d3_file_object_guard BEFORE UPDATE OR DELETE ON cdr_d3.d3_file_object"
-        " FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_file_object_guard()"
+        "CREATE TRIGGER trg_d3_file_object_guard BEFORE UPDATE OR DELETE ON cdr.d3_file_object"
+        " FOR EACH ROW EXECUTE FUNCTION cdr.d3_file_object_guard()"
     )
     op.drop_constraint(
         op.f("ck_d3_file_object_scan_status_valid"), TABLE, schema=SCHEMA, type_="check"
     )
     # NOT VALID: existing (immutable) rows may hold Step 5 scan values; they are not rewritten.
     op.execute(
-        "ALTER TABLE cdr_d3.d3_file_object ADD CONSTRAINT ck_d3_file_object_scan_status_valid"
+        "ALTER TABLE cdr.d3_file_object ADD CONSTRAINT ck_d3_file_object_scan_status_valid"
         f" CHECK (scan_status IS NULL OR scan_status IN ({SCAN_V1})) NOT VALID"
     )
     op.drop_constraint(

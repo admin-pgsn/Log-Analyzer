@@ -4,7 +4,7 @@ Enabled ONLY by explicit configuration (``D3_D1_VIEW_ENABLED=true`` plus
 ``D3_D1_DATABASE_URL``; see ``app.cdr.integrations.loader``). Nothing connects at import or
 construction time. Properties, all checked DB-free by ``tests/unit/test_d1_pg_provider.py``:
 
-* every statement selects an explicit column list from ``cdr_contract.cdr_records_v1`` only
+* every statement selects an explicit column list from ``cdr.cdr_records_v1`` only
   and filters on ``case_id`` (a bound parameter; an empty or oversized case id is refused
   before any connection is opened); there is no query without that filter;
 * the connection is read-only (``default_transaction_read_only`` plus
@@ -35,7 +35,7 @@ from pydantic import SecretStr
 from app.cdr.integrations.adapters.d1_mapping import MAX_ROWS_PER_CALL
 from app.cdr.integrations.sources import SourceTimeout, SourceUnavailable
 
-VIEW_NAME = "cdr_contract.cdr_records_v1"
+VIEW_NAME = "cdr.cdr_records_v1"
 CONTRACT_VERSION = "c01.v1"
 MAX_CASE_ID_LENGTH = 200  # CaseId limit of the contract
 MAX_IDS_PER_QUERY = 500

@@ -18,11 +18,11 @@ down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-SCHEMA = "cdr_d3"
+SCHEMA = "cdr"
 APP_ROLE = "d3_app"
 
 FILE_GUARD_SQL = """
-CREATE FUNCTION cdr_d3.d3_file_object_guard() RETURNS trigger
+CREATE FUNCTION cdr.d3_file_object_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
@@ -88,7 +88,7 @@ $$;
 """
 
 OUTBOX_GUARD_SQL = """
-CREATE FUNCTION cdr_d3.d3_event_outbox_guard() RETURNS trigger
+CREATE FUNCTION cdr.d3_event_outbox_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
@@ -142,7 +142,7 @@ $$;
 """
 
 NO_TRUNCATE_SQL = """
-CREATE FUNCTION cdr_d3.d3_forbid_truncate() RETURNS trigger
+CREATE FUNCTION cdr.d3_forbid_truncate() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'D3_IMMUTABLE: TRUNCATE of %.% is not allowed', TG_TABLE_SCHEMA, TG_TABLE_NAME;
@@ -302,44 +302,44 @@ def upgrade() -> None:
     op.execute(OUTBOX_GUARD_SQL)
     op.execute(NO_TRUNCATE_SQL)
     op.execute(
-        "CREATE TRIGGER trg_d3_file_object_guard BEFORE UPDATE OR DELETE ON cdr_d3.d3_file_object"
-        " FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_file_object_guard()"
+        "CREATE TRIGGER trg_d3_file_object_guard BEFORE UPDATE OR DELETE ON cdr.d3_file_object"
+        " FOR EACH ROW EXECUTE FUNCTION cdr.d3_file_object_guard()"
     )
     op.execute(
-        "CREATE TRIGGER trg_d3_file_object_no_truncate BEFORE TRUNCATE ON cdr_d3.d3_file_object"
-        " FOR EACH STATEMENT EXECUTE FUNCTION cdr_d3.d3_forbid_truncate()"
+        "CREATE TRIGGER trg_d3_file_object_no_truncate BEFORE TRUNCATE ON cdr.d3_file_object"
+        " FOR EACH STATEMENT EXECUTE FUNCTION cdr.d3_forbid_truncate()"
     )
     op.execute(
         "CREATE TRIGGER trg_d3_event_outbox_guard BEFORE UPDATE OR DELETE"
-        " ON cdr_d3.d3_event_outbox FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_event_outbox_guard()"
+        " ON cdr.d3_event_outbox FOR EACH ROW EXECUTE FUNCTION cdr.d3_event_outbox_guard()"
     )
     op.execute(
         "CREATE TRIGGER trg_d3_event_outbox_no_truncate BEFORE TRUNCATE"
-        " ON cdr_d3.d3_event_outbox FOR EACH STATEMENT"
-        " EXECUTE FUNCTION cdr_d3.d3_forbid_truncate()"
+        " ON cdr.d3_event_outbox FOR EACH STATEMENT"
+        " EXECUTE FUNCTION cdr.d3_forbid_truncate()"
     )
 
     # Least privilege for the runtime role: no DELETE / TRUNCATE; column-limited UPDATE.
-    op.execute(f"REVOKE ALL ON cdr_d3.d3_file_object FROM PUBLIC, {APP_ROLE}")
-    op.execute(f"GRANT SELECT, INSERT ON cdr_d3.d3_file_object TO {APP_ROLE}")
+    op.execute(f"REVOKE ALL ON cdr.d3_file_object FROM PUBLIC, {APP_ROLE}")
+    op.execute(f"GRANT SELECT, INSERT ON cdr.d3_file_object TO {APP_ROLE}")
     op.execute(
         "GRANT UPDATE (status, detected_media_type, size_bytes, content_sha256,"
         " ciphertext_sha256, storage_path, key_version, encryption_format, scan_status,"
-        f" scan_details, rejection_reason) ON cdr_d3.d3_file_object TO {APP_ROLE}"
+        f" scan_details, rejection_reason) ON cdr.d3_file_object TO {APP_ROLE}"
     )
-    op.execute(f"REVOKE ALL ON cdr_d3.d3_event_outbox FROM PUBLIC, {APP_ROLE}")
-    op.execute(f"GRANT SELECT, INSERT ON cdr_d3.d3_event_outbox TO {APP_ROLE}")
+    op.execute(f"REVOKE ALL ON cdr.d3_event_outbox FROM PUBLIC, {APP_ROLE}")
+    op.execute(f"GRANT SELECT, INSERT ON cdr.d3_event_outbox TO {APP_ROLE}")
     op.execute(
         "GRANT UPDATE (status, attempts, next_attempt_at, last_error, receipt_id, delivered_at,"
-        f" reconciled_at) ON cdr_d3.d3_event_outbox TO {APP_ROLE}"
+        f" reconciled_at) ON cdr.d3_event_outbox TO {APP_ROLE}"
     )
-    op.execute(f"GRANT USAGE ON SEQUENCE cdr_d3.d3_event_outbox_outbox_id_seq TO {APP_ROLE}")
-    op.execute(f"GRANT SELECT ON cdr_d3.alembic_version TO {APP_ROLE}")
+    op.execute(f"GRANT USAGE ON SEQUENCE cdr.d3_event_outbox_outbox_id_seq TO {APP_ROLE}")
+    op.execute(f"GRANT SELECT ON cdr.alembic_version_location TO {APP_ROLE}")
 
 
 def downgrade() -> None:
     op.drop_table("d3_event_outbox", schema=SCHEMA)
     op.drop_table("d3_file_object", schema=SCHEMA)
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_event_outbox_guard()")
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_file_object_guard()")
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.d3_forbid_truncate()")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_event_outbox_guard()")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_file_object_guard()")
+    op.execute("DROP FUNCTION IF EXISTS cdr.d3_forbid_truncate()")

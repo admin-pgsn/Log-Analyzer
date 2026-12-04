@@ -20,9 +20,9 @@ backend/
     provisioning/   roles, schemas, migrations (run at every start): `python -m app.cdr.provisioning`
     main.py         create_import_app(), create_analytics_app(), create_location_app(), prepare(), shutdown()
   cdr_alembic/
-    import/         migrations of the import schema (cdr_d1, cdr_contract), with its SQL scripts
-    location/       migrations of the location schema (cdr_d3)
-    audit/          SQL scripts of the audit store (cdr_audit); legacy_search_table/ = old scripts that are never applied
+    import/         migrations of the import tables and D1's views (schema cdr), with its SQL scripts
+    location/       migrations of the location tables (schema cdr)
+    audit/          SQL scripts of the audit store (schema cdr); legacy_search_table/ = old scripts that are never applied
 ```
 
 The three parts keep their own names inside the code only where two files would clash (`analytics_config.py`, `location_config.py`,

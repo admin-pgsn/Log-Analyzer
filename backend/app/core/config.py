@@ -212,7 +212,13 @@ class Settings(BaseSettings):
 
     @property
     def runtime_database_url(self) -> URL:
-        """The application's login: its own (role cm_runtime) when configured, otherwise the owner's."""
+        """The application's login: the one login of the whole application (KH_DB_USER / KH_DB_PASSWORD) when configured, else
+        its own (role cm_runtime) when configured, otherwise the owner's."""
+        import os
+
+        one_user, one_password = os.environ.get("KH_DB_USER", "").strip(), os.environ.get("KH_DB_PASSWORD", "")
+        if one_user and one_password:
+            return self.database_url.set(username=one_user, password=one_password)
         if self.postgres_app_user and self.postgres_app_password is not None:
             return self.database_url.set(username=self.postgres_app_user, password=self.postgres_app_password.get_secret_value())
         return self.database_url

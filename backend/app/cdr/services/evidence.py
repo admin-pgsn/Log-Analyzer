@@ -389,7 +389,7 @@ class EvidenceService:
                 raise ServiceRefused("batch_not_found")
             rows = session.execute(
                 text(
-                    "SELECT payload FROM cdr_d3.d3_event_outbox WHERE aggregate_key = :k"
+                    "SELECT payload FROM cdr.d3_event_outbox WHERE aggregate_key = :k"
                     " AND payload->>'case_id' IS NULL"
                     " AND payload->'details'->>'evidence_kind' = 'd3_tower_source'"
                     " ORDER BY sequence_no"
@@ -458,7 +458,7 @@ class EvidenceService:
         with self._runtime.sessions() as session:
             rows = session.execute(
                 text(
-                    "SELECT payload FROM cdr_d3.d3_event_outbox WHERE aggregate_key = :k"
+                    "SELECT payload FROM cdr.d3_event_outbox WHERE aggregate_key = :k"
                     " AND payload->>'case_id' = :c ORDER BY sequence_no"
                 ),
                 {"k": f"evidence_verification:{ref}", "c": case_id},
@@ -471,7 +471,7 @@ class EvidenceService:
         with self._runtime.sessions() as session:
             payload = session.execute(
                 text(
-                    "SELECT payload FROM cdr_d3.d3_event_outbox WHERE event_id = :id"
+                    "SELECT payload FROM cdr.d3_event_outbox WHERE event_id = :id"
                     " AND payload->>'event_type' = :t AND payload->>'case_id' IS NOT NULL"
                 ),
                 {"id": verification_id, "t": VerificationEvent.VERIFIED.value},

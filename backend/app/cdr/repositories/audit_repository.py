@@ -52,3 +52,10 @@ def list_events(
             (case_id, limit, offset),
         )
         return cur.fetchall(), total
+
+
+def count_case_actions(conn: psycopg.Connection, case_id: str, action_type: str) -> int:
+    """How many events of one kind the case has (used to number its reports)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM audit_events WHERE case_id = %s AND action_type = %s", (case_id, action_type))
+        return int(cur.fetchone()[0])

@@ -3,7 +3,7 @@
 One set of fields for every audit and custody event, whichever module wrote it. The three
 producers map their native records into it:
 
-* D1 custody event  (``cdr_contract.custody_events_v1``)  -> ``source_module`` ``D1``
+* D1 custody event  (``cdr.custody_events_v1``)  -> ``source_module`` ``D1``
 * D2 audit event    (shared ``audit_events`` table)         -> ``source_module`` ``D2``
 * D3 outbox payload (``d3.event.v0``)                       -> ``source_module`` ``D3``
 

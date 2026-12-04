@@ -19,7 +19,7 @@ export function VerifyReportPage() {
     <Stack gap="md" maw={820}>
       <PageHeader eyebrow="Reports" title="Check a report file">
         <Text size="sm" c="dimmed">
-          Someone gave you a Knight Hawk report, printed from a download or sent by e-mail? Check that it is exactly the file Knight Hawk generated.
+          Someone gave you a Knight Hawk report (case, IPDR or CDR), printed from a download or sent by e-mail? Check that it is exactly the file Knight Hawk generated.
           The file is only compared with the recorded reports of your organisation; it is not kept.
         </Text>
       </PageHeader>
@@ -43,7 +43,7 @@ function Result({ check }: { check: ReportCheck }) {
       color={genuine ? 'teal' : 'red'}
       variant="light"
       icon={genuine ? <IconCircleCheck size={20} /> : <IconShieldX size={20} />}
-      title={genuine ? 'Genuine: exactly the report Knight Hawk generated' : 'Not recognised'}
+      title={genuine ? (check.other_report ? `Genuine: exactly the ${check.other_report.kind_label} Knight Hawk generated` : 'Genuine: exactly the report Knight Hawk generated') : 'Not recognised'}
     >
       <Stack gap="sm">
         <Text size="sm">{check.message}</Text>
@@ -55,6 +55,16 @@ function Result({ check }: { check: ReportCheck }) {
               ['Generated', <Group key="g" gap={6}><PersonName person={check.report.generated_by} size="xs" /><Text size="xs">{formatWhen(check.report.generated_at)}</Text></Group>],
               ['Describes', <span key="c">the case as of <EntryNumber seq={check.report.as_of_entry} caseId={check.report.case_id} /></span>],
               ['Open it', <Link key="l" to={`/kh/case/${check.report.case_id}/reports`}>the case's reports</Link>],
+            ]}
+          />
+        )}
+        {check.other_report && (
+          <Facts
+            items={[
+              ['Report', check.other_report.kind_label],
+              ['Case', <Link key="c" to={`/kh/case/${check.other_report.case_id}`}>{check.other_report.case_display_id}</Link>],
+              ...check.other_report.facts.map((f): [string, string] => [f.label, f.value]),
+              ['Generated', <Group key="g" gap={6}><Text size="xs">{check.other_report.generated_by ?? 'unknown'}</Text><Text size="xs">{formatWhen(check.other_report.generated_at)}</Text></Group>],
             ]}
           />
         )}

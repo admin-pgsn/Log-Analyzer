@@ -89,3 +89,11 @@ def record(
         "audit event=%s analyst=%s case=%s action=%s outcome=%s results=%s",
         insert_event_id, analyst.analyst_id, case_id, action_type, outcome, result_count,
     )
+
+
+def next_report_number(conn: psycopg.Connection, case_id: str | None) -> int:
+    """The number of the next analysis report of the case (1, 2, ...): its reports are the ``report.export`` events."""
+    if not case_id:
+        return 1
+    with audit_connection(conn) as store:
+        return audit_repository.count_case_actions(store, case_id, AuditActions.REPORT_EXPORT) + 1

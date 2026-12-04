@@ -171,7 +171,7 @@ class TestSettingsFromTheApplication:
         assert v["DB_USER"] == "cdr_it_d2" and v["AUDIT_DB_USER"] == "cdr_it_audit_w"
         assert v["CDR_SOURCE"] == "c01_view" and v["AUTH_MODE"] == "session"
         assert v["DB_NAME"] == app_settings.postgres_db and v["AUDIT_DB_NAME"] == app_settings.postgres_db
-        assert v["DB_SCHEMA"] != v["AUDIT_DB_SCHEMA"]
+        assert v["DB_SCHEMA"] == v["AUDIT_DB_SCHEMA"] == "cdr"  # one schema for the whole CDR module
         expected = hmac.new(master_secret(app_settings).encode(), b"pw:cdr_it_d2", hashlib.sha256).hexdigest()
         assert v["DB_PASSWORD"] == expected
 
@@ -182,18 +182,18 @@ class TestSettingsFromTheApplication:
         monkeypatch.setenv("AUDIT_DB_NAME", "evil")
         assert analytics_env.getenv("DB_HOST") != "evil.example" and analytics_env.getenv("AUDIT_DB_NAME") != "evil"
 
-    def test_the_audit_store_must_not_share_the_schema_of_the_cdr_data(self):
+    def test_the_audit_store_needs_the_schema_of_each_named(self):
         from app.cdr.core import analytics_config, analytics_env
         from app.cdr.db import audit_store
 
         values = analytics_config.values_from_application(get_settings())
         try:
             analytics_env.configure(values)
-            audit_store.validate_configuration()  # the deployment's own values pass: same database, two schemas
-            analytics_env.configure({**values, "AUDIT_DB_SCHEMA": values["DB_SCHEMA"]})
+            audit_store.validate_configuration()  # the deployment's own values pass: same database, the one CDR schema
+            analytics_env.configure({**values, "AUDIT_DB_SCHEMA": ""})
             with pytest.raises(analytics_config.ConfigurationError):
                 audit_store.validate_configuration()
-            analytics_env.configure({**values, "AUDIT_DB_SCHEMA": ""})
+            analytics_env.configure({**values, "DB_SCHEMA": ""})
             with pytest.raises(analytics_config.ConfigurationError):
                 audit_store.validate_configuration()
         finally:

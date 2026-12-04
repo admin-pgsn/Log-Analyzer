@@ -61,7 +61,7 @@ class AnalystNote(Base):
     __table_args__ = (
         ForeignKeyConstraint(
             ["finding_id", "case_id"],
-            ["cdr_d3.location_finding.finding_id", "cdr_d3.location_finding.case_id"],
+            ["cdr.location_finding.finding_id", "cdr.location_finding.case_id"],
         ),
         Index("ix_analyst_note_case_id_created_at", "case_id", "created_at"),
     )

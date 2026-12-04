@@ -162,7 +162,7 @@ class Settings(BaseSettings):
     # connection supplied only to Alembic (D3_MIGRATION_DATABASE_URL), never to the app.
     database_url: SecretStr | None = None
 
-    # S5-C: Developer 1's read-only ``c01.v1`` view (cdr_contract.cdr_records_v1). OFF by
+    # S5-C: Developer 1's read-only ``c01.v1`` view (cdr.cdr_records_v1). OFF by
     # default: the adapter ``dev1_db_view`` stays unavailable (and dev/test keep ``dev_sample``)
     # unless D3_D1_VIEW_ENABLED=true AND D3_D1_DATABASE_URL names a read-only login that is a
     # member of ``cdr_contract_reader``. This URL is separate from the D3 database URL, is never
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
     audit_read_enabled: bool = False
     audit_database_url: SecretStr | None = None
 
-    # C-06: read D1's custody events and evidence metadata (views cdr_contract.custody_events_v1,
+    # C-06: read D1's custody events and evidence metadata (views cdr.custody_events_v1,
     # source_files_v1, cdr_records_v1). OFF by default (``dev1_custody_view`` / ``dev1_db_view``
     # stay unavailable). Needs ``custody_query=dev1_custody_view`` and a login that is a member
     # of ``cdr_contract_reader`` (SELECT on the contract views only). The URL is never logged or

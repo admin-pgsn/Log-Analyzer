@@ -5,8 +5,7 @@
 #
 # Writes BACKUP_DIR/<UTC time>/ with:
 #   database.dump      the whole database (pg_dump custom format: compressed, restorable table by table). It holds
-#                      every schema: the cases (public, cdr), IPDR Analysis (ipdr) and CDR Analysis (cdr_d1,
-#                      cdr_contract, cdr_audit, cdr_d3)
+#                      every schema: the cases (public), IPDR Analysis (ipdr) and CDR Analysis (cdr)
 #   extra-<name>.dump  only for databases named in EXTRA_DATABASES (space-separated), e.g. the old ipdr / cdr_d1 /
 #   extra-<name>.rows  cdr_audit / cdr_d3 databases while they are kept as a fallback; same format
 #   uploads.tar.gz     uploaded "new case" files

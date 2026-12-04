@@ -3,8 +3,8 @@
 Additive only. No table, column, constraint or row is changed; no backfill.
 
 Creates:
-- schema `cdr_contract` (D1-owned; holds only versioned read-only projections)
-- view `cdr_contract.cdr_records_v1`: one row per `public.cdr_records` row, with the agreed
+- schema `cdr` (D1-owned; holds only versioned read-only projections)
+- view `cdr.cdr_records_v1`: one row per `public.cdr_records` row, with the agreed
   `c01.v1` field names (integration/CONTRACT_MATRIX.md section 2; same names the D3 adapter
   `dev1_db_view` reads). Fields D1 does not store yet are NULL (mcc, mnc, cell_attribution).
 - NOLOGIN group role `cdr_contract_reader` with USAGE on the schema and SELECT on the view
@@ -40,7 +40,7 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 CONTRACT_VERSION = "c01.v1"
-SCHEMA = "cdr_contract"
+SCHEMA = "cdr"
 VIEW = "cdr_records_v1"
 QUALIFIED_VIEW = f"{SCHEMA}.{VIEW}"
 READER_ROLE = "cdr_contract_reader"

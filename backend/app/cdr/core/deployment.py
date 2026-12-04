@@ -16,7 +16,10 @@ PROFILES = {
     "india": {"msisdn_rule": "in-msisdn.v1", "source_tz": "Asia/Kolkata"},
     "nepal": {"msisdn_rule": "np-msisdn.v1", "source_tz": "Asia/Kathmandu"},
 }
-SCHEMAS = {"import": "cdr_d1", "audit": "cdr_audit", "location": "cdr_d3"}
+# One schema for the whole CDR module (like IPDR's "ipdr"): the import tables, D1's read-only contract views, the audit store
+# and the location tables are all in it. (They used to be cdr_d1, cdr_contract, cdr_audit and cdr_d3: provision.py moves them.)
+CDR_SCHEMA = "cdr"
+SCHEMAS = {"import": CDR_SCHEMA, "audit": CDR_SCHEMA, "location": CDR_SCHEMA}
 # Names of the per-part overrides in the environment (kept from the launcher: D1 = import, D3 = location).
 _ENV_PART = {"import": "D1", "audit": "AUDIT", "location": "D3"}
 
@@ -45,6 +48,30 @@ def schema(part: str) -> str:
 
 def sslmode() -> str:
     return os.environ.get("CDR_DB_SSLMODE", "").strip() or "prefer"
+
+
+# One login for every module (KH_DB_USER / KH_DB_PASSWORD). Unset (the default): each part keeps its own login, as before.
+# Set: every part connects as that login, and a part that relied on its own login's search_path (a setting of that login) gets
+# the same path from its connection instead ("-c search_path=..."). The rights of the one login are granted in the database.
+ROLE_SEARCH_PATH = {  # the search_path each part's own login has in the database
+    "cdr_it_migrator": CDR_SCHEMA, "cdr_it_audit_r": CDR_SCHEMA, "cdr_it_audit_w": CDR_SCHEMA, "d3_app": f"{CDR_SCHEMA},public",
+}
+
+
+def single_login() -> tuple[str, str] | None:
+    user, password = os.environ.get("KH_DB_USER", "").strip(), os.environ.get("KH_DB_PASSWORD", "")
+    return (user, password) if user and password else None
+
+
+def login(app_settings: "ApplicationSettings", role: str) -> tuple[str, str]:
+    """(user, password) a part connects with: the one login when it is configured, else the part's own derived login."""
+    return single_login() or (role, login_password(app_settings, role))
+
+
+def pg_options(role: str) -> str | None:
+    """libpq `options` giving the one login the search_path the part's own login has (None when parts keep their own logins)."""
+    path = ROLE_SEARCH_PATH.get(role)
+    return f"-c search_path={path}" if single_login() and path else None
 
 
 def login_password(app_settings: "ApplicationSettings", role: str) -> str:

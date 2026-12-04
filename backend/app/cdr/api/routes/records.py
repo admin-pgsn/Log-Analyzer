@@ -112,9 +112,8 @@ def report_content(
     runtime: AppRuntime = Depends(runtime_of),
 ):
     row = map_service_errors(lambda: ReportService(runtime).report_of_case(case_id, report_id))
-    fmt = "pdf" if (row.declared_media_type or "").endswith("pdf") else "xlsx"
     return verified_release(
-        ctx, runtime.store, report_id, Op.REPORT_READ, download_name=f"{report_id}.{fmt}"
+        ctx, runtime.store, report_id, Op.REPORT_READ, download_name=ReportService(runtime).download_name(row)
     )
 
 
@@ -128,9 +127,10 @@ def export_report(
     ),
     runtime: AppRuntime = Depends(runtime_of),
 ):
-    map_service_errors(lambda: ReportService(runtime).report_of_case(case_id, report_id))
+    row = map_service_errors(lambda: ReportService(runtime).report_of_case(case_id, report_id))
     return authorized_export(
-        ctx, runtime.store, ExportRequest.parse(report_id, body.format, body.justification)
+        ctx, runtime.store, ExportRequest.parse(report_id, body.format, body.justification),
+        download_name=ReportService(runtime).download_name(row),
     )
 
 

@@ -1,4 +1,4 @@
-"""``cdr_d3.d3_event_outbox`` - reliable delivery buffer for D3's own audit/custody events.
+"""``cdr.d3_event_outbox`` - reliable delivery buffer for D3's own audit/custody events.
 
 The outbox is NOT the audit record; the shared stores (PROPOSED contracts C-05/C-06) are.
 Event content is immutable; only delivery-state columns may change (trigger + column grants).
@@ -143,7 +143,7 @@ class OutboxDeliveryLog(Base):
 
     log_id: Mapped[int] = mapped_column(BigInteger, Identity(always=False), primary_key=True)
     outbox_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("cdr_d3.d3_event_outbox.outbox_id")
+        BigInteger, ForeignKey("cdr.d3_event_outbox.outbox_id")
     )
     event_id: Mapped[uuid.UUID] = mapped_column(Uuid)
     action: Mapped[str] = mapped_column(String(24))

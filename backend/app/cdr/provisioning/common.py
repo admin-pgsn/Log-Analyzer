@@ -107,8 +107,9 @@ def db_name(which: str) -> str:
     return os.environ.get(f"CDR_DB_NAME_{which.upper()}", "").strip() or main_database()
 
 
-SCHEMAS = {"d1": "cdr_d1", "audit": "cdr_audit", "d3": "cdr_d3"}
-CONTRACT_SCHEMA = "cdr_contract"  # D1's read-only views for D2 and D3; created and owned by D1's migrations
+CDR_SCHEMA = "cdr"  # one schema for the whole CDR module (see app/cdr/core/deployment.py)
+SCHEMAS = {"d1": CDR_SCHEMA, "audit": CDR_SCHEMA, "d3": CDR_SCHEMA}
+CONTRACT_SCHEMA = CDR_SCHEMA  # D1's read-only views for D2 and D3 (in the same schema; created by D1's migrations)
 
 
 def schema(which: str) -> str:

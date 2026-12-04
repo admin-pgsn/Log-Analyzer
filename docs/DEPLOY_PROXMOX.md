@@ -102,7 +102,7 @@ The backup file `backups/knighthawk-backup-<time>.zip` holds the data of all app
 the uploaded files and the web server's state, with checksums (`SHA256SUMS`). The server creates its own empty database at first start; the restore then fills it.
 
 > **One database.** Since the single-database change (`docs/SINGLE_DATABASE.md`) everything lives in `casesdb`, in schemas
-> (`public`, `cdr`, `ipdr`, `cdr_d1`, `cdr_contract`, `cdr_audit`, `cdr_d3`). Older backups hold five separate databases
+> (`public`, `ipdr`, `cdr`; an older backup has `cdr_d1`, `cdr_contract`, `cdr_audit`, `cdr_d3` instead of `cdr`: the next start moves them into it). Older backups hold five separate databases
 > (`casesdb`, `ipdr`, `cdr_d1`, `cdr_audit`, `cdr_d3`): restore them as described below, then run
 > `deploy/consolidate-databases.sh` once to move the four extra databases into schemas.
 

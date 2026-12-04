@@ -82,6 +82,10 @@ def _ensure_tables() -> bool:
             return True
         try:
             with _engine().begin() as conn:
+                # Tables that already exist need no DDL (a login that does not own the schema may not run it).
+                if conn.execute(text("SELECT to_regclass('evidence_blob') IS NOT NULL AND to_regclass('evidence_blob_chunk') IS NOT NULL")).scalar():
+                    _ready = True
+                    return True
                 conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('evidence_blob_ddl'))"))
                 for statement in _DDL:
                     conn.execute(text(statement))

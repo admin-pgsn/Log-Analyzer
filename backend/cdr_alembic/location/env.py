@@ -1,4 +1,4 @@
-"""Alembic environment for the production Developer 3 schema ``cdr_d3``."""
+"""Alembic environment for the production Developer 3 schema ``cdr``."""
 
 from __future__ import annotations
 
@@ -31,9 +31,9 @@ def include_name(name, type_, parent_names) -> bool:  # noqa: ANN001
     return True
 
 
-# The owner role's default search_path starts with cdr_d3. Migration connections pin it to
-# public from the first connect, so cdr_d3 is always handled as a *named* schema (all D3 DDL
-# is schema-qualified). Otherwise autogenerate treats cdr_d3 as the default schema and
+# The owner role's default search_path starts with cdr. Migration connections pin it to
+# public from the first connect, so cdr is always handled as a *named* schema (all D3 DDL
+# is schema-qualified). Otherwise autogenerate treats cdr as the default schema and
 # filters it out. Must be a connect option: SQLAlchemy caches the default schema per engine.
 MIGRATION_CONNECT_ARGS = {"options": "-c search_path=public"}
 
@@ -42,6 +42,7 @@ def _run(connection) -> None:  # noqa: ANN001
     context.configure(
         connection=connection,
         target_metadata=Base.metadata,
+        version_table="alembic_version_location",
         version_table_schema=D3_SCHEMA,
         include_schemas=True,
         include_name=include_name,
@@ -64,5 +65,5 @@ def run_migrations_online() -> None:
 
 
 if context.is_offline_mode():
-    raise RuntimeError("Offline (SQL script) migrations are not supported for cdr_d3")
+    raise RuntimeError("Offline (SQL script) migrations are not supported for cdr")
 run_migrations_online()

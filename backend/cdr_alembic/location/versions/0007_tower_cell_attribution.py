@@ -2,7 +2,7 @@
 
 Additive migration ``0007``. Migrations 0001-0006 are unchanged.
 
-* ``cdr_d3.cell_tower_version.cell_attribution``: whose location the cell describes for a CDR
+* ``cdr.cell_tower_version.cell_attribution``: whose location the cell describes for a CDR
   event served by this cell: ``a_party``, ``b_party`` or ``unknown`` (default). The column is
   write-once like every other tower-version column (existing guard compares the whole row), so a
   change of attribution is a new tower version.
@@ -29,11 +29,11 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     op.execute(
-        "ALTER TABLE cdr_d3.cell_tower_version "
+        "ALTER TABLE cdr.cell_tower_version "
         "ADD COLUMN cell_attribution varchar(8) NOT NULL DEFAULT 'unknown'"
     )
     op.execute(
-        "ALTER TABLE cdr_d3.cell_tower_version ADD CONSTRAINT ck_cell_tower_version_attribution "
+        "ALTER TABLE cdr.cell_tower_version ADD CONSTRAINT ck_cell_tower_version_attribution "
         "CHECK (cell_attribution IN ('a_party', 'b_party', 'unknown'))"
     )
 
@@ -50,7 +50,7 @@ def _data_loss_allowed() -> bool:
 
 def downgrade() -> None:
     known = op.get_bind().exec_driver_sql(
-        "SELECT count(*) FROM cdr_d3.cell_tower_version WHERE cell_attribution <> 'unknown'"
+        "SELECT count(*) FROM cdr.cell_tower_version WHERE cell_attribution <> 'unknown'"
     ).scalar()
     if known and not _data_loss_allowed():
         raise RuntimeError(
@@ -58,5 +58,5 @@ def downgrade() -> None:
             "attribution that would be discarded. Re-run with -x allow_data_loss=true only if this "
             "loss is authorised."
         )
-    op.execute("ALTER TABLE cdr_d3.cell_tower_version DROP CONSTRAINT ck_cell_tower_version_attribution")
-    op.execute("ALTER TABLE cdr_d3.cell_tower_version DROP COLUMN cell_attribution")
+    op.execute("ALTER TABLE cdr.cell_tower_version DROP CONSTRAINT ck_cell_tower_version_attribution")
+    op.execute("ALTER TABLE cdr.cell_tower_version DROP COLUMN cell_attribution")

@@ -11,7 +11,7 @@ served on one address: http://localhost:9000/.
 | CDR screens (one web app: import, search & analytics, location & reports) | `frontend/cdr-dist` (sources: the `cdr-*` folders of `frontend/src`, see `docs/CDR_FRONTEND.md`) | Served by the backend at `/cdr-ui/` (`app/api/cdr_ui.py`). One build with base `/cdr-ui/`; the app routes its pages in the browser. |
 | Session | `app/api/cdr_session.py`, `app/cdr_host/session.py` | `GET /api/cdr/session?case_id=...` checks the user may open the case, then sets the HttpOnly cookie `cdr_session` (one user, one case). |
 | CDR (3 parts) | `backend/app/cdr/` (import, search & analytics, location & reports), see `docs/CDR_BACKEND.md` | Run inside the backend, mounted at `/api/cdr/...` behind the session checks (`app/cdr/api/session_guard.py`). No process of their own, no ports. |
-| CDR schemas | `cdr_d1` (+ `cdr_contract`), `cdr_audit`, `cdr_d3` in the main database (`casesdb`), see `docs/SINGLE_DATABASE.md` | Prepared at start by `backend/app/cdr/provisioning` (idempotent). `db/Dockerfile` adds PostGIS to the existing image. |
+| CDR schemas | one schema, `cdr`, in the main database (`casesdb`), see `docs/SINGLE_DATABASE.md` | Prepared at start by `backend/app/cdr/provisioning` (idempotent). `db/Dockerfile` adds PostGIS to the existing image. |
 
 ## Security model
 

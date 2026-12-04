@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from app.core.report_names import report_file_name
 from app.ipdr.analytics.search import _iso, set_timeout
 from app.ipdr.api.deps import client_ip, open_case, require, require_any
 from app.ipdr.exports import service as X
@@ -160,6 +161,16 @@ def verify_export(export_id: str, request: Request, p: Principal = Depends(_read
     return {**result, "database_record_matches": db_ok, "valid": result["valid"] and db_ok}
 
 
+def _download_name(conn, r, name: str) -> str:
+    """A PDF of the package is saved as ``<case>-IPDR-<n>-v1.pdf`` (n: this export's place among the case's exports); the
+    other files keep their names, because the signed manifest lists the package files by name."""
+    if not name.lower().endswith(".pdf"):
+        return name
+    number = conn.execute(text("SELECT count(*) FROM exports x WHERE x.case_id = :c AND (x.created_at, x.id) <= (:at, :id)"),
+                          {"c": r.case_id, "at": r.created_at, "id": r.id}).scalar()
+    return report_file_name(r.case_ref, "IPDR", int(number or 1))
+
+
 @router.get("/{export_id}/files/{name}")
 def download(export_id: str, name: str, request: Request, p: Principal = Depends(require(EXPORT_CREATE))):
     s = request.app.state.settings
@@ -169,7 +180,8 @@ def download(export_id: str, name: str, request: Request, p: Principal = Depends
             raise HTTPException(404, f"no file {name!r} in export {export_id}")
         audit.append(conn, p.actor, "export.download", target_type="export", target_ref=str(r.id), case_ref=r.case_ref,
                      client_ip=client_ip(request), details={"file": name})
-    return FileResponse(Path(s.EXPORT_DIR) / r.storage_path / name, filename=name)
+        saved_as = _download_name(conn, r, name)
+    return FileResponse(Path(s.EXPORT_DIR) / r.storage_path / name, filename=saved_as)
 
 
 @router.post("/{export_id}/delete")

@@ -19,7 +19,7 @@ import uuid
 from datetime import UTC, datetime
 from enum import StrEnum
 
-from sqlalchemy import select
+from sqlalchemy import func, select, tuple_
 
 from app.cdr.models.file_object import FileObject, FilePurpose, FileStatus
 from app.cdr.outbox.custody_extension import append_custody_event
@@ -32,6 +32,7 @@ from app.cdr.services.analysis import AnalysisService
 from app.cdr.services.errors import ServiceDenied, ServiceRefused
 from app.cdr.services.events import EventViewService
 from app.cdr.services.locations import RULE_VERSION, Entity
+from app.core.report_names import report_file_name
 
 DISCLAIMER = (
     "DEVELOPMENT REPORT - generated from SYNTHETIC/development data sources. Not an official or "
@@ -180,6 +181,20 @@ class ReportService:
                 .order_by(FileObject.created_at.desc(), FileObject.file_id)
             ).all()
             return [_report_dict(r) for r in rows]
+
+    def download_name(self, row: FileObject) -> str:
+        """``<case>-CDRL-<n>-v1.<pdf|xlsx>``: n counts the case's location reports in the order they were made."""
+        fmt = "pdf" if (row.declared_media_type or "").endswith("pdf") else "xlsx"
+        with self._sessions() as session:
+            number = session.scalar(
+                select(func.count()).select_from(FileObject).where(
+                    FileObject.purpose == FilePurpose.REPORT.value,
+                    FileObject.case_id == row.case_id,
+                    FileObject.status == FileStatus.FINAL.value,
+                    tuple_(FileObject.created_at, FileObject.file_id) <= (row.created_at, row.file_id),
+                )
+            )
+        return report_file_name(row.case_id, "CDRL", int(number or 1), ext=fmt)
 
     def report_of_case(self, case_id: str, file_id: uuid.UUID) -> FileObject:
         """The report row if it belongs to ``case_id`` (otherwise 'not found')."""

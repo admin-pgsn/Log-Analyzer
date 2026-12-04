@@ -1580,6 +1580,23 @@ class ReportDetail(ReportVersion):
     history: list[ReportEvent]
 
 
+class OtherReportFact(BaseModel):
+    label: str
+    value: str
+
+
+class OtherReport(BaseModel):
+    """A report of the IPDR or CDR part of Knight Hawk that a submitted file matched."""
+
+    kind: str  # ipdr_export, cdr_analysis, cdr_location
+    kind_label: str
+    case_display_id: str
+    case_id: uuid.UUID
+    generated_by: str | None
+    generated_at: dt.datetime
+    facts: list[OtherReportFact]
+
+
 class ReportCheck(BaseModel):
     result: str  # match: exactly the file generated; mismatch / missing: the stored copy; unknown: no such report
     method: str
@@ -1587,6 +1604,7 @@ class ReportCheck(BaseModel):
     recorded_sha256: str | None  # only when you may see the report
     checked_at: dt.datetime
     report: ReportVersion | None  # only when you may see it
+    other_report: OtherReport | None = None  # an IPDR or CDR report matched; only when you may see its case
     message: str
 
 

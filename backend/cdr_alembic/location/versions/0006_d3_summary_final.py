@@ -31,7 +31,7 @@ APP_ROLE = "d3_app"
 CASE_PATTERN = "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
 
 TABLE_SQL = f"""
-CREATE TABLE cdr_d3.summary_final (
+CREATE TABLE cdr.summary_final (
     final_id uuid NOT NULL,
     case_id varchar(64) NOT NULL,
     version integer NOT NULL,
@@ -53,22 +53,22 @@ CREATE TABLE cdr_d3.summary_final (
     CONSTRAINT ck_summary_final_sha256_hex CHECK (snapshot_sha256 ~ '^[0-9a-f]{{64}}$')
 );
 CREATE INDEX ix_summary_final_case_id_finalized_at
-    ON cdr_d3.summary_final (case_id, finalized_at);
+    ON cdr.summary_final (case_id, finalized_at);
 """
 
 GUARDS_SQL = """
-CREATE FUNCTION cdr_d3.summary_final_insert_guard() RETURNS trigger
+CREATE FUNCTION cdr.summary_final_insert_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.version IS DISTINCT FROM (
-        SELECT coalesce(max(version), 0) + 1 FROM cdr_d3.summary_final
+        SELECT coalesce(max(version), 0) + 1 FROM cdr.summary_final
         WHERE case_id = NEW.case_id
     ) THEN
         RAISE EXCEPTION 'D3_FINALIZE: version % is not the next version of case %',
             NEW.version, NEW.case_id;
     END IF;
     IF EXISTS (
-        SELECT 1 FROM cdr_d3.analyst_note
+        SELECT 1 FROM cdr.analyst_note
         WHERE case_id = NEW.case_id AND created_by = NEW.finalized_by
     ) THEN
         RAISE EXCEPTION 'D3_FINALIZE: an author of the case notes cannot finalise its summary';
@@ -79,19 +79,19 @@ END;
 $$;
 
 CREATE TRIGGER trg_summary_final_insert_guard BEFORE INSERT
-    ON cdr_d3.summary_final FOR EACH ROW EXECUTE FUNCTION cdr_d3.summary_final_insert_guard();
+    ON cdr.summary_final FOR EACH ROW EXECUTE FUNCTION cdr.summary_final_insert_guard();
 CREATE TRIGGER trg_summary_final_guard BEFORE UPDATE OR DELETE
-    ON cdr_d3.summary_final FOR EACH ROW EXECUTE FUNCTION cdr_d3.d3_append_only_guard();
+    ON cdr.summary_final FOR EACH ROW EXECUTE FUNCTION cdr.d3_append_only_guard();
 CREATE TRIGGER trg_summary_final_no_truncate BEFORE TRUNCATE
-    ON cdr_d3.summary_final FOR EACH STATEMENT EXECUTE FUNCTION cdr_d3.d3_forbid_truncate();
+    ON cdr.summary_final FOR EACH STATEMENT EXECUTE FUNCTION cdr.d3_forbid_truncate();
 """
 
 GRANTS_SQL = f"""
-REVOKE ALL ON cdr_d3.summary_final FROM PUBLIC, {APP_ROLE};
-GRANT SELECT, INSERT ON cdr_d3.summary_final TO {APP_ROLE};
+REVOKE ALL ON cdr.summary_final FROM PUBLIC, {APP_ROLE};
+GRANT SELECT, INSERT ON cdr.summary_final TO {APP_ROLE};
 """
 
-DATA_SQL = "SELECT count(*) FROM cdr_d3.summary_final"
+DATA_SQL = "SELECT count(*) FROM cdr.summary_final"
 
 
 def upgrade() -> None:
@@ -118,5 +118,5 @@ def downgrade() -> None:
             "would be discarded. Re-run with -x allow_data_loss=true only if this loss is "
             "authorised."
         )
-    op.execute("DROP TABLE cdr_d3.summary_final")
-    op.execute("DROP FUNCTION IF EXISTS cdr_d3.summary_final_insert_guard()")
+    op.execute("DROP TABLE cdr.summary_final")
+    op.execute("DROP FUNCTION IF EXISTS cdr.summary_final_insert_guard()")

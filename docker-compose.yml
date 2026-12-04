@@ -113,8 +113,7 @@ services:
       IPDR_EMBED_ORIGINS: ${IPDR_EMBED_ORIGINS:-http://localhost:${APP_PORT:-9000}}
       IPDR_FRONTEND_DIST: /srv/case-search/frontend/ipdr-dist
       # CDR Analysis (import, search & analytics, location & reports) runs inside this backend (backend/app/cdr), reached only through
-      # /api/cdr/*. It lives in the database above, one schema each (cdr_d1, cdr_audit, cdr_d3; the import part's views in
-      # cdr_contract), prepared at start; the passwords derive from CDR_SECRET (not set: from JWT_SECRET). The screens are
+      # /api/cdr/*. It lives in the database above, in one schema (cdr: import tables and their views, audit store, location tables), prepared at start; the passwords derive from CDR_SECRET (not set: from JWT_SECRET). The screens are
       # served at /cdr-ui. One database for everything: POSTGRES_DB (override: CDR_DB_NAME).
       CDR_AUTOSTART: "true"
       CDR_SECRET: ${CDR_SECRET:-}

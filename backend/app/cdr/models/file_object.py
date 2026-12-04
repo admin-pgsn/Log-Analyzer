@@ -1,4 +1,4 @@
-"""``cdr_d3.d3_file_object`` - every file Developer 3 stores (tower source files, reports).
+"""``cdr.d3_file_object`` - every file Developer 3 stores (tower source files, reports).
 
 Lifecycle (enforced by a database trigger, see migration 0001):
     staging -> quarantined -> final | rejected_content | rejected_malware | failed

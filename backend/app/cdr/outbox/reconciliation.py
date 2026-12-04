@@ -188,7 +188,7 @@ class OutboxReconciler:
             return list(
                 session.scalars(
                     text(
-                        f"SELECT outbox_id FROM cdr_d3.d3_event_outbox WHERE {where}"  # noqa: S608
+                        f"SELECT outbox_id FROM cdr.d3_event_outbox WHERE {where}"  # noqa: S608
                         f" AND {self._scope()} ORDER BY outbox_id LIMIT :limit"
                     ),
                     {"prefix": self._prefix, "limit": self._limit, **params},
@@ -199,7 +199,7 @@ class OutboxReconciler:
         """Lock one row (skip if a dispatcher holds it); None when it changed meanwhile."""
         row = session.execute(
             text(
-                f"SELECT {_ROW_COLUMNS} FROM cdr_d3.d3_event_outbox"  # noqa: S608
+                f"SELECT {_ROW_COLUMNS} FROM cdr.d3_event_outbox"  # noqa: S608
                 " WHERE outbox_id = :id FOR UPDATE SKIP LOCKED"
             ),
             {"id": outbox_id},
@@ -226,7 +226,7 @@ class OutboxReconciler:
     def _confirm(self, session: Session, report: OutboxReconciliationReport, row, record) -> None:
         session.execute(
             text(
-                "UPDATE cdr_d3.d3_event_outbox SET status = 'delivered', receipt_id = :rid,"
+                "UPDATE cdr.d3_event_outbox SET status = 'delivered', receipt_id = :rid,"
                 " delivered_at = now() WHERE outbox_id = :id"
             ),
             {"id": row.outbox_id, "rid": record.receipt_id},
@@ -276,7 +276,7 @@ class OutboxReconciler:
                 status = "dead_letter" if exhausted else "retrying"
                 session.execute(
                     text(
-                        "UPDATE cdr_d3.d3_event_outbox SET status = :status, lease_owner = NULL,"
+                        "UPDATE cdr.d3_event_outbox SET status = :status, lease_owner = NULL,"
                         " lease_token = NULL, lease_expires_at = NULL, next_attempt_at = now(),"
                         " last_error_code = :code, last_error = :detail"
                         " WHERE outbox_id = :id AND status = 'processing'"
@@ -331,7 +331,7 @@ class OutboxReconciler:
                 if row.status == "retrying" and budget_left:
                     made_due = session.execute(
                         text(
-                            "UPDATE cdr_d3.d3_event_outbox SET next_attempt_at = now()"
+                            "UPDATE cdr.d3_event_outbox SET next_attempt_at = now()"
                             " WHERE outbox_id = :id AND next_attempt_at > now()"
                         ),
                         {"id": outbox_id},
@@ -359,9 +359,9 @@ class OutboxReconciler:
         with self._sessions() as session:
             rows = session.execute(
                 text(
-                    f"SELECT {_ROW_COLUMNS} FROM cdr_d3.d3_event_outbox o"  # noqa: S608
+                    f"SELECT {_ROW_COLUMNS} FROM cdr.d3_event_outbox o"  # noqa: S608
                     " WHERE status IN ('pending', 'retrying') AND EXISTS ("
-                    "   SELECT 1 FROM cdr_d3.d3_event_outbox d"
+                    "   SELECT 1 FROM cdr.d3_event_outbox d"
                     "   WHERE d.aggregate_key = o.aggregate_key AND d.event_kind = o.event_kind"
                     "   AND d.sequence_no < o.sequence_no AND d.status = 'dead_letter')"
                     f" AND {self._scope()} ORDER BY outbox_id LIMIT :limit"
@@ -407,7 +407,7 @@ class OutboxReconciler:
                     continue
                 session.execute(
                     text(
-                        "UPDATE cdr_d3.d3_event_outbox SET reconciled_at = now()"
+                        "UPDATE cdr.d3_event_outbox SET reconciled_at = now()"
                         " WHERE outbox_id = :id AND reconciled_at IS NULL"
                     ),
                     {"id": outbox_id},

@@ -60,9 +60,9 @@ from app.cdr.integrations.sources import (
     SourceUnavailable,
 )
 
-CUSTODY_VIEW = "cdr_contract.custody_events_v1"
-EVIDENCE_VIEW = "cdr_contract.source_files_v1"
-RECORD_VIEW = "cdr_contract.cdr_records_v1"
+CUSTODY_VIEW = "cdr.custody_events_v1"
+EVIDENCE_VIEW = "cdr.source_files_v1"
+RECORD_VIEW = "cdr.cdr_records_v1"
 CUSTODY_SCHEMA = "c06.v1"
 EVIDENCE_SCHEMA = "c04.v1"
 SOURCE_MODULE = "D1"

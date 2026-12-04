@@ -98,7 +98,7 @@ def _invalid(field: str, issue: str) -> ApiError:
 
 
 def authorized_export(
-    ctx: SecurityContext, store: FileStore, export: ExportRequest
+    ctx: SecurityContext, store: FileStore, export: ExportRequest, *, download_name: str | None = None
 ) -> StreamingResponse:
     # Only a route declared with ``protect(cdr.d3.report.export, ..., export=True)`` may
     # export; the route guard checks the tag at start-up, this check holds at run time.
@@ -119,6 +119,6 @@ def authorized_export(
         store,
         export.file_id,
         ProtectedOperation.REPORT_EXPORT,
-        download_name=f"{export.file_id}.{export.format.value}",
+        download_name=download_name or f"{export.file_id}.{export.format.value}",
         details={"format": export.format.value, "justification": export.justification},
     )

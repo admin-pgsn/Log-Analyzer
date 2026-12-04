@@ -186,7 +186,7 @@ export async function callBlob(
   request: ApiRequest,
   fetchImpl?: FetchLike,
   timeoutMs?: number,
-): Promise<{ ok: true; blob: Blob; contentType: string | null } | { ok: false; failure: ApiFailure }> {
+): Promise<{ ok: true; blob: Blob; contentType: string | null; filename: string | null } | { ok: false; failure: ApiFailure }> {
   let response: Response;
   try {
     response = await dispatch(request, { fetchImpl, timeoutMs, accept: "*/*" });
@@ -197,7 +197,7 @@ export async function callBlob(
     return { ok: false, failure: await failureOf(response) };
   }
   try {
-    return { ok: true, blob: await response.blob(), contentType: response.headers.get("Content-Type") };
+    return { ok: true, blob: await response.blob(), contentType: response.headers.get("Content-Type"), filename: savedName(response.headers.get("Content-Disposition")) };
   } catch {
     return { ok: false, failure: { kind: "bad-response", status: response.status, issues: [], requestId: null } };
   }
@@ -219,4 +219,15 @@ export function query(params: Record<string, string | number | boolean | null | 
     parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
   }
   return parts.length ? `?${parts.join("&")}` : "";
+}
+
+/** The file name the server gave the download (Content-Disposition), e.g. KH-2026-0007-CDRL-0001-v1.pdf; null when none. */
+function savedName(header: string | null): string | null {
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header ?? "");
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }

@@ -2,9 +2,9 @@
 
 Additive only. No table, column, constraint or row is changed; no backfill.
 
-Creates, in the D1-owned schema `cdr_contract` (created by revision c3a91f5d7e20):
-- view `cdr_contract.source_files_v1`: evidence metadata of one source file (C-04 metadata part).
-- view `cdr_contract.custody_events_v1`: the per-file custody hash chain (C-06 read part).
+Creates, in the D1-owned schema `cdr` (created by revision c3a91f5d7e20):
+- view `cdr.source_files_v1`: evidence metadata of one source file (C-04 metadata part).
+- view `cdr.custody_events_v1`: the per-file custody hash chain (C-06 read part).
   `details` is NOT exposed as stored: it holds the internal storage key and the client address.
   The view returns `details_public`, built from an allow-list of non-sensitive keys.
 - SELECT on both views for the existing NOLOGIN group role `cdr_contract_reader` (only if it
@@ -31,7 +31,7 @@ down_revision: Union[str, Sequence[str], None] = 'c3a91f5d7e20'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-SCHEMA = "cdr_contract"
+SCHEMA = "cdr"
 READER_ROLE = "cdr_contract_reader"
 # Schema of the D1 tables the views read. "public" when D1 has its own database; the single-database deployment sets
 # D1_DB_SCHEMA=cdr_d1 (backend/cdr/runner/common.py), because every service shares one database there.

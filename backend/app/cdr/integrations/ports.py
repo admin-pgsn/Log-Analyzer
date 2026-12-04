@@ -180,7 +180,7 @@ class EventEnvelope:
     payload: dict[str, Any] = field(repr=False)
     payload_sha256: str  # SHA-256 of canonical_json(payload)
     source_module: str = "D3"
-    source_ref: str = ""  # "cdr_d3.d3_event_outbox/<outbox_id>"
+    source_ref: str = ""  # "cdr.d3_event_outbox/<outbox_id>"
     schema: str = DELIVERY_SCHEMA
 
 

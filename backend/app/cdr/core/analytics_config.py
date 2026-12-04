@@ -69,7 +69,7 @@ CDR_SOURCES = ("legacy_table", "c01_view")
 
 def _cdr_source() -> str:
     """Where CDR rows are read from (S5-B). ``legacy_table`` = Developer 2's own table (legacy,
-    development-only); ``c01_view`` = Developer 1's read-only ``cdr_contract.cdr_records_v1``."""
+    development-only); ``c01_view`` = Developer 1's read-only ``cdr.cdr_records_v1``."""
     name = (env.getenv("CDR_SOURCE") or "legacy_table").strip().lower()
     if name not in CDR_SOURCES:
         raise ConfigurationError(f"CDR_SOURCE must be one of {', '.join(CDR_SOURCES)}; got {name!r}.")
@@ -144,14 +144,18 @@ def values_from_application(app_settings) -> dict[str, str]:
     from app.cdr.core import deployment
 
     profile = deployment.profile(app_settings)
+    db_user, db_password = deployment.login(app_settings, "cdr_it_d2")
+    audit_user, audit_password = deployment.login(app_settings, "cdr_it_audit_w")
     return {
         "DB_HOST": deployment.host(app_settings), "DB_PORT": str(deployment.port(app_settings)),
         "DB_NAME": deployment.database(app_settings, "import"),
-        "DB_USER": "cdr_it_d2", "DB_PASSWORD": deployment.login_password(app_settings, "cdr_it_d2"),
+        "DB_USER": db_user, "DB_PASSWORD": db_password,
         "DB_SSLMODE": deployment.sslmode(),
         "CDR_SOURCE": "c01_view", "AUTH_MODE": "session",
-        "AUDIT_DB_NAME": deployment.database(app_settings, "audit"), "AUDIT_DB_USER": "cdr_it_audit_w",
-        "AUDIT_DB_PASSWORD": deployment.login_password(app_settings, "cdr_it_audit_w"),
+        "AUDIT_DB_NAME": deployment.database(app_settings, "audit"), "AUDIT_DB_USER": audit_user,
+        "AUDIT_DB_PASSWORD": audit_password,
+        # With one login for the whole application, the audit connection gets the search_path its own login had.
+        "AUDIT_DB_OPTIONS": deployment.pg_options("cdr_it_audit_w") or "",
         # The check that the audit store is not the store of the CDR data compares these schemas too (db/audit_store.py).
         "DB_SCHEMA": deployment.schema("import"), "AUDIT_DB_SCHEMA": deployment.schema("audit"),
         "CORS_ORIGINS": "",  # the browser only ever talks to the main application (same origin)
